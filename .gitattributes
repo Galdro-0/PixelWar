@@ -1,0 +1,10 @@
+* text=auto
+*.cmd text eol=crlf
+*.py text eol=lf
+*.yaml text eol=lf
+Dockerfile text eol=lf
+*.pdf binary
+*.mp4 binary
+*.jpg binary
+*.woff binary
+*.woff2 binary

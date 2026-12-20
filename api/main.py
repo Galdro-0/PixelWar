@@ -1,0 +1,146 @@
+"""API de démonstration locale de PixelWar. Utiliser un seul processus Uvicorn."""
+import asyncio
+import csv
+import io
+import json
+from contextlib import asynccontextmanager
+from pathlib import Path
+from typing import Literal
+
+from fastapi import FastAPI, HTTPException, Request, Response, WebSocket, WebSocketDisconnect
+from fastapi.exception_handlers import http_exception_handler, request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.gzip import GZipMiddleware
+from fastapi.responses import StreamingResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
+
+from arena import Arena
+
+
+class Move(BaseModel):
+    match_id: str = Field(min_length=1, max_length=64)
+    player_id: str = Field(min_length=1, max_length=64, pattern=r"^[\w .-]+$")
+    event_id: str = Field(min_length=1, max_length=128, pattern=r"^[\w:.-]+$")
+    team: Literal["blue", "red", "green", "yellow"]
+    x: int = Field(ge=0, le=99, strict=True)
+    y: int = Field(ge=0, le=99, strict=True)
+
+
+class NewMatch(BaseModel):
+    duration: int = Field(default=300, ge=1, le=86400)
+
+
+class Scenario(BaseModel):
+    scenario: Literal["battle", "duel", "load", "stop"]
+    rate: int = Field(default=200, ge=1, le=1000)
+    seconds: int = Field(default=30, ge=1, le=3600)
+    seed: int = 42
+
+
+@asynccontextmanager
+async def lifespan(app):
+    app.state.arena = Arena()
+    await app.state.arena.start()
+    try:
+        yield
+    finally:
+        await app.state.arena.close()
+
+
+app = FastAPI(title="PixelWar", version="1.0.0", lifespan=lifespan)
+app.add_middleware(GZipMiddleware, minimum_size=2048, compresslevel=3)
+
+
+@app.exception_handler(RequestValidationError)
+async def invalid(request: Request, error: RequestValidationError):
+    if request.url.path == "/api/play":
+        app.state.arena.rejected += 1
+    return await request_validation_exception_handler(request, error)
+
+
+@app.exception_handler(HTTPException)
+async def rejected(request: Request, error: HTTPException):
+    if request.url.path == "/api/play":
+        app.state.arena.rejected += 1
+    return await http_exception_handler(request, error)
+
+
+@app.get("/api/health")
+async def health():
+    return await app.state.arena.health()
+
+
+@app.get("/api/state")
+async def state():
+    return await app.state.arena.state()
+
+
+@app.post("/api/new")
+async def new_match(settings: NewMatch):
+    return await app.state.arena.new(settings.duration)
+
+
+@app.post("/api/play", status_code=202)
+async def play(move: Move):
+    try:
+        return await app.state.arena.play(move.model_dump())
+    except asyncio.TimeoutError:
+        raise HTTPException(503, "Kafka n'a pas confirmé le coup. Réessaie avec le même identifiant.")
+
+
+@app.post("/api/sim")
+async def simulate(settings: Scenario):
+    return await app.state.arena.simulate(settings)
+
+
+@app.get("/api/matches")
+async def matches():
+    return await app.state.arena.store.history()
+
+
+@app.get("/api/replay")
+async def replay(match_id: str):
+    async def stream():
+        yield "["
+        separator = ""
+        async for batch in app.state.arena.store.batches(match_id):
+            yield separator + json.dumps(batch, separators=(",", ":"))[1:-1]
+            separator = ","
+        yield "]"
+
+    return StreamingResponse(stream(), media_type="application/json")
+
+
+@app.get("/api/export.csv")
+async def export_csv(match_id: str):
+    output = io.StringIO()
+    writer = csv.DictWriter(output, fieldnames=[
+        "match_id", "window_end", "zx", "zy", "actions", "captures", "conflict_pct",
+        "volume_alert", "conflict_alert", "updated_ms",
+    ])
+    writer.writeheader()
+    writer.writerows(await app.state.arena.store.metrics(match_id))
+    return Response(output.getvalue(), media_type="text/csv",
+                    headers={"Content-Disposition": 'attachment; filename="pixelwar.csv"'})
+
+
+@app.websocket("/ws")
+async def socket(ws: WebSocket):
+    await ws.accept()
+    arena = app.state.arena
+    queue = asyncio.Queue(maxsize=1)
+    try:
+        payload = await arena.state()
+        arena.subscribers.add(queue)
+        await ws.send_json(payload)
+        while True:
+            await ws.send_json(await queue.get())
+    except WebSocketDisconnect:
+        pass
+    finally:
+        arena.subscribers.discard(queue)
+
+
+if Path("/web").is_dir():
+    app.mount("/", StaticFiles(directory="/web", html=True), name="web")
