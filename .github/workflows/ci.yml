@@ -2,10 +2,16 @@ name: CI
 
 on:
   push:
+    branches: [main]
   pull_request:
 
 permissions:
   contents: read
+
+# Une seule exécution par branche : un nouveau commit annule la précédente.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   hors-ligne:
@@ -23,8 +29,8 @@ jobs:
           --health-cmd "pg_isready -U pixel -d pixel"
           --health-interval 3s --health-timeout 4s --health-retries 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Recalculer chaque chiffre de livrables/ (bibliothèque standard)
@@ -44,8 +50,8 @@ jobs:
       run:
         working-directory: web
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -57,7 +63,7 @@ jobs:
     name: Spark Structured Streaming et banc d'essai
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Construire l'image Spark
         run: docker compose build spark
       - name: Fenêtres, déduplication, reprise et méthode C
@@ -81,8 +87,8 @@ jobs:
     runs-on: ubuntu-latest
     needs: [hors-ligne, spark]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Démarrer la plateforme
