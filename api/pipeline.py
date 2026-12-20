@@ -4,7 +4,7 @@ import json
 import logging
 from collections import defaultdict
 
-from aiokafka import AIOKafkaConsumer, AIOKafkaProducer
+from aiokafka import AIOKafkaConsumer, AIOKafkaProducer, TopicPartition
 from aiokafka.admin import AIOKafkaAdminClient, NewTopic
 
 from storage import now_ms
@@ -24,6 +24,10 @@ class Pipeline:
         self.store = store
         self.last_ok = 0
         self.duplicates = 0
+        # Messages de pixel.actions publiés mais pas encore lus par l'arbitre.
+        self.lag = 0
+        # Dernier offset connu de chaque partition de pixel.resolved.
+        self.resolved_end = {}
         self.incoming = asyncio.Event()
         self.changed = asyncio.Event()
         self.tasks = []
@@ -96,11 +100,21 @@ class Pipeline:
                         self.incoming.set()
                     if groups:
                         await consumer.commit()
+                    await self.measure(consumer)
             except Exception:
                 logger.exception("Arbitre suspendu, reprise depuis les offsets validés")
                 await asyncio.sleep(2)
             finally:
                 await consumer.stop()
+
+    async def measure(self, consumer):
+        """Retard en messages : dernier offset connu du courtier moins position lue."""
+        lag = 0
+        for partition in consumer.assignment():
+            highwater = consumer.highwater(partition)
+            if highwater is not None:
+                lag += max(0, highwater - await consumer.position(partition))
+        self.lag = lag
 
     async def publish(self):
         # Le journal SQL fait aussi office de boîte d'envoi transactionnelle.
@@ -130,7 +144,10 @@ class Pipeline:
             )
             try:
                 await consumer.start()
-                async for _ in consumer:
+                async for record in consumer:
+                    # Le highwater du courtier reste exact même si ce lecteur a du retard.
+                    highwater = consumer.highwater(TopicPartition(RESULTS, record.partition))
+                    self.resolved_end[record.partition] = max(highwater or 0, record.offset + 1)
                     self.changed.set()
             except Exception:
                 logger.exception("Diffusion interrompue, reconnexion")

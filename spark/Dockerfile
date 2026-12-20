@@ -10,7 +10,7 @@ ADD --checksum=sha256:6d3bd18df8410f3e31b031aca582cc109342358a62a2759ebd0c4cdf30
 RUN python3 -m pip install --no-cache-dir --target /opt/pixelwar psycopg2-binary==2.9.10 \
     && mkdir -p /checkpoint && chown 185:0 /checkpoint
 
-COPY stream.py test_stream.py /opt/pixelwar/
+COPY stream.py test_stream.py benchmark.py /opt/pixelwar/
 ENV PYTHONUNBUFFERED=1 SPARK_LOCAL_IP=127.0.0.1
 USER 185
 ENTRYPOINT ["/usr/bin/tini","--","/opt/spark/bin/spark-submit","--master","local[2]"]

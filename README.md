@@ -1,6 +1,10 @@
 # PixelWar | TP 8 de Big Data
 
+[![CI](https://github.com/Galdro-0/PixelWar/actions/workflows/ci.yml/badge.svg)](https://github.com/Galdro-0/PixelWar/actions/workflows/ci.yml)
+
 **Comment distinguer un dessin collectif d’une bataille quand les deux produisent exactement 80 coups ?** PixelWar conserve l’ancien propriétaire de chaque case, puis mesure les reprises de territoire avec Kafka et Spark Structured Streaming.
+
+**Version 2.** Le taux de reprise ne prouve pas qu’une équipe a riposté : une conquête à sens unique atteint 50 % sans aucun échange. Spark compte maintenant les reprises **dans chaque sens** entre deux équipes (méthode C). Sur 1 200 épisodes de test jamais vus, F1 passe de 0,39 pour la règle B du cahier des charges à **0,96 [0,95 ; 0,97]**. La version ajoute aussi les latences p50, p95 et p99 de chaque coup, le retard réel de Spark sur Kafka, une chronologie des alertes, la surimpression des duels sur la fresque, des sensations de jeu (ondes de reprise, classement animé, alarme de duel, sons synthétisés désactivables, vibrations sur téléphone, tout coupé si le système demande moins d’animations) et une intégration continue qui recalcule chaque chiffre du dossier.
 
 ![Une partie avec quatre équipes](docs/guerre.jpg)
 
@@ -30,24 +34,27 @@ Pour les lancements suivants, utiliser `docker compose up -d --no-build` pour r�
 1. Dans **Arène**, ouvrir une nouvelle manche. Ouvrir un deuxième navigateur ou une fenêtre privée sur la même adresse. Choisir Azure à gauche et Crimson à droite. Donner à chaque joueur un pseudo distinct. Le château est un décor d’accueil qui disparaît au premier coup.
 2. Sur la même case, jouer deux coups bleus et un rouge. Les deux vues doivent afficher trois coups, une reprise et une seule case occupée. Montrer l’événement dans **Système**.
 3. Ouvrir **Analyse**, choisir **Dessin & duel**, confirmer. Le simulateur ouvre une manche vierge et démarre au prochain multiple de cinq secondes. Attendre 160 coups et la fin du calcul Spark. Ne pas intervenir pendant cette manche.
-4. Comparer **Activité** et **Conflits**. La zone (2, 2) affiche 80 coups et 0 reprise. La zone (7, 2) affiche 80 coups et 70 reprises, soit 87,5 %. Le critère de volume signale deux zones, le critère combiné en signale une. Exporter le CSV.
-5. Dans **Simulateur**, sélectionner **Conquête**, régler le débit à 400 coups/s et la durée à 28 s, conserver la graine 42. Les équipes construisent leur territoire puis se disputent les frontières. Après l’arrêt du simulateur, ouvrir **Replays**, sélectionner la manche et lancer la lecture accélérée. Le journal JSON et le graphique des territoires sont disponibles à droite.
+4. Comparer **Activité**, **Conflits** et **Duels**. La zone (2, 2) affiche 80 coups et 0 reprise. La zone (7, 2) affiche 80 coups, 70 reprises, soit 87,5 %, et 30 reprises réciproques. Le critère de volume signale deux zones, les critères B et C en signalent une. Exporter le CSV.
+5. Toujours dans **Analyse**, lancer **Conquête & duel**. En (2, 2), Azure occupe 40 cases puis Crimson les reprend une seule fois : 80 coups et 50 % de reprises. **B signale les deux zones, C ne retient que le duel.** Survoler (2, 2) dans **Duels** : le détail montre 40 reprises dans un seul sens. La **Chronologie des alertes** nomme les rivaux du duel.
+6. Dans **Simulateur**, sélectionner **Conquête**, régler le débit à 400 coups/s et la durée à 28 s, conserver la graine 42. Les équipes construisent leur territoire puis se disputent les frontières. Dans **Arène**, le bouton **Alertes** encadre en violet les zones en duel et en pointillés orange les reprises à sens unique. Ouvrir **Système** pour suivre le retard de l’arbitre et de Spark, puis les latences p50, p95 et p99. Après l’arrêt du simulateur, ouvrir **Replays**, sélectionner la manche et lancer la lecture accélérée.
 
-Pour commenter les résultats et préparer les questions, voir les [16 questions de soutenance](livrables/Questions-soutenance.md).
+Pour commenter les résultats et préparer les questions, voir les [20 questions de soutenance](livrables/Questions-soutenance.md).
 
 ## Livrables
 
 | Fichier | Contenu |
 |---|---|
-| [Rapport](livrables/Rapport-PixelWar.pdf) | Neuf pages sur le problème, les méthodes, les résultats, les limites, les difficultés et l’usage de l’IA |
+| [Rapport](livrables/Rapport-PixelWar.pdf) | Onze pages sur le problème, les trois méthodes, le banc d’essai, la charge, les limites, les difficultés et l’usage de l’IA |
 | [Vidéo de présentation](livrables/PixelWar.mp4) | 10 min 29,8 s, démonstration de l’application et du rapport, commentaire français de synthèse |
 | [Sous-titres](livrables/PixelWar.srt) et [texte](video/narration.md) | Sous-titres également intégrés au MP4, texte modifiable et [crédits de la voix](video/VOIX.md) |
 | [Journal du duel](livrables/duel.json) et [fenêtres Spark](livrables/fenetres.csv) | Données du scénario témoin, avec heure et identifiants du journal |
-| [Évaluation](livrables/evaluation.csv) | Dix situations connues simulées sur dix zones, 615 coups |
-| [Charge](livrables/charge.csv) | Trois manches de vingt secondes sur la chaîne réelle |
+| [Conquête & duel](livrables/conquete.json) et [fenêtres](livrables/conquete.csv) | Le piège de la méthode B, mesuré sur la chaîne réelle |
+| [Évaluation](livrables/evaluation.csv) | Dix situations connues simulées sur dix zones, 615 coups, trois méthodes |
+| [Banc d’essai](livrables/benchmark.json) et [épisodes](livrables/benchmark.csv) | 3 600 épisodes générés, calibration, test et stress, intervalles de confiance |
+| [Charge](livrables/charge.csv) | Six paliers de 10 à 1 000 coups/s, trois répétitions chacun, latences et retards |
 | [Reprise](livrables/reprise.json) et [audit SQL](livrables/audit.csv) | Expérience d’interruption et comparaison indépendante de toutes les fenêtres de douze manches |
 
-Le graphique du replay et les compteurs comparatifs de l’analyse dans la version finale complètent les captures réalisées pendant les essais. Les données des essais sont synthétiques. Les mesures ont été obtenues sur un déploiement local avec un seul courtier Kafka et un seul arbitre. Le projet ne mesure pas les performances d’un cluster de production.
+La vidéo présente la version 1 : elle ne montre ni la méthode C ni le banc d’essai, décrits dans le rapport. Les données des essais sont synthétiques. Les mesures ont été obtenues sur un déploiement local avec un seul courtier Kafka et un seul arbitre. Le projet ne mesure pas les performances d’un cluster de production.
 
 ## Méthode et résultats
 
@@ -55,16 +62,40 @@ Une reprise correspond à un changement de propriétaire sur une case déjà occ
 
 - **Méthode A** — Alerte dès 40 coups dans une zone.
 - **Méthode B** — Même seuil et au moins 50 % de reprises.
+- **Méthode C** — Au moins 2 reprises dans chaque sens entre deux mêmes équipes. Spark calcule douze compteurs de reprises orientées dans la même agrégation, puis garde pour chaque paire le plus petit des deux sens.
 - **Référence** — Les scénarios définissent les duels attendus avant l’envoi. Les étiquettes restent hors du flux transmis à Spark.
+
+**En direct, sur dix situations construites à la main** (615 coups à travers toute la chaîne) :
 
 | Règle | Vrais positifs | Fausses alertes | Duels manqués | Précision | Rappel | F1 |
 |---|---:|---:|---:|---:|---:|---:|
 | A | 4 | 4 | 1 | 50 % | 80 % | 61,5 % |
 | B | 3 | 1 | 2 | 75 % | 60 % | 66,7 % |
+| **C** | **5** | **0** | **0** | **100 %** | **100 %** | **100 %** |
 
-La méthode B écarte trois fausses alertes. Elle manque aussi un duel mêlé à un dessin. Les deux règles confondent la conquête à sens unique avec un duel et ignorent le duel lent. Ces dix cas ont été construits pour tester des comportements particuliers.
+**Sur 3 600 épisodes générés** par [le banc d’essai](spark/README.md#banc-dessai-statistique), avec la fonction Spark de production. Les seuils sont choisis sur la calibration, puis mesurés une seule fois sur le test, avec d’autres graines, et sur un stress au bruit doublé :
 
-Les trois paliers ont donné 9,95, 49,54 et 99,39 coups arbitrés par seconde pour des cibles de 10, 50 et 100. Les 3 200 coups ont été retrouvés par Spark. Une expérience distincte a interrompu Spark pendant une simulation de quinze secondes. Le jeu a traité 300 coups et Spark les a tous retrouvés en 17,6 secondes à partir de la commande de redémarrage.
+| Règle | F1 test [IC 95 %] | F1 stress |
+|---|---:|---:|
+| A · cahier, 40 coups | 0,423 [0,388 ; 0,456] | 0,436 |
+| B · cahier, 40 coups et 50 % | 0,393 [0,350 ; 0,433] | 0,453 |
+| B · calibrée, 5 coups et 30 % | 0,818 [0,794 ; 0,841] | 0,806 |
+| **C · calibrée, 2 réciproques** | **0,959 [0,946 ; 0,971]** | **0,879** |
+
+Même calibrée, B signale 100 % des conquêtes à sens unique et des relais : sans le sens des reprises, aucun seuil ne les sépare d’un duel. C se trompe surtout sur les mêlées cycliques à trois équipes, détectées à 72 %. Une variante qui les détecte, D, a été testée puis écartée, car elle signale tous les relais. Les épisodes viennent d’un générateur : ils mesurent la robustesse au bruit, pas le comportement de joueurs humains.
+
+**Charge.** Après un préchauffage, six paliers de 20 s ont été mesurés trois fois chacun, de 10 à 1 000 coups/s, la limite du simulateur. Les 114 600 coups des 18 manches ont été retrouvés par Spark. Médianes des trois mesures :
+
+| Cible (coups/s) | Débit arbitré | Latence p50 | p95 (min – max) | p99 | Retard de Spark max. |
+|---:|---:|---:|---:|---:|---:|
+| 10 | 10,0 | 4 ms | 10 ms (10 – 19) | 16 ms | 117 msg |
+| 50 | 48,6 | 5 ms | 14 ms (13 – 437) | 210 ms | 295 msg |
+| 100 | 99,3 | 5 ms | 14 ms (11 – 16) | 33 ms | 577 msg |
+| 250 | 247,2 | 6 ms | 251 ms (14 – 289) | 374 ms | 1 399 msg |
+| 500 | 497,2 | 10 ms | 109 ms (48 – 234) | 372 ms | 2 904 msg |
+| 1 000 | 985,8 | 41 ms | 476 ms (55 – 609) | 554 ms | 6 627 msg |
+
+La latence va de l’acceptation HTTP à l’écriture de l’arbitre. La médiane reste sous 50 ms, mais la queue de distribution varie beaucoup d’une répétition à l’autre : une seule mesure par palier aurait été trompeuse. Le retard de Spark compte les résultats publiés que Spark n’a pas encore traités. L’analyse reste au plus à environ 7 s du jeu. Une expérience distincte a interrompu Spark pendant une simulation de quinze secondes : le jeu a traité 300 coups et Spark les a tous retrouvés 26,3 secondes après la commande de redémarrage. L’audit SQL de 36 manches, soit 155 575 coups, ne relève aucun écart, réciproques comprises.
 
 ## Parcours du code
 
@@ -86,11 +117,12 @@ React + Canvas ── HTTP ──► FastAPI ◄── simulateur Python
 |---|---|
 | [web](web/) | Interface React et TypeScript, illustration originale, Canvas et graphiques SVG. Le serveur monte `web/dist` en lecture seule. |
 | [api/main.py](api/main.py) et [api/arena.py](api/arena.py) | Requêtes HTTP, validation, cycle de la manche, moteur de simulation et WebSocket |
-| [api/game.py](api/game.py) | Règles de propriété et trois scénarios reproductibles |
+| [api/game.py](api/game.py) et [api/rules.py](api/rules.py) | Règles de propriété, quatre scénarios reproductibles et seuils des trois méthodes, source unique de l’API, de l’interface et des contrôles |
 | [api/pipeline.py](api/pipeline.py) | Producteur et consommateurs Kafka, clé `match_id:x:y`, transmission des décisions |
 | [api/storage.py](api/storage.py) et [schéma SQL](api/schema.sql) | Mise à jour transactionnelle de la grille et du journal, file des coups restant à publier |
-| [spark](spark/README.md) | Flux Kafka, validation, déduplication, fenêtres et écriture des totaux en base |
+| [spark](spark/README.md) | Flux Kafka, validation, déduplication, fenêtres, flux de reprises orientés, écriture des totaux et banc d’essai statistique |
 | [tests](tests/) | Expériences reproductibles, mesures et contrôle des données du dossier de remise |
+| [.github/workflows/ci.yml](.github/workflows/ci.yml) | Contrôle hors ligne, tests de l’API avec PostgreSQL, compilation de l’interface, tests Spark, banc réduit et plateforme complète |
 
 Chaque topic compte trois partitions et conserve les événements pendant sept jours par défaut. Le replay de l’interface repose sur la séquence PostgreSQL, ce qui permet de reconstruire les scores même après la période de conservation Kafka. L’arbitre et le service de publication sont intégrés à l’API. Conserver un seul processus d’API pour cette version.
 
@@ -104,23 +136,29 @@ Le contrôle hors ligne fonctionne avec Python 3.10 ou plus récent, sans Docker
 python tests/verifier.py
 ```
 
+Il recalcule chaque chiffre de `livrables/` : fenêtres et réciproques du duel, décisions des trois méthodes, matrices de confusion, seuil C retenu par la calibration, paliers de charge, reprise et audit SQL.
+
 Pour vérifier l’installation active, utiliser les tests suivants. Le premier utilise un schéma temporaire et le deuxième un point de reprise isolé.
 
 ```sh
 docker compose exec api python -m unittest -v test_game
 docker compose run --rm --no-deps spark /opt/pixelwar/test_stream.py
+docker compose run --rm --no-deps -v ./livrables:/out spark /opt/pixelwar/benchmark.py
 ```
+
+Le banc d’essai dure environ 30 secondes et remplace `benchmark.csv` et `benchmark.json`.
 
 Les commandes suivantes ouvrent de nouvelles manches. Les exécuter séparément et laisser les autres joueurs au repos. Les chemins de sortie indiqués préservent les mesures du rapport. Le test de reprise interrompt volontairement le conteneur Spark, le relance, puis actualise `livrables/reprise.json`.
 
 ```sh
 docker compose exec -e RUN_LIVE=1 api python -m unittest -v test_live
+python tests/temoin.py
 python tests/evaluation.py --sortie evaluation-locale.csv
 python tests/charge.py --sortie charge-locale.csv
 python tests/reprise.py
 ```
 
-Après le rattrapage de Spark, exécuter ce contrôle PowerShell. La colonne `ecarts` doit valoir zéro.
+`tests/temoin.py` rejoue **Dessin & duel** et **Conquête & duel**, vérifie les trois décisions et remplace leurs journaux. `tests/charge.py` dure environ huit minutes. Ne jouer sur aucun onglet pendant ces mesures : un coup extérieur invalide le palier. Après le rattrapage de Spark, exécuter ce contrôle PowerShell. La colonne `ecarts` doit valoir zéro, y compris pour les reprises réciproques.
 
 ```powershell
 Get-Content -Raw spark/audit.sql | docker compose exec -T db psql -U pixel -d pixel
@@ -133,7 +171,9 @@ Le test facultatif `python tests/parcours.py` utilise Playwright et Chromium. Il
 - **Port déjà utilisé** — Sous PowerShell, utiliser `$env:PIXEL_PORT='8766'` avant de démarrer Compose. Ouvrir ensuite [le port alternatif](http://127.0.0.1:8766/). Les scripts de test utilisent la valeur par défaut sauf option `--host` pour la charge et l’évaluation ou variable `PIXEL_URL` pour le test navigateur.
 - **Spark en attente** — Vérifier `docker compose logs --tail 40 spark`, puis `docker compose logs --tail 30 api kafka`. Le voyant suit un signal de vie. La fenêtre affichée indique la fraîcheur des calculs.
 - **Manche terminée** — Choisir **Nouvelle manche** pour recommencer sur une grille vierge. Les anciens coups restent accessibles dans les replays des 50 dernières manches.
+- **Mise à jour depuis la version 1** — `docker compose up -d --build` suffit. L’API ajoute les nouvelles colonnes sans perdre les parties. Spark utilise un nouveau point de reprise, relit les événements conservés par Kafka et réécrit les totaux avec les réciproques. Les manches plus anciennes que la rétention Kafka gardent zéro réciproque.
+- **Carte hachurée** — Spark a plus de huit secondes de retard sur le jeu. Les zones sans mesure sont alors inconnues, et non calmes. Consulter **Système**.
 - **Modifier l’interface** — Dans `web`, lancer `npm ci` puis `npm run build` avec une version récente de Node.js. Recharger le navigateur. La compilation utilise TypeScript et Vite.
 - **Reproduire les supports** — Les captures fixes du rapport sont dans `docs`. Installer `reportlab` et `Pillow`, puis lancer `python tools/rapport.py`. Les scripts du montage sont fournis dans `tools` et `video`. Pour refaire les séquences de jeu sur Windows, lancer `python tools/capture.py jeu` puis `python tools/capture.py duel` avec Playwright et Spark actifs. Ces scripts remplacent les exports du duel. Suivre [la notice de la voix](video/VOIX.md) puis exécuter `python tools/montage.py` avec Pillow, PyMuPDF et imageio-ffmpeg. La vidéo livrée reste lisible sans ces outils.
 
-L’identité de l’équipe n’a pas été renseignée. Avant un dépôt nominatif, joindre les noms demandés par l’établissement. La section finale du rapport documente la contribution des assistants et explique le traitement d’un doublon. Les étudiants doivent pouvoir justifier personnellement les choix techniques et les résultats.
+L’identité de l’équipe n’a pas été renseignée. La version 2 a été réalisée avec Claude (Anthropic), comme l’indique la section du rapport consacrée à l’IA. Avant un dépôt nominatif, joindre les noms demandés par l’établissement. La section finale du rapport documente la contribution des assistants et explique le traitement d’un doublon. Les étudiants doivent pouvoir justifier personnellement les choix techniques et les résultats.

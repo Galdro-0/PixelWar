@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Swords,
@@ -31,6 +31,13 @@ import {
   Server,
   Layers,
   Eye,
+  Siren,
+  Radar,
+  BellRing,
+  Hourglass,
+  Crown,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 import "@fontsource/space-grotesk/latin-500.css";
 import "@fontsource/space-grotesk/latin-700.css";
@@ -40,15 +47,21 @@ import { teams, Sprite } from "./art";
 import {
   Board,
   Heatmap,
+  MapMode,
+  Rules,
   clock,
+  defaultRules,
   fmt,
-  isHot,
   pct,
   score,
+  rivalsOf,
+  teamOf,
+  verdict,
   State,
   Event,
 } from "./board";
 import "./style.css";
+import { buzz, calm, play, sound, unlock, useTween } from "./fx";
 
 const tabs = ["Arène", "Analyse", "Simulateur", "Replays", "Système"];
 const icons = [Swords, ChartNoAxesCombined, FlaskConical, History, Gauge];
@@ -63,6 +76,11 @@ const modes = [
     "duel",
     "Dessin & duel",
     "Deux zones, 80 coups chacune. Le dessin occupe 80 cases. Le duel alterne sur 10 cases.",
+  ],
+  [
+    "conquest",
+    "Conquête & duel",
+    "Deux zones à 80 coups et au moins 50 % de reprises. Une seule abrite un vrai duel : seule la méthode C fait la différence.",
   ],
   [
     "load",
@@ -112,8 +130,30 @@ async function post(url: string, body: object) {
     );
   return data;
 }
+function Count({ v }: { v: number }) {
+  return <>{fmt(useTween(v))}</>;
+}
 function Ranking({ board }: { board: string }) {
   const n = score(board);
+  const order = teams.map((_, i) => i).sort((a, b) => n[b + 1] - n[a + 1]);
+  const lead = n[order[0] + 1] > 0 && n[order[0] + 1] > n[order[1] + 1] ? order[0] : -1;
+  const rows = useRef<(HTMLDivElement | null)[]>([]),
+    tops = useRef<number[]>([]);
+  // FLIP : chaque ligne glisse de son ancienne place vers la nouvelle.
+  useLayoutEffect(() => {
+    rows.current.forEach((el, i) => {
+      if (!el) return;
+      const top = el.offsetTop,
+        was = tops.current[i];
+      // Onglet caché : pas d'animation, elle resterait figée à mi-course.
+      if (was !== undefined && was !== top && !calm() && !document.hidden)
+        el.animate(
+          [{ transform: `translateY(${was - top}px)` }, { transform: "none" }],
+          { duration: 460, easing: "cubic-bezier(.34,1.56,.64,1)" },
+        );
+      tops.current[i] = top;
+    });
+  });
   return (
     <section>
       <h3>
@@ -128,17 +168,23 @@ function Ranking({ board }: { board: string }) {
           />
         ))}
       </div>
-      {teams
-        .map((_, i) => i)
-        .sort((a, b) => n[b + 1] - n[a + 1])
-        .map((i) => (
-          <div key={i} className="rank row">
-            <Sprite i={i} />
-            <b>{teams[i].name}</b>
-            <span className="mono">{fmt(n[i + 1])}</span>
-            <strong>{pct(n[i + 1], 10000)}</strong>
-          </div>
-        ))}
+      {order.map((i) => (
+        <div
+          key={i}
+          ref={(el) => {
+            rows.current[i] = el;
+          }}
+          className={"rank row" + (i === lead ? " lead" : "")}
+        >
+          <Sprite i={i} />
+          <b>{teams[i].name}</b>
+          {i === lead && <Crown className="crown" aria-label="En tête" />}
+          <span className="mono">
+            <Count v={n[i + 1]} />
+          </span>
+          <strong>{pct(n[i + 1], 10000)}</strong>
+        </div>
+      ))}
       <div className="row spread subt free">
         <span>Cases libres</span>
         <b>{fmt(n[0])} / 10 000</b>
@@ -252,6 +298,151 @@ function Progression({
         <span>Départ</span>
         <span>{fmt(events.length)} coups</span>
       </div>
+    </section>
+  );
+}
+type Episode = {
+  method: "A" | "B" | "C";
+  zx: number;
+  zy: number;
+  first_end: number;
+  last_end: number;
+  windows: number;
+  actions: number;
+  captures: number;
+  reciprocal: number;
+  rivals: { teams: [string, string]; reciprocal: number } | null;
+};
+function describe(e: Episode) {
+  if (e.method === "C")
+    return e.rivals
+      ? teamOf(e.rivals.teams[0]).name +
+          " ⇄ " +
+          teamOf(e.rivals.teams[1]).name +
+          " · " +
+          fmt(e.reciprocal) +
+          " reprises réciproques"
+      : fmt(e.reciprocal) + " reprises réciproques";
+  if (e.method === "B")
+    return "Jusqu’à " + fmt(e.captures) + " reprises sur " + fmt(e.actions) + " coups";
+  return "Forte activité · jusqu’à " + fmt(e.actions) + " coups";
+}
+function Timeline({ s }: { s: State }) {
+  const [items, set] = useState<Episode[]>([]),
+    [only, filter] = useState<"" | "A" | "B" | "C">("C");
+  // Relire les épisodes à chaque fenêtre Spark, puis toutes les 5 s : Spark
+  // peut encore corriger des fenêtres après l'arrêt des coups.
+  useEffect(() => {
+    if (!s.match_id) return;
+    let keep = true;
+    const load = () =>
+      fetch("/api/alerts?match_id=" + encodeURIComponent(s.match_id))
+        .then((r) => r.json())
+        .then((l) => keep && set(l))
+        .catch(() => {});
+    load();
+    const timer = setInterval(load, 5000);
+    return () => {
+      keep = false;
+      clearInterval(timer);
+    };
+  }, [s.match_id, s.window_end, s.zones.length]);
+  const shown = items.filter((e) => !only || e.method === only);
+  return (
+    <section>
+      <h3>
+        <BellRing />
+        Chronologie des alertes
+      </h3>
+      <div className="seg chips">
+        {(["C", "B", "A", ""] as const).map((m) => (
+          <button
+            key={m}
+            className={only === m ? "active" : ""}
+            onClick={() => filter(m)}
+          >
+            {m || "Toutes"}
+          </button>
+        ))}
+      </div>
+      <div className="timeline">
+        {shown.slice(0, 7).map((e) => (
+          <div
+            className="row tl"
+            key={e.method + e.zx + e.zy + e.first_end}
+          >
+            <b className={"badge " + e.method}>{e.method}</b>
+            <div>
+              <b>
+                ({e.zx}, {e.zy}) · {describe(e)}
+              </b>
+              <div className="subt">
+                {clock(e.first_end)} · {e.windows} fenêtre
+                {e.windows > 1 ? "s" : ""} de 5 s
+              </div>
+            </div>
+          </div>
+        ))}
+        {!shown.length && (
+          <p>
+            Aucun épisode{only ? " pour la méthode " + only : ""} dans cette
+            manche.
+          </p>
+        )}
+      </div>
+    </section>
+  );
+}
+function Health({ s, online }: { s: State; online: boolean }) {
+  const p = s.pipeline,
+    sp = p?.spark || {},
+    l = p?.latency;
+  const ms = (v: number | null | undefined) =>
+    v === null || v === undefined ? "—" : fmt(Math.round(v)) + " ms";
+  const mark = sp.watermark ? Date.parse(sp.watermark) : 0;
+  const rows: [string, string][] = [
+    ["Retard de l’arbitre sur pixel.actions", fmt(p?.arbiter_lag ?? 0) + " msg"],
+    ["Retard de Spark sur pixel.resolved", p?.spark_lag === null || p?.spark_lag === undefined ? "—" : fmt(p.spark_lag) + " msg"],
+    ["Spark · entrée / traitement", fmt(sp.input_rps || 0) + " / " + fmt(sp.processed_rps || 0) + " lignes/s"],
+    ["Durée du dernier micro-lot", ms(sp.batch_ms)],
+    ["État des agrégations", fmt(sp.state_rows || 0) + " lignes"],
+    ["Watermark (temps événementiel)", mark > 1e12 ? clock(mark) : "—"],
+    ["Analyse derrière le jeu", fmt((p?.analysis_delay_ms || 0) / 1000) + " s"],
+  ];
+  return (
+    <section>
+      <h3>
+        <Hourglass />
+        Santé du pipeline
+      </h3>
+      {rows.map(([k, v]) => (
+        <div className="row spread service" key={k}>
+          <span>{k}</span>
+          <b className="mono">{online ? v : "—"}</b>
+        </div>
+      ))}
+      <h3 className="later">
+        <Timer />
+        Latence par coup · 2 000 derniers
+      </h3>
+      <div className="lat">
+        <span />
+        <b>p50</b>
+        <b>p95</b>
+        <b>p99</b>
+        <span>Arbitrage</span>
+        <span>{ms(l?.arbiter_p50)}</span>
+        <span>{ms(l?.arbiter_p95)}</span>
+        <span>{ms(l?.arbiter_p99)}</span>
+        <span>Publication</span>
+        <span>{ms(l?.resolved_p50)}</span>
+        <span>{ms(l?.resolved_p95)}</span>
+        <span>{ms(l?.resolved_p99)}</span>
+      </div>
+      <p>
+        Depuis l’acceptation HTTP jusqu’à l’écriture de l’arbitre, puis jusqu’à
+        l’accusé Kafka du résultat enrichi.
+      </p>
     </section>
   );
 }
@@ -419,7 +610,8 @@ function App() {
     [tab, browse] = useState(index),
     [modal, show] = useState(""),
     [msg, toast] = useState(""),
-    [mode, view] = useState<"Fresque" | "Activité" | "Conflits">("Fresque");
+    [mode, view] = useState<"Fresque" | MapMode>("Fresque"),
+    [overlay, layer] = useState(true);
   const [id, rename] = useState(defaultId);
   const [duration, dur] = useState(300),
     [scenario, sel] = useState("battle"),
@@ -429,6 +621,15 @@ function App() {
     [busy, lock] = useState(false),
     [watch, spectate] = useState(false);
   const [history, record] = useState<number[]>([]);
+  const [audible, hear] = useState(sound.on),
+    [alarm, raise] = useState<{ zx: number; zy: number; pair: [string, string, number] | null; more: number } | null>(null),
+    [party, celebrate] = useState(""),
+    seen = useRef<{ match: string; zones: Set<string>; primed: boolean; won: boolean }>({
+      match: "",
+      zones: new Set(),
+      primed: false,
+      won: false,
+    });
   const last = useRef(""),
     [tick, tock] = useState(0);
   useEffect(() => {
@@ -463,6 +664,8 @@ function App() {
     }
     open();
     window.addEventListener("hashchange", change);
+    // Le son ne peut démarrer qu'après un premier geste.
+    window.addEventListener("pointerdown", unlock, { once: true });
     const timer = setInterval(() => tock((v) => v + 1), 1000);
     return () => {
       stopped = true;
@@ -485,9 +688,59 @@ function App() {
   const n = score(s.board),
     wins = teams.filter((_, i) => n[i + 1] === Math.max(...n.slice(1)));
   const preview = fresh && mode === "Fresque" && tab === 0;
-  const hot = s.zones.filter(isHot),
-    total = s.zones.reduce((a, z) => a + z.actions, 0);
+  const rules: Rules = s.rules || defaultRules;
+  const flagged = { A: 0, B: 0, C: 0 };
+  s.zones.forEach((z) => {
+    const v = verdict(z, rules);
+    (["A", "B", "C"] as const).forEach((m) => (flagged[m] += +v[m]));
+  });
+  const total = s.zones.reduce((a, z) => a + z.actions, 0);
+  const lagging =
+    s.spark && s.actions > 0 && (s.pipeline?.analysis_delay_ms || 0) > 8000;
+  const stale = !s.spark || lagging;
+  // Un nouveau duel (méthode C) déclenche une alarme ; les duels déjà présents
+  // à l'ouverture de la page ou d'une manche sont seulement mémorisés.
+  useEffect(() => {
+    const memo = seen.current;
+    if (memo.match !== s.match_id) {
+      seen.current = { match: s.match_id, zones: new Set(), primed: false, won: false };
+      return;
+    }
+    const fresh = s.zones.filter(
+      (z) => verdict(z, rules).C && !memo.zones.has(z.zx + "," + z.zy),
+    );
+    fresh.forEach((z) => memo.zones.add(z.zx + "," + z.zy));
+    if (!memo.primed) {
+      memo.primed = true;
+      return;
+    }
+    if (!fresh.length) return;
+    const top = fresh.reduce((a, b) => (b.reciprocal > a.reciprocal ? b : a));
+    raise({ zx: top.zx, zy: top.zy, pair: rivalsOf(top.flows), more: fresh.length - 1 });
+    play("duel");
+    buzz([30, 50, 30]);
+  }, [s.zones, s.match_id]);
+  useEffect(() => {
+    if (!alarm) return;
+    const t = setTimeout(() => raise(null), 3600);
+    return () => clearTimeout(t);
+  }, [alarm]);
   const simName = modes.find((m) => m[0] === s.scenario)?.[1];
+  const urgent = !!s.match_id && left > 0 && left <= 10;
+  useEffect(() => {
+    if (urgent) play("tick");
+  }, [left]);
+  useEffect(() => {
+    const memo = seen.current;
+    if (!over || !s.actions || memo.won || memo.match !== s.match_id) return;
+    memo.won = true;
+    if (!wins.length || wins.length === teams.length) return;
+    celebrate(wins[0].color);
+    play("win");
+    buzz([40, 60, 40, 60, 80]);
+    const t = setTimeout(() => celebrate(""), 2600);
+    return () => clearTimeout(t);
+  }, [over, s.actions]);
   const start = async (kind: string) => {
     if (busy) return;
     lock(true);
@@ -502,11 +755,16 @@ function App() {
         set(next);
         view("Fresque");
         show("");
+        play("start");
         if (kind !== "play")
           await post("sim", { scenario: kind, rate, seconds, seed });
-        go(kind === "duel" ? 1 : 0);
-        if (kind === "duel")
-          toast("Dessin et duel démarrent au prochain pas de 5 secondes.");
+        const witness = kind === "duel" || kind === "conquest";
+        go(witness ? 1 : 0);
+        if (witness)
+          toast(
+            (kind === "duel" ? "Dessin et duel" : "Conquête et duel") +
+              " démarrent au prochain pas de 5 secondes.",
+          );
         if (kind === "play")
           toast("Cliquez sur la fresque pour placer un pixel.");
       }
@@ -516,9 +774,11 @@ function App() {
       lock(false);
     }
   };
-  async function play(x: number, y: number) {
+  async function place(x: number, y: number) {
     if (!online || !s.kafka) return toast("Connexion à Kafka en attente.");
     if (over) return show("play");
+    play("place");
+    buzz(8);
     try {
       await post("play", {
         x,
@@ -533,10 +793,10 @@ function App() {
     }
   }
   const stats = [
-    ["Coups", fmt(s.actions), MousePointer2],
-    ["Joueurs", fmt(s.players), Users],
+    ["Coups", <Count v={s.actions} />, MousePointer2],
+    ["Joueurs", <Count v={s.players} />, Users],
     ["Coups / s", fmt(s.rate), Zap],
-    ["Reprises", fmt(s.captures), Swords],
+    ["Reprises", <Count v={s.captures} />, Swords],
   ] as const;
   const stopButton = (
     <button className="action alt wide" onClick={() => start("stop")}>
@@ -634,7 +894,7 @@ function App() {
     <section className="mapsection">
       <div className="row toolbar">
         <div className="seg">
-          {(["Fresque", "Activité", "Conflits"] as const)
+          {(["Fresque", "Activité", "Conflits", "Duels"] as const)
             .filter((m) => tab === 0 || m !== "Fresque")
             .map((m, i) => (
               <button
@@ -650,26 +910,46 @@ function App() {
                   <Grid2X2 />
                 ) : m === "Activité" ? (
                   <Activity />
-                ) : (
+                ) : m === "Conflits" ? (
                   <Flame />
+                ) : (
+                  <Siren />
                 )}
                 {m}
               </button>
             ))}
         </div>
-        <span className="mono">
-          {tab === 0 && mode === "Fresque" ? "100 × 100" : "30 s / 5 s"}
-        </span>
+        {tab === 0 && mode === "Fresque" ? (
+          <button
+            className={"layer " + (overlay ? "on" : "")}
+            title="Superposer les alertes Spark : duels (C) et reprises à sens unique (B)"
+            aria-pressed={overlay}
+            onClick={() => layer(!overlay)}
+          >
+            <Siren />
+            Alertes
+          </button>
+        ) : (
+          <span className="mono">30 s / 5 s</span>
+        )}
       </div>
       {mode === "Fresque" && tab === 0 ? (
         <Board
           board={s.board}
           team={team}
           preview={preview}
-          onPlay={watch ? undefined : play}
+          onPlay={watch ? undefined : place}
+          fx
+          mine={watch ? undefined : teams[team].id}
+          overlay={overlay && !preview ? s.zones : undefined}
+          rules={rules}
         />
       ) : (
-        <Heatmap s={s} mode={mode === "Conflits" ? "Conflits" : "Activité"} />
+        <Heatmap
+          s={s}
+          mode={mode === "Fresque" ? "Activité" : mode}
+          stale={stale}
+        />
       )}
     </section>
   );
@@ -677,7 +957,12 @@ function App() {
     ? "Spark hors ligne ou en démarrage"
     : !s.window_end
       ? "En attente des premières mesures"
-      : "Fenêtre du " +
+      : (lagging
+          ? "Analyse en retard de " +
+            fmt((s.pipeline?.analysis_delay_ms || 0) / 1000) +
+            " s · "
+          : "") +
+        "Fenêtre du " +
         clock(s.window_end - 30000) +
         " au " +
         clock(s.window_end);
@@ -709,6 +994,17 @@ function App() {
               <i />
               {online && s.kafka ? "En ligne" : "Connexion…"}
             </span>
+            <button
+              title={audible ? "Couper le son" : "Activer le son"}
+              aria-pressed={audible}
+              onClick={() => {
+                sound.on = !audible;
+                hear(!audible);
+                if (!audible) play("start");
+              }}
+            >
+              {audible ? <Volume2 /> : <VolumeX />}
+            </button>
             <button title="Aide" onClick={() => show("help")}>
               <CircleHelp />
             </button>
@@ -732,7 +1028,7 @@ function App() {
             <div className="row round">
               <span className="mono">#{s.match_id.slice(0, 8) || "—"}</span>
               {s.scenario && <span className="pill on">{simName}</span>}
-              <span className="timer row">
+              <span className={"timer row" + (urgent ? " urgent" : "")}>
                 <Timer />
                 {over ? "Terminée" : time(left)}
               </span>
@@ -800,8 +1096,8 @@ function App() {
                 <p>{sparkText}</p>
                 <div className="num">{fmt(total)}</div>
                 <p>coups sur la fenêtre affichée</p>
-                <div className="num">{hot.length}</div>
-                <p>zones de conflit</p>
+                <div className="num">{flagged.C}</div>
+                <p>zones en duel selon la méthode C</p>
                 <a
                   href={"/api/export.csv?match_id=" + s.match_id}
                   className="action alt wide"
@@ -812,24 +1108,34 @@ function App() {
               </section>
               <section>
                 <h3>
-                  <Flame />
-                  Règle de conflit
+                  <Radar />
+                  Trois détecteurs
                 </h3>
+                {(["A", "B", "C"] as const).map((m) => (
+                  <div
+                    className={"row spread method " + (m === "C" ? "best" : "")}
+                    key={m}
+                  >
+                    <div>
+                      <b>
+                        <span className={"badge " + m}>{m}</span>
+                        {rules[m].name}
+                      </b>
+                      <div className="subt">{rules[m].text}</div>
+                    </div>
+                    <strong>{flagged[m]}</strong>
+                  </div>
+                ))}
                 <p>
-                  Au moins 40 coups dans une zone et 50 % de reprises sur une
-                  fenêtre de 30 secondes.
-                </p>
-                <div className="row spread zone">
-                  <span>A · Volume seul</span>
-                  <b>{s.zones.filter((z) => z.actions >= 40).length} zone(s)</b>
-                </div>
-                <div className="row spread zone">
-                  <span>B · Avec reprises</span>
-                  <b>{hot.length} zone(s)</b>
-                </div>
-                <p>
-                  La dernière fenêtre reste visible en l’absence de nouveaux
-                  coups.
+                  {flagged.B > flagged.C
+                    ? flagged.B -
+                      flagged.C +
+                      " zone(s) signalée(s) par B sans échange réciproque : reprise à sens unique probable."
+                    : flagged.C > flagged.B
+                      ? flagged.C -
+                        flagged.B +
+                        " duel(s) sous le seuil de volume ou de taux de B."
+                      : "Seuil C calibré sur le banc d’essai statistique, puis figé."}
                 </p>
               </section>
             </aside>
@@ -840,26 +1146,36 @@ function App() {
                   <Swords />
                   Zones actives
                 </h3>
-                <div className="subt">Zone · coups · reprises · taux</div>
+                <div className="subt">Zone · coups · reprises · taux · réc.</div>
                 {s.zones
                   .slice()
                   .sort(
-                    (a, b) => b.captures - a.captures || b.actions - a.actions,
+                    (a, b) =>
+                      (b.reciprocal || 0) - (a.reciprocal || 0) ||
+                      b.captures - a.captures ||
+                      b.actions - a.actions,
                   )
-                  .slice(0, 8)
-                  .map((z) => (
-                    <div
-                      className={"row spread zone " + (isHot(z) ? "hot" : "")}
-                      key={z.zy * 10 + z.zx}
-                    >
-                      <b>
-                        ({z.zx}, {z.zy})
-                      </b>
-                      <span>{z.actions}</span>
-                      <span>{z.captures}</span>
-                      <b>{pct(z.captures, z.actions)}</b>
-                    </div>
-                  ))}
+                  .slice(0, 6)
+                  .map((z) => {
+                    const v = verdict(z, rules);
+                    return (
+                      <div
+                        className={
+                          "row spread zone " +
+                          (v.C ? "hot" : v.B ? "warm" : "")
+                        }
+                        key={z.zy * 10 + z.zx}
+                      >
+                        <b>
+                          ({z.zx}, {z.zy})
+                        </b>
+                        <span>{z.actions}</span>
+                        <span>{z.captures}</span>
+                        <span>{pct(z.captures, z.actions)}</span>
+                        <b>{z.reciprocal || 0}</b>
+                      </div>
+                    );
+                  })}
                 {!s.zones.length && (
                   <p>
                     Les zones occupées apparaîtront avec les premiers résultats
@@ -867,22 +1183,32 @@ function App() {
                   </p>
                 )}
               </section>
+              <Timeline s={s} />
               <section className="tinted">
                 <h3>
                   <FlaskConical />
-                  Expérience
+                  Expériences témoins
                 </h3>
                 <p>
-                  À volume égal, un dessin et un duel produisent-ils les mêmes
-                  alertes ?
+                  À volume égal, un dessin, une conquête et un duel
+                  produisent-ils les mêmes alertes ?
                 </p>
-                <button
-                  className="action lime wide"
-                  onClick={() => show("duel")}
-                  disabled={!online || busy || !!s.scenario}
-                >
-                  Dessin & duel <ArrowRight />
-                </button>
+                <div className="pair">
+                  <button
+                    className="action lime"
+                    onClick={() => show("duel")}
+                    disabled={!online || busy || !!s.scenario}
+                  >
+                    Dessin & duel <ArrowRight />
+                  </button>
+                  <button
+                    className="action lime"
+                    onClick={() => show("conquest")}
+                    disabled={!online || busy || !!s.scenario}
+                  >
+                    Conquête & duel <ArrowRight />
+                  </button>
+                </div>
               </section>
             </aside>
           </div>
@@ -925,6 +1251,18 @@ function App() {
                   <p>
                     Le premier passage remplit dix cases. Les sept passages
                     suivants devraient produire 70 reprises.
+                  </p>
+                </>
+              ) : scenario === "conquest" ? (
+                <>
+                  <p>
+                    En (2, 2), Azure occupe 40 cases puis Crimson les conquiert
+                    une seule fois : 80 coups, 40 reprises, aucune dans l’autre
+                    sens. En (7, 2), le duel témoin alterne huit passages.
+                  </p>
+                  <p>
+                    Attendu : A et B signalent deux zones. C ne retient que le
+                    duel, avec 30 reprises réciproques.
                   </p>
                 </>
               ) : (
@@ -1002,10 +1340,14 @@ function App() {
                 Circuit des données
               </h3>
               <div className="flow">
-                FastAPI → pixel.actions → Arbitre
-                <br />→ pixel.resolved → Spark → PostgreSQL
+                FastAPI → pixel.actions → Arbitre{" "}
+                <small>retard {fmt(s.pipeline?.arbiter_lag ?? 0)}</small>
+                <br />→ pixel.resolved → Spark{" "}
+                <small>retard {fmt(s.pipeline?.spark_lag ?? 0)}</small>
+                <br />→ PostgreSQL → API → navigateur
               </div>
             </section>
+            <Health s={s} online={online} />
             <section>
               <h3>
                 <Activity />
@@ -1127,6 +1469,56 @@ function App() {
       {msg && (
         <div className="toast" role="status" onClick={() => toast("")}>
           {msg}
+        </div>
+      )}
+      {alarm && (
+        <button
+          className="alarm row"
+          role="alert"
+          onClick={() => {
+            raise(null);
+            go(1);
+          }}
+        >
+          <Siren />
+          <span>
+            <b>Duel détecté · zone ({alarm.zx}, {alarm.zy})</b>
+            <small>
+              {alarm.pair
+                ? teamOf(alarm.pair[0]).name +
+                  " ⇄ " +
+                  teamOf(alarm.pair[1]).name +
+                  " · " +
+                  alarm.pair[2] +
+                  " reprises réciproques"
+                : "Reprises réciproques"}
+              {alarm.more > 0 ? " · +" + alarm.more + " autre(s)" : ""}
+            </small>
+          </span>
+          {alarm.pair && (
+            <span className="vs row">
+              <i style={{ background: teamOf(alarm.pair[0]).color }} />
+              VS
+              <i style={{ background: teamOf(alarm.pair[1]).color }} />
+            </span>
+          )}
+        </button>
+      )}
+      {party && (
+        <div className="confetti" aria-hidden>
+          {Array.from({ length: 48 }, (_, i) => (
+            <i
+              key={i}
+              style={
+                {
+                  "--x": ((i * 37) % 100) + "vw",
+                  "--d": (i % 7) * 0.06 + "s",
+                  "--r": ((i * 53) % 360) + "deg",
+                  background: i % 3 ? party : "#1c2326",
+                } as React.CSSProperties
+              }
+            />
+          ))}
         </div>
       )}
     </>

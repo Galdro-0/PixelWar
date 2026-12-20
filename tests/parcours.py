@@ -13,8 +13,10 @@ with sync_playwright() as pw:
     p.get_by_text('Confirmer le lancement').click()
     expect(p.locator('.num').first).to_have_text('160',timeout=90000)
     expect(p.locator('.num').last).to_have_text('1')
-    expect(p.locator('.zone').first).to_contain_text('2 zone')
-    expect(p.locator('.zone').nth(1)).to_contain_text('1 zone')
+    # Trois détecteurs : A signale le dessin et le duel, B et C seulement le duel.
+    for i,count in enumerate(('2','1','1')):
+        expect(p.locator('.method strong').nth(i)).to_have_text(count)
+    expect(p.locator('.tl').first).to_contain_text('30 reprises réciproques',timeout=20000)
     p.get_by_role('button',name='Conflits',exact=True).click()
     expect(p.locator('.heat button').nth(27)).to_have_text('87,5%')
     with p.expect_download() as dl:
@@ -39,4 +41,4 @@ with sync_playwright() as pw:
             assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'), (item.inner_text(),w)
     assert not errors,errors
     b.close()
-    print('OK · scénario témoin, comparaison A/B, CSV, replay, JSON, courbes, 3 tailles et 5 onglets.')
+    print('OK · scénario témoin, comparaison A/B/C, chronologie, CSV, replay, JSON, courbes, 3 tailles et 5 onglets.')

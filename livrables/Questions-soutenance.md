@@ -1,4 +1,4 @@
-# PixelWar — 16 questions pour préparer la soutenance
+# PixelWar — 20 questions pour préparer la soutenance
 
 Pour chaque question, essaie d’abord de répondre avec tes propres mots, puis retrouve le passage du code qui le démontre. Garde les onglets **Arène**, **Analyse** et **Système** accessibles pendant la présentation.
 
@@ -72,7 +72,7 @@ La précision indique quelle fraction des alertes correspond à de vrais duels. 
 
 ### 14. Dans quels cas votre détecteur se trompe-t-il ?
 
-La méthode B exige au moins 40 coups et 50 % de reprises. Si une équipe occupe 40 cases puis qu’une autre les conquiert une seule fois, les 40 reprises sur 80 coups produisent une fausse alerte. À l’inverse, un duel de 20 coups reste sous le seuil. Une amélioration serait de compter les reprises réciproques sur les mêmes cases.
+La méthode B exige au moins 40 coups et 50 % de reprises. Si une équipe occupe 40 cases puis qu’une autre les conquiert une seule fois, les 40 reprises sur 80 coups produisent une fausse alerte. À l’inverse, un duel de 20 coups reste sous le seuil. La version 2 corrige ces deux erreurs avec la méthode C, qui compte les reprises dans chaque sens (questions 17 et 18). C se trompe encore sur une rotation stricte à trois équipes, où chaque équipe reprend à la suivante sans jamais reprendre à celle qui l’a dépossédée.
 
 ### 15. Que mesure réellement le test de charge ? Comment passer à l’échelle ?
 
@@ -80,4 +80,28 @@ La méthode B exige au moins 40 coups et 50 % de reprises. Si une équipe occupe
 
 ### 16. Quelle part du travail a été réalisée avec l’IA ?
 
-ChatGPT et Codex ont aidé à choisir le sujet, définir les scénarios, produire le code, réaliser des tests et préparer les livrables. Précise les parties que tu as personnellement relues, modifiées ou exécutées. Pour montrer ta compréhension, explique le calcul des 70 reprises puis montre ce qui se passe lorsqu’on envoie deux fois le même identifiant dans [le test en direct](../api/test_live.py).
+ChatGPT et Codex ont aidé à choisir le sujet, définir les scénarios, produire le code, réaliser des tests et préparer les livrables. Claude (Anthropic) a réalisé la version 2 : méthode C dans Spark, banc d’essai statistique, mesures de latence et de retard, chronologie des alertes, intégration continue et mise à jour du rapport. Chaque chiffre publié est recalculé par `python tests/verifier.py`. Précise les parties que tu as personnellement relues, modifiées ou exécutées. Pour montrer ta compréhension, explique le calcul des 70 reprises puis montre ce qui se passe lorsqu’on envoie deux fois le même identifiant dans [le test en direct](../api/test_live.py).
+
+## Version 2 · méthode C, banc d’essai et observabilité
+
+### 17. Comment Spark calcule-t-il les reprises réciproques ?
+
+Dans la même agrégation que les coups et les reprises, Spark calcule douze sommes conditionnelles, une par flux orienté : « Crimson reprend à Azure », « Azure reprend à Crimson », etc. Une projection ajoute, pour chacune des six paires d’équipes, le plus petit des deux sens. Le duel témoin donne 40 reprises rouges et 30 bleues, soit **30 réciproques**. La conquête à sens unique donne 40 et 0, soit **zéro**. Il n’y a qu’une agrégation avec état, ce qui reste compatible avec le mode `update`. Le contrôle `spark/audit.sql` recalcule la même valeur en SQL par une auto-jointure des flux.
+
+À montrer dans [metrics](../spark/stream.py), puis lancer **Conquête & duel** dans **Analyse** : A et B signalent deux zones, C une seule.
+
+### 18. Pourquoi un seuil de 2, et comment savez-vous qu’il n’est pas surajusté ?
+
+Le seuil maximise F1 sur 1 200 épisodes de **calibration**. Il est ensuite figé dans [api/rules.py](../api/rules.py) et mesuré une seule fois sur 1 200 épisodes de **test** générés avec d’autres graines : F1 = 0,959, intervalle bootstrap [0,946 ; 0,971]. Sur 1 200 épisodes de **stress**, avec un bruit deux fois plus fort, F1 descend à 0,879. A et B ont eu droit au même réglage, et leur meilleur F1 reste 0,625 et 0,818. Le test de McNemar sur les mêmes épisodes donne p < 10⁻³⁴ contre B calibrée. Limite : ces épisodes viennent d’un générateur. Ils ne remplacent pas des parties humaines.
+
+À montrer dans [benchmark.py](../spark/benchmark.py) et [benchmark.json](benchmark.json).
+
+### 19. Que mesurent les latences p50, p95 et p99 ?
+
+`ts` est fixé par l’API à l’acceptation. PostgreSQL horodate l’arbitrage avec `applied_ms`, et le service de publication note `sent_ms` après l’accusé Kafka du résultat enrichi. Les deux horloges sont celles du même hôte Docker. Les percentiles portent sur chaque coup d’une manche, et le test de charge répète chaque palier trois fois après un préchauffage. Ces délais ne comprennent ni le rafraîchissement WebSocket, toutes les 0,5 s au plus, ni le calcul Spark, mesuré séparément par le retard de l’analyse.
+
+À montrer dans [Store.latency](../api/storage.py) et l’onglet **Système**.
+
+### 20. Comment savez-vous que Spark est en retard ?
+
+Spark publie les offsets traités de `pixel.resolved`. L’API lit les derniers offsets du même topic avec son propre consommateur et affiche la différence, en messages. Le champ `kafka_lag` de `lastProgress` ne suffisait pas : il compare la fin du micro-lot à l’offset connu au moment de sa planification et vaut presque toujours zéro. L’onglet **Système** affiche aussi le retard en temps : dernier coup arbitré moins dernier coup agrégé. Au-delà de 8 secondes, la carte hachure les zones sans données au lieu de les afficher comme calmes.

@@ -8,8 +8,56 @@ from psycopg.types.json import Jsonb
 from psycopg_pool import AsyncConnectionPool
 
 from game import resolve
+from rules import RULES, decide, rivals
 
 FIELDS = "seq, event_id, match_id, ts, player_id, team, x, y, previous_team, pixel_version, outcome"
+# Épisodes d'alerte : fenêtres consécutives (pas de 5 s) où une règle est vraie.
+# Technique « gaps and islands » : le rang retranché au numéro de pas reste
+# constant tant que les fenêtres se suivent sans interruption.
+ALERTS = """
+    WITH m AS (
+        SELECT window_end, zx, zy, actions, captures, reciprocal, flows,
+               actions >= %(a)s AS a,
+               actions >= %(ba)s AND captures >= %(br)s * actions AS b,
+               reciprocal >= %(c)s AS c
+        FROM zone_metrics WHERE match_id = %(match)s
+    ), hits AS (
+        SELECT m.*, v.method FROM m
+        CROSS JOIN LATERAL (VALUES ('A', m.a), ('B', m.b), ('C', m.c)) AS v(method, hit)
+        WHERE v.hit
+    ), islands AS (
+        SELECT hits.*, window_end / 5000 - row_number() OVER (
+            PARTITION BY zx, zy, method ORDER BY window_end) AS island
+        FROM hits
+    ), peaks AS (
+        -- Flux de la fenêtre la plus disputée de l'épisode (array_agg d'un
+        -- tableau donnerait un tableau à deux dimensions).
+        SELECT islands.*, first_value(flows) OVER (
+            PARTITION BY method, zx, zy, island ORDER BY reciprocal DESC, window_end) AS peak
+        FROM islands
+    )
+    SELECT method, zx, zy, min(window_end) AS first_end, max(window_end) AS last_end,
+           count(*) AS windows, max(actions) AS actions, max(captures) AS captures,
+           max(reciprocal) AS reciprocal, min(peak) AS flows
+    FROM peaks GROUP BY method, zx, zy, island
+    ORDER BY first_end DESC, method LIMIT %(limit)s
+"""
+# Délais mesurés par PostgreSQL et l'API, sur la même horloge de l'hôte Docker.
+# ts : acceptation HTTP, applied_ms : arbitrage, sent_ms : accusé Kafka du résultat.
+LATENCY = """
+    SELECT count(*) AS moves,
+           percentile_cont(0.5) WITHIN GROUP (ORDER BY applied_ms - ts) AS arbiter_p50,
+           percentile_cont(0.95) WITHIN GROUP (ORDER BY applied_ms - ts) AS arbiter_p95,
+           percentile_cont(0.99) WITHIN GROUP (ORDER BY applied_ms - ts) AS arbiter_p99,
+           max(applied_ms - ts) AS arbiter_max,
+           percentile_cont(0.5) WITHIN GROUP (ORDER BY sent_ms - ts) AS resolved_p50,
+           percentile_cont(0.95) WITHIN GROUP (ORDER BY sent_ms - ts) AS resolved_p95,
+           percentile_cont(0.99) WITHIN GROUP (ORDER BY sent_ms - ts) AS resolved_p99,
+           max(sent_ms - ts) AS resolved_max
+    FROM (SELECT ts, applied_ms, sent_ms FROM moves
+          WHERE match_id = %s AND applied_ms IS NOT NULL
+          ORDER BY seq DESC LIMIT %s) AS recent
+"""
 INSERT_MOVES = """
     INSERT INTO moves(event_id, match_id, ts, player_id, team, x, y, previous_team, pixel_version, outcome)
     SELECT * FROM jsonb_to_recordset(%s)
@@ -93,7 +141,7 @@ class Store:
 
     async def sent(self, ids):
         async with self.pool.connection() as con:
-            await con.execute("UPDATE moves SET sent=true WHERE seq=ANY(%s)", (ids,))
+            await con.execute("UPDATE moves SET sent=true, sent_ms=%s WHERE seq=ANY(%s)", (now_ms(), ids))
 
     async def history(self):
         return await self.query("""
@@ -127,7 +175,8 @@ class Store:
         # d'activité. Pour la toute première fenêtre, accepter un aperçu partiel.
         desired_end = min((now // 5000) * 5000, (last_ms // 5000 + 1) * 5000)
         rows = await self.query("""
-            SELECT window_end, zx, zy, actions, captures, updated_ms FROM zone_metrics
+            SELECT window_end, zx, zy, actions, captures, reciprocal, flows, updated_ms
+            FROM zone_metrics
             WHERE match_id=%s AND window_end = (
                 SELECT COALESCE(
                     MAX(window_end) FILTER (WHERE window_end <= %s),
@@ -138,10 +187,28 @@ class Store:
         return rows
 
     async def metrics(self, match_id):
-        return await self.query("""
-            SELECT match_id, window_end, zx, zy, actions, captures,
-                   round(100.0 * captures / NULLIF(actions, 0), 2) AS conflict_pct,
-                   actions >= 40 AS volume_alert,
-                   actions >= 40 AND 2 * captures >= actions AS conflict_alert, updated_ms
+        rows = await self.query("""
+            SELECT match_id, window_end, zx, zy, actions, captures, reciprocal, flows,
+                   round(100.0 * captures / NULLIF(actions, 0), 2) AS conflict_pct, updated_ms
             FROM zone_metrics WHERE match_id=%s ORDER BY window_end, zx, zy
         """, (match_id,))
+        for row in rows:
+            hit = decide(row["actions"], row["captures"], row["reciprocal"])
+            pair = rivals(row.pop("flows"))
+            row.update(volume_alert=hit["A"], conflict_alert=hit["B"], duel_alert=hit["C"],
+                       rivals="-".join(pair["teams"]) if pair else "")
+        return rows
+
+    async def alerts(self, match_id, limit=60):
+        a, b, c = RULES["A"], RULES["B"], RULES["C"]
+        rows = await self.query(ALERTS, {
+            "match": match_id, "a": a["min_actions"], "ba": b["min_actions"],
+            "br": b["min_rate"], "c": c["min_reciprocal"], "limit": limit,
+        })
+        for row in rows:
+            row["rivals"] = rivals(row.pop("flows"))
+        return rows
+
+    async def latency(self, match_id, recent=None):
+        rows = await self.query(LATENCY, (match_id, recent or 10_000_000))
+        return {k: (round(v, 1) if isinstance(v, float) else v) for k, v in rows[0].items()}

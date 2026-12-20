@@ -16,6 +16,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from arena import Arena
+from rules import FLOWS, RULES
 
 
 class Move(BaseModel):
@@ -32,7 +33,7 @@ class NewMatch(BaseModel):
 
 
 class Scenario(BaseModel):
-    scenario: Literal["battle", "duel", "load", "stop"]
+    scenario: Literal["battle", "duel", "conquest", "load", "stop"]
     rate: int = Field(default=200, ge=1, le=1000)
     seconds: int = Field(default=30, ge=1, le=3600)
     seed: int = 42
@@ -48,8 +49,20 @@ async def lifespan(app):
         await app.state.arena.close()
 
 
-app = FastAPI(title="PixelWar", version="1.0.0", lifespan=lifespan)
+app = FastAPI(title="PixelWar", version="2.0.0", lifespan=lifespan)
 app.add_middleware(GZipMiddleware, minimum_size=2048, compresslevel=3)
+
+
+@app.middleware("http")
+async def cache_policy(request: Request, call_next):
+    """index.html toujours revalidé ; fichiers Vite nommés par leur empreinte, immuables."""
+    response = await call_next(request)
+    path = request.url.path
+    if path.startswith("/assets/"):
+        response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+    elif not path.startswith("/api/"):
+        response.headers["Cache-Control"] = "no-cache"
+    return response
 
 
 @app.exception_handler(RequestValidationError)
@@ -112,12 +125,30 @@ async def replay(match_id: str):
     return StreamingResponse(stream(), media_type="application/json")
 
 
+@app.get("/api/rules")
+async def rules():
+    """Seuils des trois méthodes et ordre des douze flux de reprises."""
+    return {"rules": RULES, "flows": ["-".join(pair) for pair in FLOWS]}
+
+
+@app.get("/api/alerts")
+async def alerts(match_id: str, limit: int = 60):
+    """Chronologie des épisodes d'alerte, par zone et par méthode."""
+    return await app.state.arena.store.alerts(match_id, max(1, min(limit, 500)))
+
+
+@app.get("/api/latency")
+async def latency(match_id: str, recent: int | None = None):
+    """Percentiles des délais d'arbitrage et de publication d'une manche."""
+    return await app.state.arena.store.latency(match_id, recent)
+
+
 @app.get("/api/export.csv")
 async def export_csv(match_id: str):
     output = io.StringIO()
     writer = csv.DictWriter(output, fieldnames=[
-        "match_id", "window_end", "zx", "zy", "actions", "captures", "conflict_pct",
-        "volume_alert", "conflict_alert", "updated_ms",
+        "match_id", "window_end", "zx", "zy", "actions", "captures", "reciprocal", "conflict_pct",
+        "volume_alert", "conflict_alert", "duel_alert", "rivals", "updated_ms",
     ])
     writer.writeheader()
     writer.writerows(await app.state.arena.store.metrics(match_id))

@@ -42,4 +42,5 @@ if __name__=='__main__':
             'reprises':during['captures'],'relance_et_rattrapage_secondes':elapsed,
             'fin_fenetre_ms':final['window_end']}
     print(result)
-    Path('livrables/reprise.json').write_text(json.dumps(result,indent=2),encoding='utf-8')
+    (Path(__file__).resolve().parents[1]/'livrables'/'reprise.json').write_text(
+        json.dumps(result,indent=2),encoding='utf-8')

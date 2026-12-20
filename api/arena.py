@@ -1,5 +1,6 @@
 """Cycle de vie d'une manche et vue WebSocket partagée entre les spectateurs."""
 import asyncio
+import json
 import logging
 import os
 import uuid
@@ -7,9 +8,12 @@ from collections import deque
 
 from fastapi import HTTPException
 
-from game import SYMBOLS, simulation
+from game import RESERVED, SYMBOLS, simulation
 from pipeline import ACTIONS, Pipeline
+from rules import RULES
 from storage import Store, now_ms
+
+ZONE_FIELDS = ("zx", "zy", "actions", "captures", "reciprocal", "flows")
 
 logger = logging.getLogger("uvicorn.error")
 
@@ -86,14 +90,34 @@ class Arena:
             self.pipeline.changed.set()
             return await self.state()
 
-    async def health(self):
-        status = await self.store.spark_status()
+    async def health(self, status=None):
+        status = status if status is not None else await self.store.spark_status()
         heartbeat = status.get("heartbeat_ms")
         kafka = self.pipeline.healthy
         return {
             "ok": kafka, "kafka": kafka,
             "spark": bool(heartbeat and now_ms() - heartbeat < 20_000),
             "spark_time": heartbeat,
+        }
+
+    async def observe(self, board, status):
+        """Retards de chaque étage : arbitre, Spark et latences récentes."""
+        try:
+            details = json.loads(status.get("details") or "{}")
+        except ValueError:
+            details = {}
+        aggregated = details.get("max_ts") or 0
+        progress = details.get("progress") or {}
+        done = {int(k): v for k, v in (progress.get("end_offsets") or {}).items()}
+        return {
+            "arbiter_lag": self.pipeline.lag,
+            # Résultats publiés dans pixel.resolved que Spark n'a pas encore traités.
+            "spark_lag": sum(max(0, end - done.get(part, 0))
+                             for part, end in self.pipeline.resolved_end.items()) if done else None,
+            "spark": progress,
+            # Écart entre le dernier coup arbitré et le dernier coup agrégé par Spark.
+            "analysis_delay_ms": max(0, board.last_ms - aggregated) if board.actions else 0,
+            "latency": await self.store.latency(board.match["match_id"], 2000) if board.actions else None,
         }
 
     async def state(self):
@@ -104,11 +128,13 @@ class Arena:
             async for batch in self.store.batches(match_id, board.seq):
                 board.apply(batch)
             zones = await self.store.zones(match_id, board.last_ms, now) if board.actions else []
+            status = await self.store.spark_status()
             return {
-                **board.snapshot(now), **await self.health(),
+                **board.snapshot(now), **await self.health(status),
                 "scenario": self.scenario, "window_end": zones[0]["window_end"] if zones else None,
-                "zones": [{key: row[key] for key in ("zx", "zy", "actions", "captures")} for row in zones],
+                "zones": [{key: row[key] for key in ZONE_FIELDS} for row in zones],
                 "submitted": self.accepted, "duplicates": self.pipeline.duplicates, "rejected": self.rejected,
+                "rules": RULES, "pipeline": await self.observe(board, status),
             }
 
     async def broadcast(self):
@@ -143,7 +169,7 @@ class Arena:
             self.require_open()
             if action["match_id"] != self.board.match["match_id"]:
                 raise HTTPException(409, "Une autre manche a commencé.")
-            if self.scenario == "duel" and (action["x"] // 10, action["y"] // 10) in ((2, 2), (7, 2)):
+            if (action["x"] // 10, action["y"] // 10) in RESERVED.get(self.scenario, ()):
                 raise HTTPException(409, "Zone réservée au scénario témoin.")
             action["ts"] = now_ms()
             await asyncio.wait_for(self.pipeline.send(ACTIONS, [action]), timeout=8)
@@ -166,7 +192,7 @@ class Arena:
             if self.scenario:
                 raise HTTPException(409, "Arrête la simulation en cours avant de continuer.")
             start = now_ms()
-            if config.scenario == "duel":
+            if config.scenario in RESERVED:
                 if self.accepted or (await self.state())["actions"]:
                     raise HTTPException(409, "Le scénario témoin nécessite une manche vierge.")
                 start = (start // 5000 + 1) * 5000
@@ -182,8 +208,9 @@ class Arena:
         match = self.board.match
         try:
             gen = simulation(config.scenario, config.seed)
-            count = 160 if config.scenario == "duel" else config.seconds * config.rate
-            duration_ms = 15_000 if config.scenario == "duel" else config.seconds * 1000
+            witness = config.scenario in RESERVED
+            count = 160 if witness else config.seconds * config.rate
+            duration_ms = 15_000 if witness else config.seconds * 1000
             sent = 0
             while sent < count:
                 now = now_ms()

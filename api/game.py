@@ -25,6 +25,19 @@ def duel():
         yield 70 + i % 10, 24, ("blue", "red")[(i // 10) % 2]
 
 
+def conquest():
+    """Piège pour les méthodes A et B : 80 coups et au moins 50 % de reprises
+    dans deux zones. En (2, 2), les Rouges conquièrent une seule fois les 40 cases
+    bleues. En (7, 2), le duel témoin alterne. Seul le duel est réciproque."""
+    for i in range(80):
+        yield 20 + i % 10, 20 + (i % 40) // 10, "blue" if i < 40 else "red"
+        yield 70 + i % 10, 24, ("blue", "red")[(i // 10) % 2]
+
+
+# Zones réservées par les scénarios témoins pendant leur exécution.
+RESERVED = {"duel": ((2, 2), (7, 2)), "conquest": ((2, 2), (7, 2))}
+
+
 def load(seed):
     rng = Random(seed)
     while True:
@@ -87,7 +100,8 @@ def battle(seed):
 
 
 def simulation(scenario, seed):
-    moves = duel() if scenario == "duel" else battle(seed) if scenario == "battle" else load(seed)
+    moves = {"duel": duel, "conquest": conquest}.get(scenario)
+    moves = moves() if moves else battle(seed) if scenario == "battle" else load(seed)
     rng = Random(seed)
     for x, y, team in moves:
         yield {"player_id": f"Bot-{team[0]}{rng.randrange(1, 33):02}", "team": team, "x": x, "y": y}

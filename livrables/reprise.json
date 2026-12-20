@@ -1,8 +1,8 @@
 {
-  "match_id": "837b2c11e15e",
+  "match_id": "acadff23cc92",
   "coups_pendant_pause": 300,
   "coups_spark_apres_reprise": 300,
   "reprises": 4,
-  "relance_et_rattrapage_secondes": 17.6,
-  "fin_fenetre_ms": 1797774780000
+  "relance_et_rattrapage_secondes": 26.3,
+  "fin_fenetre_ms": 1797780130000
 }

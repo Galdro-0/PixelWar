@@ -1,0 +1,660 @@
+{
+  "spark": "4.0.1",
+  "graine": 2026,
+  "parties_par_split": 12,
+  "cas": {
+    "calibration": 1200,
+    "test": 1200,
+    "stress": 1200
+  },
+  "bruit_lambda": {
+    "calibration": [
+      0,
+      6
+    ],
+    "test": [
+      0,
+      6
+    ],
+    "stress": [
+      6,
+      15
+    ]
+  },
+  "coups": 190021,
+  "lignes_spark": 38598,
+  "positifs_test": 545,
+  "regles": {
+    "A_prereg": {
+      "methode": "A",
+      "min_actions": 40
+    },
+    "B_prereg": {
+      "methode": "B",
+      "min_actions": 40,
+      "min_rate": 0.5
+    },
+    "A_calib": {
+      "methode": "A",
+      "min_actions": 5
+    },
+    "B_calib": {
+      "methode": "B",
+      "min_actions": 5,
+      "min_rate": 0.3
+    },
+    "C_calib": {
+      "methode": "C",
+      "min_reciprocal": 2
+    },
+    "D_calib": {
+      "methode": "D",
+      "min_engagement": 4
+    }
+  },
+  "calibration": {
+    "A_prereg": {
+      "vp": 261,
+      "fp": 425,
+      "fn": 284,
+      "vn": 230,
+      "precision": 0.3805,
+      "precision_ic95": [
+        0.3449,
+        0.4174
+      ],
+      "rappel": 0.4789,
+      "rappel_ic95": [
+        0.4373,
+        0.5208
+      ],
+      "f1": 0.424,
+      "f1_ic95": [
+        0.3892,
+        0.4575
+      ],
+      "delai_median_s": 12.8,
+      "delai_p90_s": 21.0
+    },
+    "B_prereg": {
+      "vp": 173,
+      "fp": 155,
+      "fn": 372,
+      "vn": 500,
+      "precision": 0.5274,
+      "precision_ic95": [
+        0.4734,
+        0.5808
+      ],
+      "rappel": 0.3174,
+      "rappel_ic95": [
+        0.2797,
+        0.3577
+      ],
+      "f1": 0.3963,
+      "f1_ic95": [
+        0.3549,
+        0.4379
+      ],
+      "delai_median_s": 14.8,
+      "delai_p90_s": 29.7
+    },
+    "A_calib": {
+      "vp": 545,
+      "fp": 655,
+      "fn": 0,
+      "vn": 0,
+      "precision": 0.4542,
+      "precision_ic95": [
+        0.4262,
+        0.4824
+      ],
+      "rappel": 1.0,
+      "rappel_ic95": [
+        0.993,
+        1
+      ],
+      "f1": 0.6246,
+      "f1_ic95": [
+        0.5981,
+        0.6509
+      ],
+      "delai_median_s": 5.5,
+      "delai_p90_s": 16.6
+    },
+    "B_calib": {
+      "vp": 544,
+      "fp": 233,
+      "fn": 1,
+      "vn": 422,
+      "precision": 0.7001,
+      "precision_ic95": [
+        0.667,
+        0.7313
+      ],
+      "rappel": 0.9982,
+      "rappel_ic95": [
+        0.9897,
+        0.9997
+      ],
+      "f1": 0.823,
+      "f1_ic95": [
+        0.7997,
+        0.8443
+      ],
+      "delai_median_s": 11.5,
+      "delai_p90_s": 34.0
+    },
+    "C_calib": {
+      "vp": 521,
+      "fp": 15,
+      "fn": 24,
+      "vn": 640,
+      "precision": 0.972,
+      "precision_ic95": [
+        0.9543,
+        0.983
+      ],
+      "rappel": 0.956,
+      "rappel_ic95": [
+        0.9353,
+        0.9702
+      ],
+      "f1": 0.9639,
+      "f1_ic95": [
+        0.9519,
+        0.9743
+      ],
+      "delai_median_s": 14.5,
+      "delai_p90_s": 46.2
+    },
+    "D_calib": {
+      "vp": 545,
+      "fp": 132,
+      "fn": 0,
+      "vn": 523,
+      "precision": 0.805,
+      "precision_ic95": [
+        0.7735,
+        0.8331
+      ],
+      "rappel": 1.0,
+      "rappel_ic95": [
+        0.993,
+        1
+      ],
+      "f1": 0.892,
+      "f1_ic95": [
+        0.873,
+        0.9095
+      ],
+      "delai_median_s": 14.3,
+      "delai_p90_s": 45.0
+    }
+  },
+  "test": {
+    "A_prereg": {
+      "vp": 259,
+      "fp": 422,
+      "fn": 286,
+      "vn": 233,
+      "precision": 0.3803,
+      "precision_ic95": [
+        0.3446,
+        0.4174
+      ],
+      "rappel": 0.4752,
+      "rappel_ic95": [
+        0.4336,
+        0.5172
+      ],
+      "f1": 0.4225,
+      "f1_ic95": [
+        0.3882,
+        0.4559
+      ],
+      "delai_median_s": 13.7,
+      "delai_p90_s": 20.8
+    },
+    "B_prereg": {
+      "vp": 171,
+      "fp": 154,
+      "fn": 374,
+      "vn": 501,
+      "precision": 0.5262,
+      "precision_ic95": [
+        0.4719,
+        0.5798
+      ],
+      "rappel": 0.3138,
+      "rappel_ic95": [
+        0.2762,
+        0.3539
+      ],
+      "f1": 0.3931,
+      "f1_ic95": [
+        0.3505,
+        0.4326
+      ],
+      "delai_median_s": 15.1,
+      "delai_p90_s": 28.8
+    },
+    "A_calib": {
+      "vp": 545,
+      "fp": 655,
+      "fn": 0,
+      "vn": 0,
+      "precision": 0.4542,
+      "precision_ic95": [
+        0.4262,
+        0.4824
+      ],
+      "rappel": 1.0,
+      "rappel_ic95": [
+        0.993,
+        1
+      ],
+      "f1": 0.6246,
+      "f1_ic95": [
+        0.5965,
+        0.6509
+      ],
+      "delai_median_s": 5.5,
+      "delai_p90_s": 16.4
+    },
+    "B_calib": {
+      "vp": 537,
+      "fp": 231,
+      "fn": 8,
+      "vn": 424,
+      "precision": 0.6992,
+      "precision_ic95": [
+        0.6659,
+        0.7306
+      ],
+      "rappel": 0.9853,
+      "rappel_ic95": [
+        0.9713,
+        0.9925
+      ],
+      "f1": 0.818,
+      "f1_ic95": [
+        0.7945,
+        0.8408
+      ],
+      "delai_median_s": 12.0,
+      "delai_p90_s": 33.7
+    },
+    "C_calib": {
+      "vp": 513,
+      "fp": 12,
+      "fn": 32,
+      "vn": 643,
+      "precision": 0.9771,
+      "precision_ic95": [
+        0.9605,
+        0.9869
+      ],
+      "rappel": 0.9413,
+      "rappel_ic95": [
+        0.9183,
+        0.9581
+      ],
+      "f1": 0.9589,
+      "f1_ic95": [
+        0.9458,
+        0.9705
+      ],
+      "delai_median_s": 14.2,
+      "delai_p90_s": 45.1
+    },
+    "D_calib": {
+      "vp": 545,
+      "fp": 129,
+      "fn": 0,
+      "vn": 526,
+      "precision": 0.8086,
+      "precision_ic95": [
+        0.7772,
+        0.8365
+      ],
+      "rappel": 1.0,
+      "rappel_ic95": [
+        0.993,
+        1
+      ],
+      "f1": 0.8942,
+      "f1_ic95": [
+        0.875,
+        0.9118
+      ],
+      "delai_median_s": 14.0,
+      "delai_p90_s": 44.5
+    }
+  },
+  "stress": {
+    "A_prereg": {
+      "vp": 297,
+      "fp": 519,
+      "fn": 248,
+      "vn": 136,
+      "precision": 0.364,
+      "precision_ic95": [
+        0.3317,
+        0.3975
+      ],
+      "rappel": 0.545,
+      "rappel_ic95": [
+        0.503,
+        0.5863
+      ],
+      "f1": 0.4364,
+      "f1_ic95": [
+        0.4036,
+        0.4696
+      ],
+      "delai_median_s": 12.3,
+      "delai_p90_s": 20.3
+    },
+    "B_prereg": {
+      "vp": 207,
+      "fp": 163,
+      "fn": 338,
+      "vn": 492,
+      "precision": 0.5595,
+      "precision_ic95": [
+        0.5085,
+        0.6092
+      ],
+      "rappel": 0.3798,
+      "rappel_ic95": [
+        0.34,
+        0.4213
+      ],
+      "f1": 0.4525,
+      "f1_ic95": [
+        0.4122,
+        0.4904
+      ],
+      "delai_median_s": 14.0,
+      "delai_p90_s": 31.8
+    },
+    "A_calib": {
+      "vp": 545,
+      "fp": 655,
+      "fn": 0,
+      "vn": 0,
+      "precision": 0.4542,
+      "precision_ic95": [
+        0.4262,
+        0.4824
+      ],
+      "rappel": 1.0,
+      "rappel_ic95": [
+        0.993,
+        1
+      ],
+      "f1": 0.6246,
+      "f1_ic95": [
+        0.5981,
+        0.6509
+      ],
+      "delai_median_s": 5.2,
+      "delai_p90_s": 13.2
+    },
+    "B_calib": {
+      "vp": 539,
+      "fp": 253,
+      "fn": 6,
+      "vn": 402,
+      "precision": 0.6806,
+      "precision_ic95": [
+        0.6473,
+        0.7121
+      ],
+      "rappel": 0.989,
+      "rappel_ic95": [
+        0.9762,
+        0.9949
+      ],
+      "f1": 0.8063,
+      "f1_ic95": [
+        0.7836,
+        0.8292
+      ],
+      "delai_median_s": 13.0,
+      "delai_p90_s": 34.0
+    },
+    "C_calib": {
+      "vp": 528,
+      "fp": 128,
+      "fn": 17,
+      "vn": 527,
+      "precision": 0.8049,
+      "precision_ic95": [
+        0.7728,
+        0.8334
+      ],
+      "rappel": 0.9688,
+      "rappel_ic95": [
+        0.9506,
+        0.9804
+      ],
+      "f1": 0.8793,
+      "f1_ic95": [
+        0.8584,
+        0.8979
+      ],
+      "delai_median_s": 14.3,
+      "delai_p90_s": 43.0
+    },
+    "D_calib": {
+      "vp": 545,
+      "fp": 259,
+      "fn": 0,
+      "vn": 396,
+      "precision": 0.6779,
+      "precision_ic95": [
+        0.6448,
+        0.7093
+      ],
+      "rappel": 1.0,
+      "rappel_ic95": [
+        0.993,
+        1
+      ],
+      "f1": 0.808,
+      "f1_ic95": [
+        0.785,
+        0.8304
+      ],
+      "delai_median_s": 13.6,
+      "delai_p90_s": 42.2
+    }
+  },
+  "bruit_test_f1": {
+    "0-1": {
+      "A_prereg": 0.4439,
+      "B_prereg": 0.3945,
+      "A_calib": 0.6448,
+      "B_calib": 0.8467,
+      "C_calib": 0.967,
+      "D_calib": 0.935,
+      "cas": 393
+    },
+    "2-3": {
+      "A_prereg": 0.3651,
+      "B_prereg": 0.3333,
+      "A_calib": 0.5956,
+      "B_calib": 0.7889,
+      "C_calib": 0.962,
+      "D_calib": 0.8901,
+      "cas": 382
+    },
+    "4-5": {
+      "A_prereg": 0.4656,
+      "B_prereg": 0.4737,
+      "A_calib": 0.6418,
+      "B_calib": 0.8162,
+      "C_calib": 0.9727,
+      "D_calib": 0.8784,
+      "cas": 237
+    },
+    "6+": {
+      "A_prereg": 0.4293,
+      "B_prereg": 0.3885,
+      "A_calib": 0.6176,
+      "B_calib": 0.8155,
+      "C_calib": 0.9176,
+      "D_calib": 0.84,
+      "cas": 188
+    }
+  },
+  "familles_test": {
+    "dessin": {
+      "duel": false,
+      "cas": 110,
+      "A_prereg": 0.755,
+      "B_prereg": 0.0,
+      "A_calib": 1.0,
+      "B_calib": 0.0,
+      "C_calib": 0.009,
+      "D_calib": 0.009
+    },
+    "retouche": {
+      "duel": false,
+      "cas": 109,
+      "A_prereg": 0.642,
+      "B_prereg": 0.0,
+      "A_calib": 1.0,
+      "B_calib": 0.0,
+      "C_calib": 0.018,
+      "D_calib": 0.018
+    },
+    "voisins": {
+      "duel": false,
+      "cas": 109,
+      "A_prereg": 0.826,
+      "B_prereg": 0.0,
+      "A_calib": 1.0,
+      "B_calib": 0.009,
+      "C_calib": 0.0,
+      "D_calib": 0.009
+    },
+    "conquete": {
+      "duel": false,
+      "cas": 109,
+      "A_prereg": 0.798,
+      "B_prereg": 0.651,
+      "A_calib": 1.0,
+      "B_calib": 1.0,
+      "C_calib": 0.037,
+      "D_calib": 0.055
+    },
+    "relais": {
+      "duel": false,
+      "cas": 109,
+      "A_prereg": 0.761,
+      "B_prereg": 0.761,
+      "A_calib": 1.0,
+      "B_calib": 1.0,
+      "C_calib": 0.0,
+      "D_calib": 1.0
+    },
+    "disperse": {
+      "duel": false,
+      "cas": 109,
+      "A_prereg": 0.083,
+      "B_prereg": 0.0,
+      "A_calib": 1.0,
+      "B_calib": 0.11,
+      "C_calib": 0.046,
+      "D_calib": 0.092
+    },
+    "duel": {
+      "duel": true,
+      "cas": 109,
+      "A_prereg": 0.743,
+      "B_prereg": 0.743,
+      "A_calib": 1.0,
+      "B_calib": 1.0,
+      "C_calib": 1.0,
+      "D_calib": 1.0
+    },
+    "duel_lent": {
+      "duel": true,
+      "cas": 109,
+      "A_prereg": 0.0,
+      "B_prereg": 0.0,
+      "A_calib": 1.0,
+      "B_calib": 1.0,
+      "C_calib": 0.991,
+      "D_calib": 1.0
+    },
+    "duel_dessin": {
+      "duel": true,
+      "cas": 109,
+      "A_prereg": 0.991,
+      "B_prereg": 0.183,
+      "A_calib": 1.0,
+      "B_calib": 0.927,
+      "C_calib": 1.0,
+      "D_calib": 1.0
+    },
+    "melee": {
+      "duel": true,
+      "cas": 109,
+      "A_prereg": 0.642,
+      "B_prereg": 0.642,
+      "A_calib": 1.0,
+      "B_calib": 1.0,
+      "C_calib": 0.716,
+      "D_calib": 1.0
+    },
+    "duel_etale": {
+      "duel": true,
+      "cas": 109,
+      "A_prereg": 0.0,
+      "B_prereg": 0.0,
+      "A_calib": 1.0,
+      "B_calib": 1.0,
+      "C_calib": 1.0,
+      "D_calib": 1.0
+    }
+  },
+  "mcnemar_test": {
+    "C_vs_B_prereg": {
+      "seule_C_calib": 507,
+      "seule_B_prereg": 23,
+      "p_value": 6.467687487086613e-120
+    },
+    "C_vs_B_calib": {
+      "seule_C_calib": 235,
+      "seule_B_calib": 40,
+      "p_value": 9.207629553317782e-35
+    },
+    "C_vs_A_calib": {
+      "seule_C_calib": 643,
+      "seule_A_calib": 32,
+      "p_value": 8.341002682264323e-149
+    },
+    "C_vs_D_calib": {
+      "seule_C_calib": 117,
+      "seule_D_calib": 32,
+      "p_value": 1.3948558841961199e-12
+    }
+  },
+  "mcnemar_stress": {
+    "C_vs_B_calib": {
+      "seule_C_calib": 207,
+      "seule_B_calib": 93,
+      "p_value": 4.014497765982719e-11
+    },
+    "C_vs_D_calib": {
+      "seule_C_calib": 131,
+      "seule_D_calib": 17,
+      "p_value": 5.450537402042397e-23
+    }
+  },
+  "duree_s": 29.0
+}
