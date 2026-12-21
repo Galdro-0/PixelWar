@@ -1,0 +1,119 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# Une seule exécution par branche : un nouveau commit annule la précédente.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  hors-ligne:
+    name: Résultats du dossier et règles du jeu
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: pixel
+          POSTGRES_USER: pixel
+          POSTGRES_PASSWORD: pixel
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U pixel -d pixel"
+          --health-interval 3s --health-timeout 4s --health-retries 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Recalculer chaque chiffre de livrables/ (bibliothèque standard)
+        run: |
+          python tests/verifier.py
+          python tests/test_regles.py
+          python tests/test_defi.py
+      - name: Règles, détecteurs, boîte d'envoi, épisodes d'alerte et latences
+        working-directory: api
+        env:
+          DATABASE_URL: postgresql://pixel:pixel@localhost:5432/pixel
+        run: |
+          pip install -r requirements.txt
+          python -m unittest -v test_game
+
+  interface:
+    name: Interface React
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run build
+
+  spark:
+    name: Spark Structured Streaming et banc d'essai
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Construire l'image Spark
+        run: docker compose build spark
+      - name: Fenêtres, déduplication, reprise et méthode C
+        run: docker compose run --rm --no-deps spark /opt/pixelwar/test_stream.py
+      - name: Banc d'essai réduit (le seuil calibré doit rester celui de api/rules.py)
+        run: |
+          mkdir -p .work && chmod 777 .work
+          docker compose run --rm --no-deps -v "$PWD/.work:/out" spark \
+            /opt/pixelwar/benchmark.py --parties 12 --bootstrap 200
+          python - <<'EOF'
+          import json, sys
+          sys.path.insert(0, "api")
+          from rules import RULES
+          got = json.load(open(".work/benchmark.json"))["regles"]["C_calib"]["min_reciprocal"]
+          assert got == RULES["C"]["min_reciprocal"], (got, RULES["C"])
+          print("Seuil C reproduit :", got)
+          EOF
+
+  bout-en-bout:
+    name: Plateforme complète (Kafka, arbitre, Spark, PostgreSQL)
+    runs-on: ubuntu-latest
+    needs: [hors-ligne, spark]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Démarrer la plateforme
+        run: |
+          docker compose up -d --build
+          for i in $(seq 90); do
+            curl -sf http://127.0.0.1:8765/api/health | grep -q '"spark":true' && exit 0
+            sleep 3
+          done
+          docker compose logs --tail 60
+          exit 1
+      - name: Deux spectateurs, doublons et cycle d'une manche
+        run: docker compose exec -T -e RUN_LIVE=1 api python -m unittest -v test_live
+      - name: Scénarios témoins de bout en bout
+        run: python tests/temoin.py --sortie .work
+      - name: Dix situations connues, trois méthodes
+        run: python tests/evaluation.py --sortie .work/evaluation.csv
+      - name: Audit SQL indépendant (aucun écart)
+        run: |
+          sleep 10
+          docker compose exec -T db psql -U pixel -d pixel -A -F, < spark/audit.sql | tee .work/audit.txt
+          ! awk -F, 'NR>1 && NF==7 && $7!="0"' .work/audit.txt | grep .
+      - name: Journaux en cas d'échec
+        if: failure()
+        run: docker compose logs --tail 80

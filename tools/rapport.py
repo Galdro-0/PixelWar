@@ -39,7 +39,31 @@ def read(name):
         return list(csv.DictReader(h))
 
 
-cases, charge = read('evaluation'), read('charge')
+cases, charge, trap = read('evaluation'), read('charge'), read('conquete')
+bench_path = OUT / 'benchmark.json'
+bench = json.loads(bench_path.read_text(encoding='utf8')) if bench_path.is_file() else None
+PAGES = 12
+
+
+def median(values):
+    v = sorted(values)
+    n = len(v)
+    return (v[n // 2] if n % 2 else (v[n // 2 - 1] + v[n // 2]) / 2) if n else 0
+
+
+levels = []
+for goal in sorted({int(r['cible_coups_s']) for r in charge}):
+    runs = [r for r in charge if int(r['cible_coups_s']) == goal]
+    get = lambda k: [float(r[k]) for r in runs if r.get(k) not in (None, '')]
+    levels.append({
+        'cible': goal, 'n': len(runs), 'debit': median(get('debit_arbitre_coups_s')),
+        'p50': median(get('latence_arbitrage_p50_ms')), 'p95': median(get('latence_arbitrage_p95_ms')),
+        'p99': median(get('latence_arbitrage_p99_ms')), 'pub95': median(get('latence_publication_p95_ms')),
+        'p95_lo': min(get('latence_arbitrage_p95_ms') or [0]), 'p95_hi': max(get('latence_arbitrage_p95_ms') or [0]),
+        'coups': sum(int(r['coups_arbitres']) for r in runs),
+        'spark': all(r.get('coups_spark') == r['coups_emis'] for r in runs),
+        'retard': max(get('retard_analyse_max_ms') or [0]),
+    })
 recovery_path = OUT / 'reprise.json'
 recovery = json.loads(recovery_path.read_text(encoding='utf8')) if recovery_path.is_file() else None
 spark_ok = bool(charge) and all(r.get('coups_spark') for r in charge)
@@ -95,7 +119,7 @@ def page(kind,title,lead):
     p(138,lead,size=12,color=muted,limit=195)
     rect(M,791,B,0.7,line)
     label(M,802,'PIXELWAR    /    TRAITEMENT DE FLUX',9,muted,'Mono')
-    label(W-M,801,f'{idx:02d}    /    09',10,ink,'Mono','right')
+    label(W-M,801,f'{idx:02d}    /    {PAGES:02d}',10,ink,'Mono','right')
 
 
 def section(y,title,body,x=M,w=B,end=None,size=11):
@@ -164,8 +188,8 @@ label(M,205,'Apache Kafka     +     Spark Structured Streaming',12,white,'Mono')
 shot('guerre',251,362,'')
 label(M,631,'FIG. 01    /    CONQUÊTE SIMULÉE SUR LA FRESQUE PARTAGÉE',9,lime,'Mono')
 p(668,'<b>À nombre de coups égal, comment distinguer un dessin collectif d’un duel ?</b> '
-  'Le projet suit les changements de propriétaire de chaque pixel et compare deux méthodes '
-  'de détection sur des parties reproductibles.',size=13,color=white)
+  'Le projet suit les changements de propriétaire de chaque pixel et compare trois méthodes '
+  'de détection, en direct et sur 3 600 épisodes reproductibles.',size=13,color=white)
 rect(M,773,B,1,muted)
 label(M,791,'RAPPORT DE PROJET',10,white,'Mono')
 label(W-M,791,'APPLICATION    /    EXPÉRIENCES    /    RÉSULTATS',10,lime,'Mono','right')
@@ -177,9 +201,9 @@ page('01   /   Problème et terrain d’étude','Que mesure vraiment un clic ?',
      'Pour les distinguer, il faut connaître la couleur de la case avant chaque coup.')
 shot('accueil',195,324,'Fig. 02   •   Début d’une manche. Le décor disparaît au premier coup. Le terrain est encore libre.')
 section(559,'Les règles du jeu',
-        'Quatre équipes se partagent <b>10 000 cases</b>. Une case occupée vaut un point à son '
-        'propriétaire actuel. Un clic supplémentaire de la même équipe compte comme activité, '
-        'sans augmenter son territoire. La durée par défaut est de cinq minutes.',M,241,692,10.6)
+        'Quatre équipes se partagent <b>10 000 cases</b>. Chaque case occupée vaut un point. '
+        'En mode <b>Défi 60 s</b>, trois adversaires jouent dans une même zone. Pour gagner, '
+        'il faut y garder au moins 25 des 100 cases à la fin de la minute.',M,241,692,10.6)
 section(559,'Le phénomène recherché',
         'Un duel est une succession de reprises réciproques entre adversaires. La grille est '
         'découpée en <b>100 zones</b> de dix cases de côté. Chaque zone est observée sur une '
@@ -279,20 +303,52 @@ c.showPage()
 page('04   /   Expérience témoin','Même volume, deux comportements',
      'Le scénario « Dessin & duel » alterne pendant quinze secondes entre deux zones vierges. '
      'Les coups manuels y sont temporairement bloqués pour isoler le phénomène.')
-if not shot('conflit',195,317,'Fig. 05   •   La zone (7, 2) dépasse les deux seuils. Les mesures sont disponibles dans fenetres.csv.'):
+if not shot('conflit',195,317,'Fig. 05   •   La zone (7, 2) déclenche les trois alertes. Les mesures sont disponibles dans fenetres.csv.'):
     shot('sim',195,317,'Fig. 05   •   Les scénarios du simulateur permettent de rejouer la comparaison.')
 section(548,'À gauche, le dessin',
         'Dans la zone (2, 2), les Bleus occupent 80 cases distinctes. Chaque coup rencontre une '
-        'case libre. Le taux de reprise est donc nul malgré une activité importante.',M,240,650,10.6)
+        'case libre. Le taux de reprise est donc nul malgré une activité importante.',M,240,645,10.6)
 section(548,'À droite, le duel',
         'Dans la zone (7, 2), deux équipes alternent sur les mêmes dix cases. Après le premier '
         'passage, sept passages de dix coups donnent 70 reprises sur 80, soit <b>87,5 %</b>.',
-        M+263,B-263,650,10.6)
-table(661,['Décision sur la fenêtre commune','Dessin','Duel'],[
+        M+263,B-263,645,10.6)
+table(655,['Décision sur la fenêtre commune','Dessin','Duel'],[
     ['A   /   Au moins 40 coups','Alerte','Alerte'],
     ['B   /   Au moins 40 coups et au moins 50 % de reprises','Calme','Alerte'],
-], [342,83,86],26)
-p(752,'Le plateau final comporte 90 cases occupées pour 160 coups. Le volume seul produit une fausse alerte.',size=10)
+    ['C   /   Au moins 2 reprises réciproques au total dans la zone','Calme','Alerte'],
+], [342,83,86],24,lambda i,j: i==0 and j==1)
+p(758,'Le duel compte 40 reprises rouges et 30 bleues, soit 30 réciproques. Le volume seul produit une fausse alerte.',size=10)
+c.showPage()
+
+# 6 · Méthode C
+page('05   /   Méthode C','Le sens des reprises fait la différence',
+     'Une conquête et un duel peuvent produire autant de coups et de reprises. La méthode C '
+     'distingue les échanges en comptant combien de fois les équipes se reprennent des cases.')
+shot('conquete',195,248,'Fig. 06   •   Scénario « Conquête & duel » : B signale les deux zones, C ne retient que (7, 2), avec 30 réciproques.')
+section(474,'Douze compteurs, une agrégation',
+        'Pour chaque paire, Spark retient le plus petit des deux compteurs de reprises. Il additionne '
+        'les six minima par zone sur 30 s. Si deux paires apportent chacune un point, le total atteint '
+        '2 et C déclenche une alerte.',M,241,592,10.4)
+section(474,'Le piège de la conquête',
+        'En (2, 2), Azure occupe 40 cases puis Crimson les reprend une seule fois : 80 coups et '
+        '50 % de reprises. B déclenche, car il ignore qui reprend à qui. C compte <b>40 et 0</b>, '
+        'soit zéro reprise réciproque.',M+263,B-263,592,10.4)
+full = {}
+for r in trap:
+    if int(r['actions']) == 80:
+        full[int(r['zx']), int(r['zy'])] = r
+if len(full) == 2:
+    yes = lambda v: 'Alerte' if v == 'True' else 'Calme'
+    zc, zd = full[2, 2], full[7, 2]
+    rows = [['Coups   /   reprises',zc['actions']+'  /  '+zc['captures'],zd['actions']+'  /  '+zd['captures']],
+            ['Reprises réciproques (Spark)',zc['reciprocal'],zd['reciprocal']],
+            ['A   /   Volume seul',yes(zc['volume_alert']),yes(zd['volume_alert'])],
+            ['B   /   Volume et taux de reprise',yes(zc['conflict_alert']),yes(zd['conflict_alert'])],
+            ['C   /   Reprises réciproques',yes(zc['duel_alert']),yes(zd['duel_alert'])]]
+    table(600,['Fenêtre complète, données de conquete.csv','Conquête (2, 2)','Duel (7, 2)'],rows,
+          [300,105,106],22,lambda i,j: j==1 and i in (2,3))
+p(741,'En orange, les fausses alertes de A et de B sur la conquête. Le contrôle <b>spark/audit.sql</b> recalcule aussi les réciproques '
+  'en SQL, par auto-jointure des flux orientés : aucun écart.',size=10)
 c.showPage()
 
 
@@ -309,39 +365,110 @@ def performance(method):
 
 
 # 6 · Résultats des scénarios
-page('05   /   Évaluation des méthodes','Moins de fausses alertes, à quel prix ?',
-     'Les étiquettes de référence sont fixées avant l’envoi. Le test alterne les coups entre dix '
-     'zones et extrait une fenêtre commune. Chaque zone fournit une seule décision par méthode.')
+page('06   /   Évaluation en direct','Dix situations, trois décisions',
+     'Les étiquettes de référence sont fixées avant l’envoi. Les 615 coups traversent l’API, Kafka, '
+     'l’arbitre et Spark. Le test extrait une fenêtre commune : une décision par zone et par méthode.')
 if cases:
     yesno = lambda v: 'Oui' if int(v) else 'Non'
-    rows=[[r['scenario'],r['actions'],r['captures'],fmt(r['taux_pct'])+' %',
-           yesno(r['duel_attendu']),yesno(r['alerte_A']),yesno(r['alerte_B'])] for r in cases]
-    table(195,['Scénario','Coups','Reprises','Taux','Duel réel','A','B'],rows,
-          [144,55,67,69,76,50,50],24,lambda i,j:j in (5,6) and rows[i][j]!=rows[i][4])
-    label(M,467,f"En orange, les erreurs de décision.   •   evaluation.csv   /   {sum(int(r['actions']) for r in cases)} coups   /   graine {cases[0]['seed']}   /   manche {cases[0]['match_id']}",9,muted,width=B)
-    table(500,['Règle','Vrais positifs','Faux positifs','Duels manqués','Précision','Rappel','F1'],
-          [performance('A'),performance('B')],[47,83,84,94,70,65,68],25)
-    p(588,'La <b>précision</b> est la part de duels réels parmi les alertes. Le <b>rappel</b> est la part des '
+    rows=[[r['scenario'],r['actions'],r['captures'],r.get('reciproques','—'),fmt(r['taux_pct'])+' %',
+           yesno(r['duel_attendu']),yesno(r['alerte_A']),yesno(r['alerte_B']),yesno(r.get('alerte_C',0))] for r in cases]
+    table(195,['Scénario','Coups','Repr.','Récip.','Taux','Duel','A','B','C'],rows,
+          [138,50,50,52,64,50,36,36,36],23,lambda i,j:j in (6,7,8) and rows[i][j]!=rows[i][5])
+    label(M,455,f"En orange, les erreurs de décision.   •   evaluation.csv   /   {sum(int(r['actions']) for r in cases)} coups   /   graine {cases[0]['seed']}   /   manche {cases[0]['match_id']}",9,muted,width=B)
+    table(484,['Règle','Vrais positifs','Faux positifs','Duels manqués','Précision','Rappel','F1'],
+          [performance(m) for m in 'ABC'],[47,83,84,94,70,65,68],24)
+    p(592,'La <b>précision</b> est la part de duels réels parmi les alertes. Le <b>rappel</b> est la part des '
       'duels détectés parmi les cinq duels prévus. Le score F1 est leur moyenne harmonique.',
-      size=10.7,limit=641)
-    section(648,'Interprétation des erreurs',
-            'La règle B élimine trois fausses alertes, mais manque un duel mêlé à du dessin. '
-            'Les deux règles échouent sur le duel lent, qui reste sous 40 coups. Elles signalent '
-            'aussi la conquête à sens unique, car une reprise peut avoir lieu sans riposte. '
-            'Tester la réciprocité des captures serait la suite logique. Ces dix cas construits '
-            'à la main ne permettent pas d’estimer la fréquence des erreurs en jeu libre.')
+      size=10.4,limit=641)
+    section(646,'Interprétation des erreurs',
+            'B élimine trois fausses alertes de A mais manque le duel mêlé à du dessin. A et B échouent '
+            'sur le duel lent, sous 40 coups, et signalent la conquête à sens unique. C ne commet '
+            'aucune erreur ici. Ces dix cas, construits à la main, ne mesurent pas une fréquence '
+            'd’erreur : le banc d’essai de la page suivante le fait sur 3 600 épisodes.',size=10.4)
 else:
     section(220,'Protocole de validation',
             'Le programme tests/evaluation.py compare les décisions du fichier exporté par '
             'l’application avec les duels attendus. Le fichier de mesures ne figure pas dans cette édition.')
 c.showPage()
 
+# 8 · Banc d'essai statistique
+page('07   /   Banc d’essai statistique','Calibrer sur une partie, mesurer sur une autre',
+     'La fonction Spark de production traite 3 600 épisodes générés, étiquetés avant leur génération. '
+     'Les seuils sont choisis sur la calibration, puis figés pour le test et le stress.')
+if bench:
+    names = {'A_prereg':'A   /   cahier','B_prereg':'B   /   cahier','A_calib':'A   /   calibrée',
+             'B_calib':'B   /   calibrée','C_calib':'C   /   calibrée','D_calib':'D   /   exploratoire'}
+    def rule(k):
+        r = bench['regles'][k]
+        if r['methode'] == 'A': return f"{r['min_actions']} coups"
+        if r['methode'] == 'B': return f"{r['min_actions']} coups, {round(100*r['min_rate'])} %"
+        if r['methode'] == 'C': return f"{r['min_reciprocal']} réciproques"
+        return f"engagement {r['min_engagement']}"
+    pc = lambda v: fmt(100*v)+' %' if v is not None else 'n.d.'
+    rows = []
+    for k in names:
+        t, x = bench['test'][k], bench['stress'][k]
+        rows.append([names[k], rule(k), pc(t['precision']), pc(t['rappel']),
+                     f"{fmt(t['f1'],3)}  [{fmt(t['f1_ic95'][0],3)} ; {fmt(t['f1_ic95'][1],3)}]", fmt(x['f1'],3)])
+    table(195,['Méthode','Seuils','Précision','Rappel','F1 test  [IC 95 %]','F1 stress'],rows,
+          [96,104,62,58,130,60],22)
+    label(M,357,f"Test : {bench['cas']['test']} épisodes, dont {bench['positifs_test']} duels. Stress : bruit "
+          f"λ de 6 à 15 au lieu de 0 à 6. IC : Wilson et bootstrap de 2 000 tirages. benchmark.json",8.8,muted,width=B)
+    fams = [('dessin','Dessin'),('retouche','Retouche'),('voisins','Voisins'),('conquete','Conquête'),
+            ('relais','Relais'),('disperse','Dispersé'),('duel','Duel'),('duel_lent','Duel lent'),
+            ('duel_dessin','Duel + dessin'),('melee','Mêlée à trois'),('duel_etale','Duel de 60-120 s')]
+    keys = ['A_prereg','B_prereg','B_calib','C_calib','D_calib']
+    frows = [[label_, 'Oui' if bench['familles_test'][f]['duel'] else 'Non',
+              *[fmt(100*bench['familles_test'][f][k],0)+' %' for k in keys]] for f, label_ in fams]
+    def wrong(i,j):
+        if j < 2: return False
+        v = bench['familles_test'][fams[i][0]][keys[j-2]]
+        return v < 0.8 if bench['familles_test'][fams[i][0]]['duel'] else v > 0.2
+    table(383,['Famille   /   part des épisodes signalés','Duel','A cahier','B cahier','B calib.','C','D'],
+          frows,[150,44,60,60,60,50,50],18.5,wrong)
+    m = bench['mcnemar_test']['C_vs_B_calib']
+    note(624,'Ce que montre le banc',
+         f"Sur le test, B calibrée signale 100 % des conquêtes et des relais. C classe correctement "
+         f"{m['seule_C_calib']} épisodes que B calibrée classe mal. L’inverse arrive {m['seule_B_calib']} fois "
+         f"(McNemar, p &lt; 10<super>−34</super>). C détecte 72 % des mêlées cycliques. D les détecte toutes, mais signale tous les relais.",96)
+    p(728,'Limite : les familles et leurs paramètres sont des hypothèses du générateur. Le banc mesure la '
+      'robustesse au bruit et aux épisodes lents, pas la ressemblance avec des joueurs humains.',size=10.2)
+c.showPage()
+
 # 7 · Charge
-page('06   /   Évaluation du système','Quel débit la chaîne absorbe-t-elle ?',
-     'Le test ouvre une manche par palier et génère des positions et des équipes aléatoires '
-     'avec la graine 42. Chaque palier dure 20 secondes. Un sondage suit l’état de la partie '
-     'à intervalles d’environ 200 millisecondes.')
-if charge:
+page('08   /   Évaluation du système','Débit, latence et retard de l’analyse',
+     'Après un préchauffage, chaque palier de 20 secondes est mesuré trois fois sur une nouvelle manche. '
+     'Les coups sont aléatoires. PostgreSQL horodate chaque arbitrage et chaque publication.')
+if levels:
+    rect(M,198,B,48+29*len(levels),white)
+    label(M+13,207,'Débit de l’arbitre, médiane de trois mesures',11,ink,'Strong')
+    rect(M+360,213,9,9,blue)
+    label(M+375,209,'Mesuré',9,muted)
+    rect(M+433,211,2,13,ink)
+    label(M+444,209,'Cible',9,muted)
+    top=max(max(l['debit'],l['cible']) for l in levels)
+    for i,l in enumerate(levels):
+        y=236+i*29
+        left=M+91
+        label(M+13,y,f"{l['cible']} coups/s",10,muted)
+        rect(left,y,320,14,line)
+        rect(left,y,320*l['debit']/top,14,blue)
+        rect(left+320*l['cible']/top-1,y-3,2,20,ink)
+        label(M+B-15,y-1,fmt(l['debit'],1),11,ink,'Strong','right')
+    y0=198+48+29*len(levels)+16
+    rows=[[f"{l['cible']} / s",fmt(l['coups'],0),'Oui' if l['spark'] else 'Non',fmt(l['p50'],0),fmt(l['p95'],0),
+           f"{fmt(l['p95_lo'],0)}-{fmt(l['p95_hi'],0)}",fmt(l['p99'],0),fmt(l['pub95'],0),fmt(l['retard']/1000,1)] for l in levels]
+    end=table(y0,['Cible','Coups','Spark','p50','p95','p95 min-max','p99','Pub. p95','Retard s'],rows,
+              [52,58,46,44,46,70,48,58,58],22)
+    label(M,end+6,'Latences en ms de l’acceptation HTTP à l’arbitrage (Pub. : jusqu’à l’accusé Kafka du résultat). '
+          'Retard : maximum de l’écart entre jeu et analyse.',8.6,muted,width=B)
+    worst=levels[-1]
+    section(end+30,'Lecture des mesures',
+            f"Les {fmt(sum(l['coups'] for l in levels),0)} coups des {sum(l['n'] for l in levels)} manches ont été retrouvés par Spark. "
+            f"À {worst['cible']} coups/s, limite du simulateur, l’arbitre suit encore la cible avec {fmt(worst['debit'],1)} coups/s ; "
+            f"la médiane reste de {fmt(worst['p50'],0)} ms, mais le p99 atteint {fmt(worst['p99'],0)} ms. "
+            'La dispersion entre répétitions montre l’intérêt de répéter chaque palier.',end=715,size=10.4)
+elif charge:
     rect(M,205,B,153,white)
     label(M+13,214,'Débit de l’arbitre en coups par seconde',11,ink,'Strong')
     rect(M+360,220,9,9,blue)
@@ -378,20 +505,23 @@ if charge:
     section(593,'Lecture des mesures',measured,end=693,size=10.7)
 else:
     p(215,'Les résultats de tests/charge.py ne figurent pas dans cette édition.')
-note(699,'Environnement de mesure',
-     'Windows 11, Intel Core i7-11375H. Docker dispose de 8 processeurs logiques et '
-     'd’environ 15,5 Gio de mémoire. Spark fonctionne en mode local avec deux fils d’exécution.')
+note(716,'Environnement de mesure (version 2)',
+     'Windows 11, Intel Core i7-12650H, 15,7 Go. Docker 28 : 16 processeurs logiques, 5,8 Gio. '
+     'Un courtier Kafka, un arbitre, Spark local à deux fils.',66)
 c.showPage()
 
 # 8 · Incidents
-page('07   /   Retour sur la mise en œuvre','Conserver un historique cohérent',
+page('09   /   Retour sur la mise en œuvre','Conserver un historique cohérent',
      'Le journal PostgreSQL alimente aussi la relecture. En rejouant les coups dans l’ordre, '
      'on peut examiner l’évolution de la fresque et vérifier le classement à un instant donné.')
-shot('relecture',193,203,'Fig. 07   •   Relecture à vitesse réglable à partir de la séquence SQL. La partie active reste indépendante.')
-section(431,'Au démarrage, Kafka ne pouvait pas écrire sur son volume',
-        'Le volume Docker était inaccessible en écriture à l’utilisateur de Kafka. Le conteneur '
-        '<b>init-kafka</b> attribue désormais le dossier au compte 1000 et au groupe 1000. '
-        'Compose attend la fin de cette opération avant de lancer le courtier.',end=505,size=10.6)
+shot('relecture',193,150,'Fig. 07   •   Relecture à vitesse réglable à partir de la séquence SQL. La partie active reste indépendante.')
+section(368,'Version 2 : quatre problèmes trouvés par les mesures',
+        '<b>array_agg</b> d’une colonne <b>int[]</b> donnait un tableau à deux dimensions : la chronologie '
+        'perdait les équipes rivales, ce que le test SQL a révélé. Le <b>kafka_lag</b> de Spark valait '
+        'toujours zéro, car il compare la fin d’un lot à l’offset connu à sa planification ; l’API '
+        'compare désormais aux derniers offsets du topic. Le navigateur gardait un ancien <b>index.html</b> '
+        'après compilation : il est maintenant revalidé. Enfin, deux tests de charge ont été invalidés '
+        'par des clics extérieurs, que le script détecte et refuse.',end=505,size=10.3)
 section(515,'Comment éviter de compter un coup deux fois ?',
         'Une interruption après publication peut provoquer un renvoi. L’unicité du couple '
         'manche et identifiant protège le journal. Spark déduplique le flux et remplace les '
@@ -411,39 +541,62 @@ section(705,'Les limites du parallélisme',
         'sollicitée resterait affectée à une seule partition pour préserver son ordre.',size=10.6)
 c.showPage()
 
-# 9 · Contribution de l’IA et sources
-page('08   /   Bilan et transparence','Usage de l’intelligence artificielle',
+# Parcours interactif
+page('10   /   Démonstration interactive','Un seuil plus bas détecte-t-il mieux les duels ?',
+     'Dans le banc d’essai, le curseur permet de rejouer la décision de C sur les mêmes '
+     'fenêtres synthétiques. La détection en direct conserve son seuil de deux.')
+shot('banc',198,319,'Fig. 08   •   Lot de test au seuil de deux reprises réciproques par zone, toutes paires confondues.')
+section(551,'1. Lire la matrice',
+        'Choisir <b>Test</b> et toutes les familles. Les 1 200 épisodes comprennent 545 duels. '
+        'Au seuil de deux, C en retrouve 513 et en manque 32. Parmi les 655 autres épisodes, '
+        '12 déclenchent une fausse alerte.',M,241,680,10.5)
+section(551,'2. Essayer le seuil de un',
+        'Déplacer le curseur à <b>1</b>. Le nombre de fausses alertes passe à 99. Le score F1, '
+        'qui combine précision et rappel, baisse de 0,959 à 0,889. Utiliser <b>Revenir à 2</b> '
+        'pour retrouver le seuil calibré.',M+263,B-263,680,10.5)
+note(691,'3. Confronter la règle à une partie',
+     'Dans Analyse, lancer « Conquête et duel ». Épingler la zone (2, 2) et ouvrir le détail du '
+     'score C. Les 40 reprises vont toutes dans le même sens. La zone (7, 2) totalise, elle, '
+     '30 reprises réciproques. Replays permet de retrouver les coups correspondants.',89)
+c.showPage()
+
+# Contribution de l’IA et sources
+page('11   /   Bilan et transparence','Usage de l’intelligence artificielle',
      'La conception, le développement et la préparation des livrables ont bénéficié d’une '
      'assistance automatisée. Le tableau distingue le rôle de chaque outil et les vérifications possibles.')
 table(202,['Outil','Contribution','Vérification possible'],[
     ['ChatGPT','Sujet, hypothèse et cahier des charges','Recalcul manuel des 70 reprises'],
-    ['Codex','Application, infrastructure et tests','Comparaison du journal et des fenêtres'],
-    ['Codex','Rapport, texte et montage de la vidéo','Vérification des captures et des CSV'],
+    ['Codex','Jeu, défi, replays et banc interactif','Parcours Chromium et comparaison des CSV'],
+    ['Codex','Infrastructure, tests, rapport et vidéo V1','Comparaison du journal et des fenêtres'],
     ['Piper SIWIS','Synthèse locale du commentaire','Écoute et lecture de la transcription'],
-], [88,204,219],28)
-section(365,'Lecture du code et vérifications',
+    ['Claude','Version 2 : méthode C, banc, latences, CI','Contrôles de tests/verifier.py'],
+], [88,204,219],26)
+section(370,'Lecture du code et vérifications',
         'Dans <b>api/pipeline.py</b>, pixel_key associe les coups d’une case à une partition. '
         'Dans <b>api/storage.py</b>, apply écarte un identifiant déjà traité et lit la couleur précédente. '
         'Deux clics distincts sur la même case restent donc deux actions. Le test <b>test_live.py</b> '
         'vérifie que quatre envois dont un doublon donnent trois actions et une reprise.',end=462,size=10.6)
-note(475,'Conclusion',
-     'L’ancien propriétaire est l’information déterminante pour distinguer un dessin d’un duel '
-     'à volume égal. Le test élargi montre aussi pourquoi le taux de reprise seul ne suffit pas '
-     'à établir qu’une équipe a riposté.',92)
-label(M,593,'Références et données de reproduction',14,ink,'Strong')
+note(472,'Conclusion',
+     'L’ancien propriétaire distingue un dessin d’un duel à volume égal, mais le taux de reprise ne '
+     'prouve pas qu’une équipe a riposté. Compter les reprises dans chaque sens, en une seule '
+     'agrégation Spark, porte le F1 de 0,39 à 0,96 sur des épisodes jamais vus.',92)
+label(M,580,'Références et données de reproduction',14,ink,'Strong')
 links=[
     ('[1]   Apache Kafka 3.9   /   Introduction, clés et partitions','https://kafka.apache.org/39/getting-started/introduction/'),
     ('[2]   Apache Spark 4.0.1   /   Fenêtres temporelles et gestion du retard','https://spark.apache.org/docs/4.0.1/streaming/apis-on-dataframes-and-datasets.html'),
     ('[3]   Apache Spark 4.0.1   /   Intégration de Kafka et reprise des lectures','https://spark.apache.org/docs/4.0.1/streaming/structured-streaming-kafka-integration.html'),
     ('[4]   Yamagishi et al. (2017)   /   Corpus français SIWIS, Université d’Édimbourg, CC BY 4.0','https://doi.org/10.7488/ds/1705'),
+    ('[5]   Wilson (1927)   /   Probable inference, the law of succession, and statistical inference','https://doi.org/10.1080/01621459.1927.10502953'),
+    ('[6]   McNemar (1947)   /   Note on the sampling error of the difference between correlated proportions','https://doi.org/10.1007/BF02295996'),
 ]
 for i,(name,url) in enumerate(links):
-    y=622+22*i
-    label(M,y,name,10.2,blue,'Text',width=B)
+    y=604+19*i
+    label(M,y,name,9.6,blue,'Text',width=B)
     c.linkURL(url,(M,H-y-15,W-M,H-y),relative=0,thickness=0)
-p(727,'Mesures et scripts fournis avec le projet. Les commandes <b>python tests/evaluation.py</b> et '
+p(728,'Mesures et scripts fournis avec le projet. Les commandes <b>python tests/evaluation.py</b> et '
   '<b>python tests/charge.py</b> lancent de nouvelles manches et remplacent les CSV correspondants. '
   'Les crédits de la voix synthétique [4] figurent dans <b>video/VOIX.md</b>.',size=10.3)
 c.showPage()
 c.save()
-print(TARGET, '·',len(cases),'cas ·',len(charge),'paliers · mesures Spark',spark_ok)
+assert c.getPageNumber()-1 == PAGES, c.getPageNumber()
+print(TARGET, '·',len(cases),'cas ·',len(charge),'mesures de charge · mesures Spark',spark_ok)

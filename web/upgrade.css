@@ -1,0 +1,282 @@
+/* Navigation et contrôles de la manche */
+body {
+  margin: 0;
+}
+nav a {
+  white-space: nowrap;
+  padding-inline: clamp(7px, 1vw, 16px);
+}
+.round {
+  gap: 13px;
+}
+.challenge-start {
+  background: #d6c4ff;
+  min-height: 36px;
+  padding: 6px 14px;
+  margin-bottom: 2px;
+}
+.challenge-start:hover {
+  background: #c5adff;
+}
+.objective {
+  margin-bottom: var(--gap);
+  padding: 12px 18px;
+  gap: 18px;
+  background: #ece4ff;
+}
+.objective.reached {
+  background: #dbfabd;
+}
+.objective > strong {
+  font:
+    400 36px/1 "Jersey 10",
+    monospace;
+  white-space: nowrap;
+  margin-left: auto;
+}
+.meter {
+  flex: 1;
+  border: 1.5px solid var(--ink);
+  background: #fffc;
+  border-radius: 6px;
+  height: 17px;
+  overflow: hidden;
+}
+.meter i {
+  display: block;
+  height: 100%;
+  transition: width 160ms;
+}
+.modal {
+  max-height: 90dvh;
+  overflow: auto;
+}
+.modal h2 {
+  padding-right: 22px;
+}
+button.tl,
+button.zone {
+  width: 100%;
+  text-align: left;
+  justify-content: flex-start;
+}
+button.tl:hover,
+button.zone:hover,
+.shortcuts button:enabled:hover {
+  background: #e7f8d9;
+}
+button.zone {
+  justify-content: stretch;
+}
+button.zone:focus-visible,
+button.tl:focus-visible {
+  outline-offset: -2px;
+}
+
+/* Lecture et comparaison de manches */
+.replay .matchlist {
+  max-height: 245px;
+}
+.reel input {
+  min-width: 0;
+  cursor: pointer;
+}
+.reel .shortcuts {
+  margin-top: 13px;
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+.shortcuts button {
+  padding: 8px 6px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 700;
+  gap: 5px;
+}
+.insights select {
+  width: 100%;
+  min-width: 0;
+  font-size: 13px;
+  text-overflow: ellipsis;
+}
+.insights table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  margin: 10px 0 15px;
+}
+.insights th,
+.insights td {
+  padding: 6px 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  border-bottom: 1px solid var(--line);
+}
+.insights th:first-child {
+  text-align: left;
+}
+.insights tbody th {
+  font-weight: 500;
+  color: var(--sub);
+}
+.insights td:nth-child(2) {
+  font-weight: bold;
+}
+.insights .row {
+  font-size: 13px;
+  line-height: 1.4;
+  margin-top: 9px;
+  overflow-wrap: anywhere;
+}
+.insights .subt {
+  font-size: 12px;
+  margin-bottom: 0;
+}
+
+@media (min-width: 981px) and (max-width: 1160px) {
+  .top {
+    width: 97%;
+  }
+  nav a {
+    font-size: 13px;
+    padding-inline: 7px;
+    gap: 4px;
+  }
+  .right {
+    gap: 8px;
+  }
+  .brand {
+    font-size: 36px;
+    gap: 4px;
+  }
+  .brand img {
+    width: 32px;
+    height: 32px;
+  }
+}
+@media (max-width: 780px) {
+  nav a {
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px 3px;
+    font-size: 12px;
+  }
+  .objective {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 11px;
+  }
+  .meter {
+    order: 5;
+    flex: 0 0 100%;
+    height: 10px;
+  }
+  .objective strong {
+    font-size: 27px;
+  }
+  .objective b {
+    font-size: 14px;
+  }
+  .objective .subt {
+    font-size: 11px;
+  }
+  .objective .action {
+    font-size: 12px;
+    min-height: 30px;
+    padding: 5px;
+  }
+}
+@media (max-width: 640px) {
+  nav {
+    gap: 1px;
+  }
+  nav a {
+    font-size: clamp(9px, 2.68vw, 12px);
+    padding: 8px 2px;
+  }
+  .round {
+    gap: 7px;
+  }
+  .challenge-start {
+    font-size: 13px;
+    padding: 5px 9px;
+    min-height: 32px;
+    gap: 4px;
+  }
+  .title {
+    flex-wrap: wrap;
+  }
+  .shortcuts {
+    gap: 2px;
+  }
+  .shortcuts button {
+    font-size: 12px;
+    padding: 8px 2px;
+  }
+  .reel .dark {
+    padding-inline: 9px;
+  }
+  .modal {
+    padding: 22px;
+  }
+}
+@media (max-width: 420px) {
+  .toolbar {
+    gap: 4px;
+  }
+  .toolbar .seg button {
+    padding-inline: 5px;
+  }
+  .toolbar .layer {
+    gap: 4px;
+    padding-inline: 7px;
+    font-size: 12px;
+  }
+  .objective > svg {
+    display: none;
+  }
+  .objective .action svg {
+    display: none;
+  }
+  .objective {
+    gap: 6px;
+  }
+  .objective .action {
+    margin-left: auto;
+  }
+  .title h1 {
+    font-size: 34px;
+  }
+  .right {
+    gap: 5px;
+  }
+  .right button {
+    width: 30px;
+    height: 30px;
+  }
+  .brand {
+    gap: 4px;
+  }
+  .brand img {
+    width: 26px;
+    height: 26px;
+  }
+}
+@media (max-width: 360px) {
+  .toolbar .layer svg.lucide {
+    display: none;
+  }
+  .toolbar .seg button {
+    padding-inline: 4px;
+    font-size: 11px;
+  }
+  .brand {
+    font-size: 28px;
+  }
+  .objective > strong {
+    font-size: 23px;
+  }
+  .reel .shortcuts button svg {
+    display: none;
+  }
+}

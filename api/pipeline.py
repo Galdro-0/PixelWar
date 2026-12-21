@@ -24,6 +24,15 @@ class Pipeline:
         self.store = store
         self.last_ok = 0
         self.duplicates = 0
+        # Messages de pixel.actions publiés mais pas encore lus par l'arbitre.
+        self.lag = 0
+        # Prochain offset après le dernier envoi acquitté et après l'arbitrage
+        # en base. Trois compteurs par flux, indépendants du nombre de coups.
+        self.actions_end = {}
+        self.applied_end = {}
+        self.in_flight = 0
+        # Dernier offset connu de chaque partition de pixel.resolved.
+        self.resolved_end = {}
         self.incoming = asyncio.Event()
         self.changed = asyncio.Event()
         self.tasks = []
@@ -69,9 +78,38 @@ class Pipeline:
 
     async def send(self, topic, events):
         pending = []
-        for event in events:
-            pending.append(await self.producer.send(topic, event, key=pixel_key(event)))
-        await asyncio.gather(*pending)
+        track = topic == ACTIONS
+        if track:
+            self.in_flight += len(events)
+        try:
+            for event in events:
+                receipt = await self.producer.send(topic, event, key=pixel_key(event))
+                if track:
+                    # Un délai HTTP dépassé ne retire pas un message déjà remis
+                    # au producteur. Suivre son accusé même si le client part.
+                    receipt.add_done_callback(self.record_ack)
+                    receipt = asyncio.shield(receipt)
+                pending.append(receipt)
+            await asyncio.gather(*pending)
+        finally:
+            if track:
+                self.in_flight -= len(events) - len(pending)
+
+    def record_ack(self, receipt):
+        self.in_flight -= 1
+        if not receipt.cancelled() and receipt.exception() is None:
+            meta = receipt.result()
+            self.actions_end[meta.partition] = max(self.actions_end.get(meta.partition, 0), meta.offset + 1)
+
+    def pending_moves(self, visible):
+        """Les offsets arbitrés AVANT la lecture SQL doivent couvrir les envois.
+
+        Comparer le nombre de coups émis et le nombre de cases jouées échouerait
+        pour les doubles envois et après un redémarrage du serveur.
+        """
+        return bool(self.in_flight or not visible or any(
+            visible.get(part, 0) < end for part, end in self.actions_end.items()
+        ))
 
     async def consume(self):
         # Après une erreur, repartir des derniers offsets validés, jamais du
@@ -96,11 +134,29 @@ class Pipeline:
                         self.incoming.set()
                     if groups:
                         await consumer.commit()
+                    await self.measure(consumer)
             except Exception:
+                self.applied_end = {}
                 logger.exception("Arbitre suspendu, reprise depuis les offsets validés")
                 await asyncio.sleep(2)
             finally:
                 await consumer.stop()
+
+    async def measure(self, consumer):
+        """Retard en messages : dernier offset connu du courtier moins position lue."""
+        lag = 0
+        applied = {}
+        partitions = consumer.assignment()
+        for partition in partitions:
+            highwater = consumer.highwater(partition)
+            if highwater is not None:
+                part = partition.partition
+                self.actions_end[part] = max(self.actions_end.get(part, 0), highwater)
+                applied[part] = await consumer.position(partition)
+                lag += max(0, highwater - applied[part])
+        # Remplacer le dictionnaire, car la grille l'utilise comme instantané.
+        self.applied_end = applied if len(applied) == len(partitions) else {}
+        self.lag = lag
 
     async def publish(self):
         # Le journal SQL fait aussi office de boîte d'envoi transactionnelle.
@@ -130,9 +186,16 @@ class Pipeline:
             )
             try:
                 await consumer.start()
-                async for _ in consumer:
-                    self.changed.set()
+                while True:
+                    batch = await consumer.getmany(timeout_ms=500, max_records=2000)
+                    # Même sans nouvelle publication, reprendre les offsets des
+                    # partitions inactives après une reconnexion ou un redémarrage.
+                    ends = {tp.partition: consumer.highwater(tp) for tp in consumer.assignment()}
+                    self.resolved_end = ends if None not in ends.values() else {}
+                    if any(batch.values()):
+                        self.changed.set()
             except Exception:
+                self.resolved_end = {}
                 logger.exception("Diffusion interrompue, reconnexion")
                 await asyncio.sleep(2)
             finally:

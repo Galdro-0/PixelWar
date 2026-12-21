@@ -1,4 +1,4 @@
-"""Comparer deux détecteurs sur des situations connues de l'expérience.
+"""Comparer trois détecteurs sur des situations connues de l'expérience.
 
 Exécuter depuis la racine avec « python tests/evaluation.py ». Une nouvelle
 manche est ouverte. Éviter de jouer pendant les quelques secondes d'injection.
@@ -33,6 +33,17 @@ CASES = [
 ]
 
 
+def reciprocal(sequence):
+    """Arbitrage hors ligne : reprises présentes dans les deux sens entre deux équipes."""
+    owners, flows = {}, {}
+    for cell, team in sequence:
+        prev = owners.get(cell)
+        owners[cell] = team
+        if prev not in (None, team):
+            flows[team, prev] = flows.get((team, prev), 0) + 1
+    return sum(min(n, flows.get((b, a), 0)) for (a, b), n in flows.items() if a < b)
+
+
 def scenarios(seed):
     rng = Random(seed)
     moves = []
@@ -40,7 +51,6 @@ def scenarios(seed):
     zones = rng.sample([(x, y) for y in range(10) for x in range(10)], len(CASES))
     for (zx, zy), (name, label, width, passes, drawings, captures) in zip(zones, CASES):
         cells = rng.sample(range(100), width + drawings)
-        labels[zx, zy] = (name, label, width * passes + drawings, captures)
         sequence = []
         for i in range(passes):
             team = "blue" if i % 2 == 0 or name == "Même équipe" else "red"
@@ -48,6 +58,7 @@ def scenarios(seed):
         for i, cell in enumerate(cells[width:]):
             team = "red" if name == "Voisins" and i % 2 else "blue"
             sequence.append((cell, team))
+        labels[zx, zy] = (name, label, width * passes + drawings, captures, reciprocal(sequence))
         moves.append([
             {"x": 10 * zx + cell % 10, "y": 10 * zy + cell // 10, "team": team,
              "player_id": "Test-" + team, "event_id": f"eval-{zx}-{zy}-{i}"}
@@ -58,7 +69,14 @@ def scenarios(seed):
     return labels, actions
 
 
-def evaluate(match_id, expected, rows, seed):
+def decide(rules, actions, captures, mutual):
+    a, b, c = rules["A"], rules["B"], rules["C"]
+    return (actions >= a["min_actions"],
+            actions >= b["min_actions"] and captures >= b["min_rate"] * actions,
+            mutual >= c["min_reciprocal"])
+
+
+def evaluate(match_id, expected, rows, seed, rules):
     windows = {}
     for r in rows:
         key = int(r["zx"]), int(r["zy"])
@@ -67,30 +85,33 @@ def evaluate(match_id, expected, rows, seed):
         if not all(k in zones and int(zones[k]["actions"]) == exp[2] for k, exp in expected.items()):
             continue
         report = []
-        for (zx, zy), (name, label, actions, captures) in expected.items():
+        for (zx, zy), (name, label, actions, captures, mutual) in expected.items():
             r = zones[zx, zy]
             if int(r["captures"]) != captures:
                 raise AssertionError(f"{name} · {r['captures']} reprises observées, {captures} attendues")
-            a = r["volume_alert"].lower() == "true"
-            b = r["conflict_alert"].lower() == "true"
-            if (a, b) != (actions >= 40, actions >= 40 and 2 * captures >= actions):
-                raise AssertionError(f"{name} · vérifier les seuils des deux méthodes dans l'API")
+            if int(r["reciprocal"]) != mutual:
+                raise AssertionError(f"{name} · {r['reciprocal']} réciproques observées, {mutual} attendues")
+            a, b, c = (r[k].lower() == "true" for k in ("volume_alert", "conflict_alert", "duel_alert"))
+            if (a, b, c) != decide(rules, actions, captures, mutual):
+                raise AssertionError(f"{name} · décisions de l'API différentes des seuils publiés")
             report.append(dict(
                 match_id=match_id, seed=seed, window_end=end, zx=zx, zy=zy, scenario=name,
                 duel_attendu=int(label), actions=actions, captures=int(r["captures"]),
-                taux_pct=r["conflict_pct"], alerte_A=int(a), alerte_B=int(b),
+                reciproques=mutual, taux_pct=r["conflict_pct"],
+                alerte_A=int(a), alerte_B=int(b), alerte_C=int(c),
             ))
         return report
 
 
 def summarize(report):
-    for method in ("alerte_A", "alerte_B"):
+    for method in ("alerte_A", "alerte_B", "alerte_C"):
         tp = sum(row["duel_attendu"] and row[method] for row in report)
         fp = sum(not row["duel_attendu"] and row[method] for row in report)
         fn = sum(row["duel_attendu"] and not row[method] for row in report)
         tn = len(report) - tp - fp - fn
         print(f"{method} · VP {tp}, FP {fp}, FN {fn}, VN {tn} · "
-              f"précision {tp/(tp+fp):.1%}, rappel {tp/(tp+fn):.1%}, F1 {2*tp/(2*tp+fp+fn):.1%}")
+              f"précision {tp/(tp+fp) if tp+fp else float('nan'):.1%}, rappel {tp/(tp+fn):.1%}, "
+              f"F1 {2*tp/(2*tp+fp+fn):.1%}")
 
 
 def run(base_url, seed, output):
@@ -109,6 +130,7 @@ def run(base_url, seed, output):
 
     try:
         expected, moves = scenarios(seed)
+        rules = api("rules")["rules"]
         if not api("health")["spark"]:
             raise RuntimeError("Attendre que Spark soit actif avant de lancer le banc d'essai.")
         match_id = api("new", {"duration": 180})["match_id"]
@@ -122,7 +144,7 @@ def run(base_url, seed, output):
         while time.monotonic() < deadline:
             csv_text = api(f"export.csv?match_id={match_id}")
             rows = csv.DictReader(io.StringIO(csv_text))
-            report = evaluate(match_id, expected, rows, seed)
+            report = evaluate(match_id, expected, rows, seed, rules)
             if report:
                 output.parent.mkdir(exist_ok=True, parents=True)
                 with output.open("w", encoding="utf-8", newline="") as f:
