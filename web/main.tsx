@@ -38,6 +38,10 @@ import {
   Crown,
   Volume2,
   VolumeX,
+  Target,
+  SlidersHorizontal,
+  SkipBack,
+  SkipForward,
 } from "lucide-react";
 import "@fontsource/space-grotesk/latin-500.css";
 import "@fontsource/space-grotesk/latin-700.css";
@@ -61,11 +65,37 @@ import {
   Event,
 } from "./board";
 import "./style.css";
+import "./upgrade.css";
+import { Insights, indexReplay } from "./insights";
 import { buzz, calm, play, sound, unlock, useTween } from "./fx";
 
-const tabs = ["Arène", "Analyse", "Simulateur", "Replays", "Système"];
-const icons = [Swords, ChartNoAxesCombined, FlaskConical, History, Gauge];
-const paths = ["arena", "analyse", "simulation", "replays", "systeme"];
+const Bench = React.lazy(() => import("./bench"));
+const tabs = [
+  "Arène",
+  "Analyse",
+  "Simulateur",
+  "Replays",
+  "Système",
+  "Banc d’essai",
+];
+const icons = [
+  Swords,
+  ChartNoAxesCombined,
+  FlaskConical,
+  History,
+  Gauge,
+  SlidersHorizontal,
+];
+const paths = ["arena", "analyse", "simulation", "replays", "systeme", "banc"];
+const target = { zx: 4, zy: 4 };
+const goal = 25;
+function held(board: string, team: number) {
+  let count = 0;
+  for (let y = 40; y < 50; y++)
+    for (let x = 40; x < 50; x++)
+      if (board[y * 100 + x] === String(team + 1)) count++;
+  return count;
+}
 const modes = [
   [
     "battle",
@@ -133,10 +163,11 @@ async function post(url: string, body: object) {
 function Count({ v }: { v: number }) {
   return <>{fmt(useTween(v))}</>;
 }
-function Ranking({ board }: { board: string }) {
+function Ranking({ board, area = 10000 }: { board: string; area?: number }) {
   const n = score(board);
   const order = teams.map((_, i) => i).sort((a, b) => n[b + 1] - n[a + 1]);
-  const lead = n[order[0] + 1] > 0 && n[order[0] + 1] > n[order[1] + 1] ? order[0] : -1;
+  const lead =
+    n[order[0] + 1] > 0 && n[order[0] + 1] > n[order[1] + 1] ? order[0] : -1;
   const rows = useRef<(HTMLDivElement | null)[]>([]),
     tops = useRef<number[]>([]);
   // FLIP : chaque ligne glisse de son ancienne place vers la nouvelle.
@@ -164,7 +195,10 @@ function Ranking({ board }: { board: string }) {
         {teams.map((t, i) => (
           <i
             key={t.id}
-            style={{ background: t.color, width: pctCss(n[i + 1] / 100) }}
+            style={{
+              background: t.color,
+              width: pctCss((n[i + 1] * 100) / area),
+            }}
           />
         ))}
       </div>
@@ -182,12 +216,14 @@ function Ranking({ board }: { board: string }) {
           <span className="mono">
             <Count v={n[i + 1]} />
           </span>
-          <strong>{pct(n[i + 1], 10000)}</strong>
+          <strong>{pct(n[i + 1], area)}</strong>
         </div>
       ))}
       <div className="row spread subt free">
         <span>Cases libres</span>
-        <b>{fmt(n[0])} / 10 000</b>
+        <b>
+          {fmt(area - (10000 - n[0]))} / {fmt(area)}
+        </b>
       </div>
     </section>
   );
@@ -315,38 +351,57 @@ type Episode = {
 };
 function describe(e: Episode) {
   if (e.method === "C")
-    return e.rivals
-      ? teamOf(e.rivals.teams[0]).name +
+    return (
+      fmt(e.reciprocal) +
+      " reprises réciproques" +
+      (e.rivals
+        ? " · " +
+          fmt(e.rivals.reciprocal) +
+          " entre " +
+          teamOf(e.rivals.teams[0]).name +
           " ⇄ " +
-          teamOf(e.rivals.teams[1]).name +
-          " · " +
-          fmt(e.reciprocal) +
-          " reprises réciproques"
-      : fmt(e.reciprocal) + " reprises réciproques";
-  if (e.method === "B")
-    return "Jusqu’à " + fmt(e.captures) + " reprises sur " + fmt(e.actions) + " coups";
+          teamOf(e.rivals.teams[1]).name
+        : "")
+    );
+  if (e.method === "B") return "Pic de " + fmt(e.captures) + " reprises";
   return "Forte activité · jusqu’à " + fmt(e.actions) + " coups";
 }
-function Timeline({ s }: { s: State }) {
+type Inspect = (zx: number, zy: number, method: Episode["method"]) => void;
+function Timeline({ s, inspect }: { s: State; inspect: Inspect }) {
   const [items, set] = useState<Episode[]>([]),
+    [error, failed] = useState(false),
     [only, filter] = useState<"" | "A" | "B" | "C">("C");
   // Relire les épisodes à chaque fenêtre Spark, puis toutes les 5 s : Spark
   // peut encore corriger des fenêtres après l'arrêt des coups.
   useEffect(() => {
     if (!s.match_id) return;
-    let keep = true;
-    const load = () =>
-      fetch("/api/alerts?match_id=" + encodeURIComponent(s.match_id))
-        .then((r) => r.json())
-        .then((l) => keep && set(l))
-        .catch(() => {});
+    const controller = new AbortController();
+    const { signal } = controller;
+    let timer: number;
+    async function load() {
+      try {
+        const r = await fetch(
+          "/api/alerts?match_id=" + encodeURIComponent(s.match_id),
+          { signal },
+        );
+        if (!r.ok) throw Error();
+        const data = await r.json();
+        if (!signal.aborted) {
+          set(data);
+          failed(false);
+        }
+      } catch {
+        if (!signal.aborted) failed(true);
+      } finally {
+        if (!signal.aborted) timer = window.setTimeout(load, 5000);
+      }
+    }
     load();
-    const timer = setInterval(load, 5000);
     return () => {
-      keep = false;
-      clearInterval(timer);
+      controller.abort();
+      clearTimeout(timer);
     };
-  }, [s.match_id, s.window_end, s.zones.length]);
+  }, [s.match_id, s.window_end]);
   const shown = items.filter((e) => !only || e.method === only);
   return (
     <section>
@@ -367,9 +422,11 @@ function Timeline({ s }: { s: State }) {
       </div>
       <div className="timeline">
         {shown.slice(0, 7).map((e) => (
-          <div
+          <button
             className="row tl"
             key={e.method + e.zx + e.zy + e.first_end}
+            onClick={() => inspect(e.zx, e.zy, e.method)}
+            title="Localiser cette zone sur la carte actuelle"
           >
             <b className={"badge " + e.method}>{e.method}</b>
             <div>
@@ -377,13 +434,19 @@ function Timeline({ s }: { s: State }) {
                 ({e.zx}, {e.zy}) · {describe(e)}
               </b>
               <div className="subt">
-                {clock(e.first_end)} · {e.windows} fenêtre
-                {e.windows > 1 ? "s" : ""} de 5 s
+                {clock(e.first_end - 30000)} – {clock(e.last_end)} · {e.windows}{" "}
+                fenêtre
+                {e.windows > 1 ? "s" : ""} de 30 s · pas de 5 s
               </div>
             </div>
-          </div>
+          </button>
         ))}
-        {!shown.length && (
+        {error && (
+          <p role="alert">
+            Historique indisponible. Nouvelle tentative dans 5 s.
+          </p>
+        )}
+        {!error && !shown.length && (
           <p>
             Aucun épisode{only ? " pour la méthode " + only : ""} dans cette
             manche.
@@ -401,9 +464,20 @@ function Health({ s, online }: { s: State; online: boolean }) {
     v === null || v === undefined ? "—" : fmt(Math.round(v)) + " ms";
   const mark = sp.watermark ? Date.parse(sp.watermark) : 0;
   const rows: [string, string][] = [
-    ["Retard de l’arbitre sur pixel.actions", fmt(p?.arbiter_lag ?? 0) + " msg"],
-    ["Retard de Spark sur pixel.resolved", p?.spark_lag === null || p?.spark_lag === undefined ? "—" : fmt(p.spark_lag) + " msg"],
-    ["Spark · entrée / traitement", fmt(sp.input_rps || 0) + " / " + fmt(sp.processed_rps || 0) + " lignes/s"],
+    [
+      "Retard de l’arbitre sur pixel.actions",
+      fmt(p?.arbiter_lag ?? 0) + " msg",
+    ],
+    [
+      "Retard de Spark sur pixel.resolved",
+      p?.spark_lag === null || p?.spark_lag === undefined
+        ? "—"
+        : fmt(p.spark_lag) + " msg",
+    ],
+    [
+      "Spark · entrée / traitement",
+      fmt(sp.input_rps || 0) + " / " + fmt(sp.processed_rps || 0) + " lignes/s",
+    ],
     ["Durée du dernier micro-lot", ms(sp.batch_ms)],
     ["État des agrégations", fmt(sp.state_rows || 0) + " lignes"],
     ["Watermark (temps événementiel)", mark > 1e12 ? clock(mark) : "—"],
@@ -446,47 +520,60 @@ function Health({ s, online }: { s: State; online: boolean }) {
     </section>
   );
 }
-function Replay({ s, fail }: { s: State; fail: (str: string) => void }) {
+const Replay = React.memo(function Replay({
+  fail,
+}: {
+  fail: (str: string) => void;
+}) {
   const [list, set] = useState<State[]>([]),
-    [selected, choose] = useState(s.match_id),
+    [selected, choose] = useState(""),
+    [revision, reload] = useState(0),
     [events, receive] = useState<Event[]>([]),
     [p, seek] = useState(0),
     [speed, rate] = useState(5),
     [on, run] = useState(false);
   useEffect(() => {
-    fetch("/api/matches")
-      .then((r) => r.json())
+    const controller = new AbortController();
+    fetch("/api/matches", { signal: controller.signal })
+      .then((r) => {
+        if (!r.ok) throw Error();
+        return r.json();
+      })
       .then((l) => {
         set(l);
-        choose((l.find((m: State) => m.actions > 0) || l[0])?.match_id || "");
+        choose(
+          (current) =>
+            current || l.find((m: State) => m.actions > 0)?.match_id || "",
+        );
       })
-      .catch(() => fail("Historique indisponible"));
-  }, []);
+      .catch(() => {
+        if (!controller.signal.aborted) fail("Historique indisponible");
+      });
+    return () => controller.abort();
+  }, [revision]);
   useEffect(() => {
     if (!selected) return;
-    let keep = true;
+    const controller = new AbortController();
     run(false);
     seek(0);
     receive([]);
-    fetch("/api/replay?match_id=" + encodeURIComponent(selected))
-      .then((r) => r.json())
-      .then((ev) => {
-        if (keep) receive(ev);
+    fetch("/api/replay?match_id=" + encodeURIComponent(selected), {
+      signal: controller.signal,
+    })
+      .then((r) => {
+        if (!r.ok) throw Error();
+        return r.json();
       })
-      .catch(() => fail("Lecture impossible"));
-    return () => {
-      keep = false;
-    };
-  }, [selected]);
-  // L'ordre SQL fait foi. Deux partitions peuvent produire des temps non monotones.
-  const steps = React.useMemo(() => {
-    let t = 0;
-    return events.map((e) => {
-      t = Math.max(t, e.ts - events[0].ts);
-      return t;
-    });
-  }, [events]);
-  const end = steps.at(-1) || 0;
+      .then((ev) => {
+        if (!controller.signal.aborted) receive(ev);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) fail("Lecture impossible");
+      });
+    return () => controller.abort();
+  }, [selected, revision]);
+  const replay = React.useMemo(() => indexReplay(events), [events]);
+  const { end } = replay;
   useEffect(() => {
     if (!on) return;
     let last = performance.now();
@@ -501,13 +588,13 @@ function Replay({ s, fail }: { s: State; fail: (str: string) => void }) {
   useEffect(() => {
     if (p >= end) run(false);
   }, [p, end]);
-  const b = blank.split("");
-  let k = 0;
-  for (; k < events.length && steps[k] <= p; k++) {
-    const e = events[k];
-    b[e.y * 100 + e.x] = String(1 + teams.findIndex((t) => t.id === e.team));
+  const { board, k, next } = React.useMemo(() => replay.read(p), [replay, p]);
+  const match = list.find((m) => m.match_id === selected);
+  const isChallenge = match?.challenge_team != null;
+  function jump(to: number) {
+    run(false);
+    seek(to);
   }
-  const board = b.join("");
   return (
     <div className="columns replay">
       <aside>
@@ -532,16 +619,31 @@ function Replay({ s, fail }: { s: State; fail: (str: string) => void }) {
                   onClick={() => choose(m.match_id)}
                 >
                   <b>{new Date(m.started_at).toLocaleString("fr-FR")}</b>
-                  <small>{fmt(m.actions)} coups</small>
+                  <small>
+                    {m.challenge_team != null &&
+                      (m.challenge_interrupted
+                        ? "Défi interrompu · "
+                        : "Défi 60 s · ")}
+                    {fmt(m.actions)} coups
+                  </small>
                 </button>
               ))}
           </div>
           {!list.some((m) => m.actions) && <p>Aucune manche jouée.</p>}
+          <button className="link" onClick={() => reload((n) => n + 1)}>
+            Actualiser l’historique
+          </button>
         </section>
+        <Insights key={revision} selected={selected} list={list} />
       </aside>
       <div className="center">
         <section className="reel">
-          <Board board={board} team={0} />
+          <Board
+            key={selected}
+            board={board}
+            team={match?.challenge_team ?? 0}
+            target={isChallenge ? target : undefined}
+          />
           <div className="row">
             <button
               className="dark"
@@ -557,10 +659,11 @@ function Replay({ s, fail }: { s: State; fail: (str: string) => void }) {
             <input
               aria-label="Position"
               type="range"
+              step="any"
               min={0}
               max={end}
               value={p}
-              onChange={(e) => seek(+e.target.value)}
+              onChange={(e) => jump(+e.target.value)}
             />
             <select
               aria-label="Vitesse"
@@ -574,10 +677,24 @@ function Replay({ s, fail }: { s: State; fail: (str: string) => void }) {
               ))}
             </select>
           </div>
+          <div className="row spread shortcuts">
+            <button disabled={!p} onClick={() => jump(0)}>
+              <SkipBack />
+              Début
+            </button>
+            <button disabled={next === undefined} onClick={() => jump(next)}>
+              <Swords />
+              Reprise suivante
+            </button>
+            <button disabled={p >= end} onClick={() => jump(end)}>
+              Fin
+              <SkipForward />
+            </button>
+          </div>
         </section>
       </div>
       <aside>
-        <Ranking board={board} />
+        <Ranking board={board} area={isChallenge ? 100 : 10000} />
         <section>
           <h3>
             <Timer />
@@ -589,30 +706,66 @@ function Replay({ s, fail }: { s: State; fail: (str: string) => void }) {
           <b>
             {time(Math.floor(p / 1000))} / {time(Math.floor(end / 1000))}
           </b>
-          <a
-            className="link"
-            href={"/api/replay?match_id=" + selected}
-            download={"journal-" + selected + ".json"}
-          >
-            <Download />
-            Journal JSON
-          </a>
+          {events.length > 0 && (
+            <a
+              className="link"
+              href={"/api/replay?match_id=" + selected}
+              download={"journal-" + selected + ".json"}
+            >
+              <Download />
+              Journal JSON
+            </a>
+          )}
         </section>
         <Progression events={events} position={k} />
       </aside>
     </div>
   );
-}
+});
 function App() {
   const [s, set] = useState(boot),
     [online, connect] = useState(false),
-    [team, pick] = useState(Number(localStorage.pwTeam) || 0),
+    [preferredTeam, pick] = useState(Number(localStorage.pwTeam) || 0),
+    [focusZone, focus] = useState<{ zx: number; zy: number }>(),
     [tab, browse] = useState(index),
     [modal, show] = useState(""),
     [msg, toast] = useState(""),
     [mode, view] = useState<"Fresque" | MapMode>("Fresque"),
     [overlay, layer] = useState(true);
   const [id, rename] = useState(defaultId);
+  const challenge = s.challenge_team != null;
+  const team = s.challenge_team ?? preferredTeam;
+  const owned = challenge ? held(s.board, team) : 0;
+  const reached = owned >= goal;
+  const inspect: Inspect = (zx, zy, method) => {
+    view(method === "C" ? "Duels" : method === "B" ? "Conflits" : "Activité");
+    focus({ zx, zy });
+  };
+  useEffect(() => {
+    if (!modal) return;
+    const previous = document.activeElement;
+    const dialog = document.querySelector<HTMLElement>(".modal");
+    dialog?.querySelector<HTMLElement>("button")?.focus();
+    function keydown(e: KeyboardEvent) {
+      if (e.key === "Escape") show("");
+      if (e.key !== "Tab" || !dialog) return;
+      const stops = dialog.querySelectorAll<HTMLElement>(
+        "button:enabled,select:enabled",
+      );
+      const first = stops[0],
+        last = stops[stops.length - 1];
+      if (document.activeElement === (e.shiftKey ? first : last)) {
+        e.preventDefault();
+        (e.shiftKey ? last : first)?.focus();
+      }
+    }
+    window.addEventListener("keydown", keydown);
+    return () => {
+      window.removeEventListener("keydown", keydown);
+      if (previous instanceof HTMLElement)
+        previous.focus({ preventScroll: true });
+    };
+  }, [modal]);
   const [duration, dur] = useState(300),
     [scenario, sel] = useState("battle"),
     [rate, setRate] = useState(250),
@@ -622,14 +775,25 @@ function App() {
     [watch, spectate] = useState(false);
   const [history, record] = useState<number[]>([]);
   const [audible, hear] = useState(sound.on),
-    [alarm, raise] = useState<{ zx: number; zy: number; pair: [string, string, number] | null; more: number } | null>(null),
+    [alarm, raise] = useState<{
+      zx: number;
+      zy: number;
+      pair: [string, string, number] | null;
+      more: number;
+    } | null>(null),
     [party, celebrate] = useState(""),
-    seen = useRef<{ match: string; zones: Set<string>; primed: boolean; won: boolean }>({
+    seen = useRef<{
+      match: string;
+      zones: Set<string>;
+      primed: boolean;
+      won: boolean;
+    }>({
       match: "",
       zones: new Set(),
       primed: false,
       won: false,
     });
+  const latestStart = useRef(0);
   const last = useRef(""),
     [tick, tock] = useState(0);
   useEffect(() => {
@@ -644,10 +808,16 @@ function App() {
       );
       ws.onmessage = (e) => {
         const next = JSON.parse(e.data) as State;
+        if (next.started_at < latestStart.current) return;
+        latestStart.current = next.started_at;
         if (next.match_id !== last.current) {
           last.current = next.match_id;
           record([]);
           view("Fresque");
+          focus(undefined);
+          raise(null);
+          celebrate("");
+          toast("");
         }
         set(next);
         connect(true);
@@ -683,27 +853,39 @@ function App() {
     record((a) => [...a.slice(-49), s.rate]);
   }, [Math.floor(s.now / 1000)]);
   const left = Math.max(0, Math.ceil((s.ends_at - s.now) / 1000) - tick);
-  const over = !left && !!s.match_id,
+  const expired = s.now >= s.ends_at && !!s.match_id,
+    interrupted = challenge && !!s.challenge_interrupted,
+    settling = expired && !!s.pending_moves && !interrupted,
+    over = (expired && !settling) || interrupted,
     fresh = !s.actions && !s.scenario;
   const n = score(s.board),
     wins = teams.filter((_, i) => n[i + 1] === Math.max(...n.slice(1)));
-  const preview = fresh && mode === "Fresque" && tab === 0;
+  const preview = fresh && !challenge && mode === "Fresque" && tab === 0;
   const rules: Rules = s.rules || defaultRules;
   const flagged = { A: 0, B: 0, C: 0 };
+  let onlyB = 0,
+    onlyC = 0;
   s.zones.forEach((z) => {
     const v = verdict(z, rules);
+    if (v.B && !v.C) onlyB++;
+    if (v.C && !v.B) onlyC++;
     (["A", "B", "C"] as const).forEach((m) => (flagged[m] += +v[m]));
   });
   const total = s.zones.reduce((a, z) => a + z.actions, 0);
   const lagging =
     s.spark && s.actions > 0 && (s.pipeline?.analysis_delay_ms || 0) > 8000;
-  const stale = !s.spark || lagging;
+  const stale = !online || !s.spark || lagging;
   // Un nouveau duel (méthode C) déclenche une alarme ; les duels déjà présents
   // à l'ouverture de la page ou d'une manche sont seulement mémorisés.
   useEffect(() => {
     const memo = seen.current;
     if (memo.match !== s.match_id) {
-      seen.current = { match: s.match_id, zones: new Set(), primed: false, won: false };
+      seen.current = {
+        match: s.match_id,
+        zones: new Set(),
+        primed: false,
+        won: false,
+      };
       return;
     }
     const fresh = s.zones.filter(
@@ -716,7 +898,12 @@ function App() {
     }
     if (!fresh.length) return;
     const top = fresh.reduce((a, b) => (b.reciprocal > a.reciprocal ? b : a));
-    raise({ zx: top.zx, zy: top.zy, pair: rivalsOf(top.flows), more: fresh.length - 1 });
+    raise({
+      zx: top.zx,
+      zy: top.zy,
+      pair: rivalsOf(top.flows),
+      more: fresh.length - 1,
+    });
     play("duel");
     buzz([30, 50, 30]);
   }, [s.zones, s.match_id]);
@@ -725,39 +912,78 @@ function App() {
     const t = setTimeout(() => raise(null), 3600);
     return () => clearTimeout(t);
   }, [alarm]);
-  const simName = modes.find((m) => m[0] === s.scenario)?.[1];
+  const simName = challenge
+    ? "Défi 60 s"
+    : modes.find((m) => m[0] === s.scenario)?.[1];
   const urgent = !!s.match_id && left > 0 && left <= 10;
   useEffect(() => {
     if (urgent) play("tick");
   }, [left]);
   useEffect(() => {
     const memo = seen.current;
-    if (!over || !s.actions || memo.won || memo.match !== s.match_id) return;
+    if (
+      !over ||
+      interrupted ||
+      !s.actions ||
+      memo.won ||
+      memo.match !== s.match_id
+    )
+      return;
     memo.won = true;
-    if (!wins.length || wins.length === teams.length) return;
-    celebrate(wins[0].color);
+    if (challenge ? !reached : !wins.length || wins.length === teams.length)
+      return;
+    celebrate(challenge ? teams[team].color : wins[0].color);
     play("win");
     buzz([40, 60, 40, 60, 80]);
+  }, [over, s.actions]);
+  useEffect(() => {
+    if (!party) return;
     const t = setTimeout(() => celebrate(""), 2600);
     return () => clearTimeout(t);
-  }, [over, s.actions]);
+  }, [party]);
   const start = async (kind: string) => {
     if (busy) return;
     lock(true);
     try {
       if (kind === "stop") {
-        await post("sim", { scenario: kind });
+        await post("sim", { scenario: kind, match_id: s.match_id });
         toast("Simulation arrêtée.");
       } else {
-        const next = await post("new", {
-          duration: kind === "play" ? duration : Math.max(300, seconds + 30),
-        });
+        const next = await post(
+          "new",
+          kind === "challenge"
+            ? {
+                duration: 60,
+                challenge_team: preferredTeam,
+              }
+            : {
+                duration:
+                  kind === "play" ? duration : Math.max(300, seconds + 30),
+              },
+        );
+        if (next.started_at < latestStart.current)
+          throw Error("Une autre manche a commencé.");
+        latestStart.current = next.started_at;
+        last.current = next.match_id;
+        record([]);
+        focus(undefined);
+        raise(null);
+        celebrate("");
+        toast("");
+        tock(0);
+        if (kind === "challenge") spectate(false);
         set(next);
         view("Fresque");
         show("");
         play("start");
-        if (kind !== "play")
-          await post("sim", { scenario: kind, rate, seconds, seed });
+        if (kind !== "play" && kind !== "challenge")
+          await post("sim", {
+            scenario: kind,
+            rate,
+            seconds,
+            seed,
+            match_id: next.match_id,
+          });
         const witness = kind === "duel" || kind === "conquest";
         go(witness ? 1 : 0);
         if (witness)
@@ -776,7 +1002,13 @@ function App() {
   };
   async function place(x: number, y: number) {
     if (!online || !s.kafka) return toast("Connexion à Kafka en attente.");
+    if (settling) return toast("Arbitrage des derniers coups en cours.");
     if (over) return show("play");
+    if (
+      challenge &&
+      (Math.floor(x / 10) !== target.zx || Math.floor(y / 10) !== target.zy)
+    )
+      return toast("Visez la zone encadrée (4, 4).");
     play("place");
     buzz(8);
     try {
@@ -804,6 +1036,17 @@ function App() {
       Arrêter la simulation
     </button>
   );
+  const challengeButton = (
+    <button
+      disabled={!online || !s.kafka || busy || !!s.scenario}
+      className="action challenge-start"
+      onClick={() => show("challenge")}
+    >
+      <Target />
+      Défi 60 s
+    </button>
+  );
+  const inChallenge = challenge && !over;
   const panel = (
     <section>
       <h3>
@@ -814,17 +1057,26 @@ function App() {
         {teams.map((t, i) => (
           <button
             key={i}
+            disabled={inChallenge && team !== i}
+            aria-pressed={(inChallenge ? team : preferredTeam) === i && !watch}
             onClick={() => {
               localStorage.pwTeam = String(i);
               pick(i);
               spectate(false);
             }}
-            className={"pick " + (team === i && !watch ? "chosen" : "")}
+            className={
+              "pick " +
+              ((inChallenge ? team : preferredTeam) === i && !watch
+                ? "chosen"
+                : "")
+            }
             style={{ background: t.light }}
           >
             <Sprite i={i} size={46} />
             {t.name}
-            {team === i && !watch && <Check className="check" />}
+            {(inChallenge ? team : preferredTeam) === i && !watch && (
+              <Check className="check" />
+            )}
           </button>
         ))}
       </div>
@@ -844,7 +1096,11 @@ function App() {
           }}
         />
       </label>
-      <button className="row viewer spread" onClick={() => spectate(!watch)}>
+      <button
+        className="row viewer spread"
+        aria-pressed={watch}
+        onClick={() => spectate(!watch)}
+      >
         <span className="row">
           <Eye />
           Spectateur
@@ -861,7 +1117,21 @@ function App() {
       </button>
     </section>
   );
-  const simPanel = (
+  const simPanel = inChallenge ? (
+    <section className="tinted">
+      <h3>
+        <Target />
+        Défendez la zone
+      </h3>
+      <p>
+        Gardez au moins {goal} cases dans le carré encadré à la fin du compte à
+        rebours. Les trois équipes adverses jouent un coup chacune par seconde.
+      </p>
+      <button className="link" onClick={() => go(1)}>
+        Voir les duels <ArrowRight />
+      </button>
+    </section>
+  ) : (
     <section className="tinted">
       <h3>
         <FlaskConical />
@@ -922,7 +1192,7 @@ function App() {
         {tab === 0 && mode === "Fresque" ? (
           <button
             className={"layer " + (overlay ? "on" : "")}
-            title="Superposer les alertes Spark : duels (C) et reprises à sens unique (B)"
+            title="Superposer les duels (C) et les alertes de B sous le seuil de C"
             aria-pressed={overlay}
             onClick={() => layer(!overlay)}
           >
@@ -935,9 +1205,11 @@ function App() {
       </div>
       {mode === "Fresque" && tab === 0 ? (
         <Board
+          key={s.match_id}
           board={s.board}
           team={team}
           preview={preview}
+          target={challenge ? target : undefined}
           onPlay={watch ? undefined : place}
           fx
           mine={watch ? undefined : teams[team].id}
@@ -946,7 +1218,9 @@ function App() {
         />
       ) : (
         <Heatmap
+          key={s.match_id}
           s={s}
+          focusZone={focusZone}
           mode={mode === "Fresque" ? "Activité" : mode}
           stale={stale}
         />
@@ -975,16 +1249,17 @@ function App() {
             PIXELWAR
           </a>
           <nav>
-            {tabs.map((t, i) => {
+            {[0, 1, 5, 2, 3, 4].map((i) => {
               const Icon = icons[i];
               return (
                 <a
                   className={i === tab ? "here" : ""}
+                  aria-current={i === tab ? "page" : undefined}
                   key={i}
                   href={"#" + paths[i]}
                 >
                   <Icon />
-                  {t}
+                  {tabs[i]}
                 </a>
               );
             })}
@@ -1021,21 +1296,79 @@ function App() {
                 "Simulateur",
                 "Replays",
                 "État du système",
+                "Banc d’essai",
               ][tab]
             }
           </h1>
-          {tab !== 3 && (
+          {tab !== 3 && tab !== 5 && (
             <div className="row round">
               <span className="mono">#{s.match_id.slice(0, 8) || "—"}</span>
+              {tab === 0 && !s.scenario && !inChallenge && challengeButton}
               {s.scenario && <span className="pill on">{simName}</span>}
               <span className={"timer row" + (urgent ? " urgent" : "")}>
                 <Timer />
-                {over ? "Terminée" : time(left)}
+                {interrupted
+                  ? "Interrompu"
+                  : settling
+                    ? "Arbitrage…"
+                    : over
+                      ? "Terminée"
+                      : time(left)}
               </span>
             </div>
           )}
         </div>
-        {over && s.actions > 0 && tab === 0 && (
+        {tab === 0 && challenge && (
+          <section
+            className={
+              "objective row" + (reached && !interrupted ? " reached" : "")
+            }
+          >
+            <Sprite i={team} size={36} />
+            <div>
+              <b role="status">
+                {interrupted
+                  ? "Défi interrompu · relancez une manche"
+                  : settling
+                    ? "Calcul du résultat…"
+                    : over
+                      ? reached
+                        ? "Défi réussi !"
+                        : "Défi perdu"
+                      : reached
+                        ? "Tenez jusqu’à la fin !"
+                        : "Gardez 25 cases à la fin"}
+              </b>
+              <div className="subt">
+                {teams[team].name} · zone (4, 4) · 100 cases
+              </div>
+            </div>
+            <div
+              className="meter"
+              role="progressbar"
+              aria-label="Objectif du défi"
+              aria-valuenow={Math.min(goal, owned)}
+              aria-valuemin={0}
+              aria-valuemax={goal}
+            >
+              <i
+                style={{
+                  width: pctCss(Math.min(100, (100 * owned) / goal)),
+                  background: teams[team].color,
+                }}
+              />
+            </div>
+            <strong>
+              {owned} / {goal}
+            </strong>
+            {over && (
+              <button className="action dark" onClick={() => go(3)}>
+                Replay <ArrowRight />
+              </button>
+            )}
+          </section>
+        )}
+        {over && !challenge && s.actions > 0 && tab === 0 && (
           <div className="banner row spread">
             <b>
               {wins.length > 1 ? "Égalité · " : "Victoire · "}
@@ -1046,7 +1379,7 @@ function App() {
             </button>
           </div>
         )}
-        {tab !== 3 && (
+        {tab !== 3 && tab !== 5 && (
           <div className="stats">
             {stats.map(([k, v, I]) => (
               <div key={k} className="row">
@@ -1080,7 +1413,7 @@ function App() {
               </div>
             </div>
             <aside>
-              <Ranking board={s.board} />
+              <Ranking board={s.board} area={challenge ? 100 : 10000} />
               <Feed s={s} />
             </aside>
           </div>
@@ -1127,16 +1460,27 @@ function App() {
                   </div>
                 ))}
                 <p>
-                  {flagged.B > flagged.C
-                    ? flagged.B -
-                      flagged.C +
-                      " zone(s) signalée(s) par B sans échange réciproque : reprise à sens unique probable."
-                    : flagged.C > flagged.B
-                      ? flagged.C -
-                        flagged.B +
-                        " duel(s) sous le seuil de volume ou de taux de B."
-                      : "Seuil C calibré sur le banc d’essai statistique, puis figé."}
+                  {onlyB > 0 && (
+                    <>
+                      B sans C · {onlyB} zone(s) sous le seuil de
+                      réciprocité.{" "}
+                    </>
+                  )}
+                  {onlyC > 0 && (
+                    <>
+                      C sans B · {onlyC} zone(s) sous le seuil de volume ou de
+                      taux de B.
+                    </>
+                  )}
+                  {!onlyB &&
+                    !onlyC &&
+                    (s.zones.length
+                      ? "B et C signalent les mêmes zones sur cette fenêtre."
+                      : "Les indicateurs évolueront avec les premières fenêtres.")}
                 </p>
+                <a className="link" href="#banc">
+                  Tester les seuils <ArrowRight />
+                </a>
               </section>
             </aside>
             <div className="center">{maps}</div>
@@ -1146,7 +1490,9 @@ function App() {
                   <Swords />
                   Zones actives
                 </h3>
-                <div className="subt">Zone · coups · reprises · taux · réc.</div>
+                <div className="subt">
+                  Zone · coups · reprises · taux · réc.
+                </div>
                 {s.zones
                   .slice()
                   .sort(
@@ -1159,12 +1505,15 @@ function App() {
                   .map((z) => {
                     const v = verdict(z, rules);
                     return (
-                      <div
+                      <button
                         className={
-                          "row spread zone " +
-                          (v.C ? "hot" : v.B ? "warm" : "")
+                          "row spread zone " + (v.C ? "hot" : v.B ? "warm" : "")
                         }
                         key={z.zy * 10 + z.zx}
+                        title="Épingler cette zone sur la carte"
+                        onClick={() =>
+                          inspect(z.zx, z.zy, v.C ? "C" : v.B ? "B" : "A")
+                        }
                       >
                         <b>
                           ({z.zx}, {z.zy})
@@ -1173,7 +1522,7 @@ function App() {
                         <span>{z.captures}</span>
                         <span>{pct(z.captures, z.actions)}</span>
                         <b>{z.reciprocal || 0}</b>
-                      </div>
+                      </button>
                     );
                   })}
                 {!s.zones.length && (
@@ -1183,7 +1532,7 @@ function App() {
                   </p>
                 )}
               </section>
-              <Timeline s={s} />
+              <Timeline key={s.match_id} s={s} inspect={inspect} />
               <section className="tinted">
                 <h3>
                   <FlaskConical />
@@ -1294,7 +1643,11 @@ function App() {
                   </p>
                 </>
               )}
-              {s.scenario ? (
+              {inChallenge ? (
+                <a href="#arena" className="action lime wide">
+                  Rejoindre le défi <ArrowRight />
+                </a>
+              ) : s.scenario ? (
                 stopButton
               ) : (
                 <button
@@ -1311,7 +1664,14 @@ function App() {
             </section>
           </div>
         )}
-        {tab === 3 && <Replay s={s} fail={toast} />}
+        {tab === 3 && <Replay fail={toast} />}
+        {tab === 5 && (
+          <React.Suspense
+            fallback={<p role="status">Chargement du banc d’essai…</p>}
+          >
+            <Bench />
+          </React.Suspense>
+        )}
         {tab === 4 && (
           <div className="twocol">
             <section>
@@ -1393,17 +1753,20 @@ function App() {
             className="modal"
             role="dialog"
             aria-modal
+            aria-labelledby="dialog-title"
             onClick={(e) => e.stopPropagation()}
           >
             <button className="close" title="Fermer" onClick={() => show("")}>
               <X />
             </button>
-            <h2>
+            <h2 id="dialog-title">
               {modal === "help"
                 ? "Comment jouer ?"
-                : modal === "play"
-                  ? "Nouvelle manche"
-                  : modes.find((m) => m[0] === modal)?.[1]}
+                : modal === "challenge"
+                  ? "Défi 60 s"
+                  : modal === "play"
+                    ? "Nouvelle manche"
+                    : modes.find((m) => m[0] === modal)?.[1]}
             </h2>
             {modal === "help" ? (
               <>
@@ -1417,8 +1780,14 @@ function App() {
                   contrôle le plus de cases à la fin gagne.
                 </p>
                 <p>
-                  Ouvrez le simulateur pour provoquer une bataille ou comparez
-                  le dessin et le duel dans l’onglet Analyse.
+                  Sur écran tactile, touchez une case puis confirmez. Au
+                  clavier, utilisez les flèches et Entrée. Zoomez avec + et − ou
+                  Maj et la molette. La touche 0 rétablit la vue complète.
+                </p>
+                <p>
+                  En défi, gardez au moins 25 cases dans la zone encadrée au
+                  bout de 60 secondes. Dans Analyse, cliquez sur une alerte pour
+                  épingler sa zone. Le banc d’essai permet de tester les seuils.
                 </p>
                 <button className="action dark wide" onClick={() => show("")}>
                   Compris
@@ -1427,9 +1796,19 @@ function App() {
             ) : (
               <>
                 <p>
-                  {modal === "play"
-                    ? "Choisissez la durée du jeu."
-                    : modes.find((m) => m[0] === modal)?.[2]}
+                  {modal === "play" ? (
+                    "Choisissez la durée du jeu."
+                  ) : modal === "challenge" ? (
+                    <>
+                      Défendez la zone encadrée avec{" "}
+                      <b>{teams[preferredTeam].name}</b>. Gardez au moins{" "}
+                      <b>25 des 100 cases</b> à la fin des 60 secondes. Chacune
+                      des trois équipes adverses joue un coup par seconde. Votre
+                      équipe reste fixe pendant le défi.
+                    </>
+                  ) : (
+                    modes.find((m) => m[0] === modal)?.[2]
+                  )}
                 </p>
                 {modal === "play" && (
                   <select
@@ -1449,7 +1828,7 @@ function App() {
                   joueurs. Les coups déjà joués restent disponibles dans
                   Replays.
                 </p>
-                {s.scenario ? (
+                {s.scenario && !inChallenge ? (
                   stopButton
                 ) : (
                   <button
@@ -1477,12 +1856,15 @@ function App() {
           role="alert"
           onClick={() => {
             raise(null);
+            inspect(alarm.zx, alarm.zy, "C");
             go(1);
           }}
         >
           <Siren />
           <span>
-            <b>Duel détecté · zone ({alarm.zx}, {alarm.zy})</b>
+            <b>
+              Duel détecté · zone ({alarm.zx}, {alarm.zy})
+            </b>
             <small>
               {alarm.pair
                 ? teamOf(alarm.pair[0]).name +

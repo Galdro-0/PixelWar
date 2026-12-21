@@ -36,7 +36,7 @@ La colonne `ecarts` compte les paires zone-fenêtre manquantes, supplémentaires
 - `actions` compte tous les coups valides distincts. `captures` compte ceux qui ont changé le propriétaire d’une case déjà occupée. Une pose sur une case de la même équipe compte comme action.
 - `flows` contient douze compteurs de reprises orientées, dans l’ordre de `FLOWS` : Azure reprend à Crimson, Azure reprend à Emerald, et ainsi de suite. `reciprocal` additionne, pour chacune des six paires d’équipes, le plus petit des deux sens. Le duel témoin donne 40 reprises rouges et 30 bleues, donc 30 réciproques. Une conquête à sens unique donne 0.
 - Les douze compteurs sont des sommes conditionnelles de la même agrégation. Spark n’enchaîne donc pas deux agrégations avec état, ce que le mode `update` interdit. Les réciproques sont une simple projection du résultat.
-- Le taux de reprise est le quotient des deux premiers compteurs, exprimé en pourcentage. Les alertes sont calculées à la lecture des mesures avec les seuils de `api/rules.py`. L’absence de ligne pour une zone indique zéro action si le traitement est à jour.
+- Le taux de reprise vaut `100 × captures / actions` pour une zone active. Les alertes sont calculées à la lecture des mesures avec les seuils de `api/rules.py`. L’absence de ligne pour une zone indique zéro action si le traitement est à jour.
 
 **Une action contribue à six fenêtres qui se chevauchent.** Additionner les lignes de tout l’export compterait donc plusieurs fois chaque coup. Comparer deux zones sur la même fin de fenêtre. Un lot émet les valeurs provisoires des fenêtres concernées, y compris celles dont la fin est encore à venir.
 
@@ -64,7 +64,9 @@ Les cinq cas positifs incluent un duel lent et un duel mêlé à un dessin. Les 
 
 - La méthode A déclenche une alerte à partir de 40 actions.
 - La méthode B ajoute au seuil de 40 actions un minimum de 50 % de reprises.
-- La méthode C exige au moins 2 reprises dans chaque sens entre deux mêmes équipes, sans seuil de volume. Le seuil vient du banc d’essai ci-dessous.
+- La méthode C déclenche une alerte dès que `reciprocal ≥ 2` dans une zone et une fenêtre de 30 s, sans seuil de volume. La calibration ci-dessous fixe ce seuil pour les six paires réunies.
+
+Avec 7 reprises bleues sur les Rouges et 1 rouge sur les Bleus, la première paire apporte `min(7, 1) = 1`. Si les Verts et les Jaunes se reprennent aussi chacun une case dans la même zone et la même fenêtre, le score atteint `1 + 1 = 2`. C déclenche alors une alerte. Un cycle où les Bleus reprennent aux Rouges, les Rouges aux Verts et les Verts aux Bleus donne 0 si aucune paire n’échange dans les deux sens.
 
 Résultat sur la chaîne réelle : A donne VP 4, FP 4, FN 1. B donne VP 3, FP 1, FN 2. C donne VP 5, FP 0, FN 0. Le script vérifie aussi que les réciproques mesurées par Spark égalent celles d’un arbitrage hors ligne des mêmes séquences.
 - Chaque ligne du fichier vaut une observation dans la matrice de confusion. Un même coup ne crée donc pas six observations.
@@ -82,7 +84,7 @@ docker compose run --rm --no-deps -v ./livrables:/out spark /opt/pixelwar/benchm
 1. **Étiquettes fixées avant la génération.** Onze familles, dont six négatives (dessin, retouche, voisins, conquête à sens unique, relais à trois équipes, activité dispersée) et cinq positives (duel, duel lent, duel mêlé à un dessin, mêlée à trois équipes, duel plus long que la fenêtre). Chaque zone reçoit un épisode, avec une durée, une largeur, un nombre de passages et un bruit de Poisson aléatoires.
 2. **Arbitrage identique au jeu**, puis agrégation par Spark en Structured Streaming. Le script vérifie que chaque coup apparaît dans exactement six fenêtres.
 3. **Décision par épisode.** Une méthode alerte si une fenêtre quelconque de la zone vérifie sa règle. Le délai est mesuré jusqu’à la fin de la première fenêtre en alerte : c’est une borne supérieure, au plus cinq secondes au-dessus du déclenchement en mode `update`.
-4. **Calibration puis test.** Les seuils de chaque méthode maximisent F1 sur 1 200 épisodes de calibration. Ils sont ensuite figés et mesurés une seule fois sur 1 200 épisodes de test générés avec d’autres graines, puis sur 1 200 épisodes de **stress** avec un bruit deux fois plus fort, hors de la distribution de calibration.
+4. **Calibration puis test.** Les variantes calibrées maximisent F1 sur 1 200 épisodes. Leurs seuils restent fixes sur les 1 200 épisodes de test générés avec d’autres graines, puis sur les 1 200 épisodes de **stress**. Le paramètre λ du bruit de Poisson est tiré uniformément entre 0 et 6 pour la calibration et le test, entre 6 et 15 pour le stress. Les seuils du cahier des charges restent inchangés.
 5. **Incertitude.** Intervalles de Wilson à 95 % pour la précision et le rappel, bootstrap de 2 000 tirages pour F1, test exact de McNemar pour comparer deux méthodes sur les mêmes épisodes.
 
 | Méthode, seuils | F1 test [IC 95 %] | F1 stress | Point faible observé |
@@ -94,6 +96,6 @@ docker compose run --rm --no-deps -v ./livrables:/out spark /opt/pixelwar/benchm
 | **C calibrée · 2 réciproques** | **0,959 [0,946 ; 0,971]** | **0,879** | Mêlée cyclique à trois équipes, 72 % détectées |
 | D exploratoire · engagement ≥ 4 | 0,894 [0,875 ; 0,912] | 0,808 | Détecte la mêlée mais signale tous les relais |
 
-Sur le test, C a raison seule dans 235 épisodes où B calibrée se trompe, et l’inverse arrive 40 fois (McNemar, p < 10⁻³⁴). **Aucun réglage de A ou de B ne sépare une conquête d’un duel**, car ces deux règles ignorent le sens des reprises. La méthode D, qui compte pour chaque équipe le minimum entre reprises faites et subies, a été écartée : elle confond l’équipe du milieu d’un relais avec un duelliste.
+Sur le test, C classe correctement 235 épisodes que B calibrée classe mal. L’inverse arrive 40 fois (McNemar, p < 10⁻³⁴). **À volume et taux de reprise identiques, A et B ne peuvent pas distinguer une conquête d’un duel**, car ces deux règles ignorent le sens des reprises. La méthode D compte pour chaque équipe le minimum entre reprises faites et subies. Elle a été écartée, car elle confond l’équipe du milieu d’un relais avec un duelliste.
 
 Limites. Les familles et leurs paramètres restent des hypothèses du générateur. Le test et le stress mesurent la robustesse au hasard et au bruit, pas la ressemblance avec des joueurs humains. Une activité aléatoire très dense, comme le test de charge à 1 000 coups/s sur toute la grille, produit des reprises croisées dans chaque zone : C la signale comme une mêlée générale, au même titre que B.

@@ -49,3 +49,8 @@ ALTER TABLE moves ALTER COLUMN applied_ms
 -- flows contient douze compteurs dans l'ordre de rules.FLOWS.
 ALTER TABLE zone_metrics ADD COLUMN IF NOT EXISTS reciprocal int NOT NULL DEFAULT 0;
 ALTER TABLE zone_metrics ADD COLUMN IF NOT EXISTS flows int[];
+
+-- Une équipe d'indice 0 à 3 identifie le défi. NULL désigne une manche libre.
+ALTER TABLE matches ADD COLUMN IF NOT EXISTS challenge_team smallint
+    CHECK (challenge_team BETWEEN 0 AND 3);
+ALTER TABLE matches ADD COLUMN IF NOT EXISTS challenge_interrupted boolean NOT NULL DEFAULT false;

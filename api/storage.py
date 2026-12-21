@@ -11,6 +11,37 @@ from game import resolve
 from rules import RULES, decide, rivals
 
 FIELDS = "seq, event_id, match_id, ts, player_id, team, x, y, previous_team, pixel_version, outcome"
+# Un seul instantané SQL, même si la manche se poursuit pendant la consultation.
+# Les totaux viennent du journal et de la grille. Seul le pic de réciprocité
+# dépend des fenêtres Spark, qui se chevauchent et ne doivent pas être sommées.
+SUMMARY = """
+    WITH by_player AS (
+        SELECT player_id, count(*) AS actions,
+               count(*) FILTER (WHERE outcome = 'capture') AS captures
+        FROM moves WHERE match_id = %(match)s
+        GROUP BY player_id
+    ), totals AS (
+        SELECT count(*) AS players,
+               coalesce(sum(actions), 0)::bigint AS actions,
+               coalesce(sum(captures), 0)::bigint AS captures
+        FROM by_player
+    ), contested AS (
+        SELECT x, y, count(*) AS captures
+        FROM moves WHERE match_id = %(match)s AND outcome = 'capture'
+        GROUP BY x, y ORDER BY captures DESC, y, x LIMIT 1
+    ), peak AS (
+        SELECT zx, zy, reciprocal, window_end
+        FROM zone_metrics WHERE match_id = %(match)s AND reciprocal > 0
+        ORDER BY reciprocal DESC, window_end, zy, zx LIMIT 1
+    )
+    SELECT h.match_id, h.started_at, h.ends_at, t.actions, t.captures, t.players,
+           (SELECT count(*) FROM pixels WHERE match_id = %(match)s) AS occupied,
+           (SELECT to_jsonb(p) FROM by_player p
+            ORDER BY actions DESC, captures DESC, player_id LIMIT 1) AS top_player,
+           (SELECT to_jsonb(c) FROM contested c) AS most_contested,
+           (SELECT to_jsonb(z) FROM peak z) AS peak_zone
+    FROM matches h CROSS JOIN totals t WHERE h.match_id = %(match)s
+"""
 # Épisodes d'alerte : fenêtres consécutives (pas de 5 s) où une règle est vraie.
 # Technique « gaps and islands » : le rang retranché au numéro de pas reste
 # constant tant que les fenêtres se suivent sans interruption.
@@ -45,17 +76,16 @@ ALERTS = """
 # Délais mesurés par PostgreSQL et l'API, sur la même horloge de l'hôte Docker.
 # ts : acceptation HTTP, applied_ms : arbitrage, sent_ms : accusé Kafka du résultat.
 LATENCY = """
-    SELECT count(*) AS moves,
-           percentile_cont(0.5) WITHIN GROUP (ORDER BY applied_ms - ts) AS arbiter_p50,
-           percentile_cont(0.95) WITHIN GROUP (ORDER BY applied_ms - ts) AS arbiter_p95,
-           percentile_cont(0.99) WITHIN GROUP (ORDER BY applied_ms - ts) AS arbiter_p99,
+    SELECT count(*) AS moves, count(sent_ms) AS confirmed,
+           percentile_cont(ARRAY[0.5, 0.95, 0.99])
+               WITHIN GROUP (ORDER BY applied_ms - ts) AS arbiter,
            max(applied_ms - ts) AS arbiter_max,
-           percentile_cont(0.5) WITHIN GROUP (ORDER BY sent_ms - ts) AS resolved_p50,
-           percentile_cont(0.95) WITHIN GROUP (ORDER BY sent_ms - ts) AS resolved_p95,
-           percentile_cont(0.99) WITHIN GROUP (ORDER BY sent_ms - ts) AS resolved_p99,
+           percentile_cont(ARRAY[0.5, 0.95, 0.99])
+               WITHIN GROUP (ORDER BY sent_ms - ts) AS resolved,
            max(sent_ms - ts) AS resolved_max
     FROM (SELECT ts, applied_ms, sent_ms FROM moves
-          WHERE match_id = %s AND applied_ms IS NOT NULL
+          WHERE match_id = %s AND seq <= COALESCE(%s::bigint, 9223372036854775807)
+            AND applied_ms IS NOT NULL
           ORDER BY seq DESC LIMIT %s) AS recent
 """
 INSERT_MOVES = """
@@ -92,19 +122,27 @@ class Store:
         await self.pool.open(wait=True)
         async with self.pool.connection() as con:
             await con.execute(Path(__file__).with_name("schema.sql").read_text(encoding="utf8"))
-        rows = await self.query("SELECT match_id, started_at, ends_at FROM matches ORDER BY id DESC LIMIT 1")
+        rows = await self.query(
+            """SELECT match_id, started_at, ends_at, challenge_team, challenge_interrupted
+               FROM matches ORDER BY id DESC LIMIT 1"""
+        )
         return rows[0] if rows else await self.new_match(300)
 
-    async def new_match(self, duration):
+    async def new_match(self, duration, challenge_team=None):
         start = now_ms()
         key = uuid.uuid4().hex[:12]
         async with self.pool.connection() as con:
             await con.execute("UPDATE matches SET ends_at=%s WHERE ends_at>%s", (start, start))
-            await con.execute(
-                "INSERT INTO matches(match_id, started_at, ends_at) VALUES (%s,%s,%s)",
-                (key, start, start + duration * 1000),
+            cursor = await con.execute(
+                """INSERT INTO matches(match_id, started_at, ends_at, challenge_team) VALUES (%s,%s,%s,%s)
+                   RETURNING match_id, started_at, ends_at, challenge_team, challenge_interrupted""",
+                (key, start, start + duration * 1000, challenge_team),
             )
-        return {"match_id": key, "started_at": start, "ends_at": start + duration * 1000}
+            return await cursor.fetchone()
+
+    async def interrupt_challenge(self, match_id):
+        async with self.pool.connection() as con:
+            await con.execute("UPDATE matches SET challenge_interrupted=true WHERE match_id=%s", (match_id,))
 
     async def apply(self, match_id, actions):
         """Un seul arbitre écrit les cases. Les rejeux Kafka sont sans effet."""
@@ -141,14 +179,21 @@ class Store:
 
     async def sent(self, ids):
         async with self.pool.connection() as con:
-            await con.execute("UPDATE moves SET sent=true, sent_ms=%s WHERE seq=ANY(%s)", (now_ms(), ids))
+            # Un nouvel accusé du même lot ne doit pas déplacer la première confirmation.
+            await con.execute("UPDATE moves SET sent=true, sent_ms=%s WHERE seq=ANY(%s) AND NOT sent",
+                              (now_ms(), ids))
 
     async def history(self):
         return await self.query("""
-            SELECT h.match_id, h.started_at, h.ends_at,
+            SELECT h.match_id, h.started_at, h.ends_at, h.challenge_team, h.challenge_interrupted,
                    (SELECT COUNT(*) FROM moves m WHERE m.match_id=h.match_id) AS actions
             FROM matches h ORDER BY h.id DESC LIMIT 50
         """)
+
+    async def summary(self, match_id):
+        """Bilan consulté à la demande dans Replays, jamais sur le flux WebSocket."""
+        rows = await self.query(SUMMARY, {"match": match_id})
+        return rows[0] if rows else None
 
     async def events(self, match_id, after=0):
         return await self.query(
@@ -177,13 +222,12 @@ class Store:
         rows = await self.query("""
             SELECT window_end, zx, zy, actions, captures, reciprocal, flows, updated_ms
             FROM zone_metrics
-            WHERE match_id=%s AND window_end = (
-                SELECT COALESCE(
-                    MAX(window_end) FILTER (WHERE window_end <= %s),
-                    MIN(window_end)
-                ) FROM zone_metrics WHERE match_id=%s
+            WHERE match_id=%(match)s AND window_end = COALESCE(
+                (SELECT max(window_end) FROM zone_metrics
+                 WHERE match_id=%(match)s AND window_end <= %(end)s),
+                (SELECT min(window_end) FROM zone_metrics WHERE match_id=%(match)s)
             ) ORDER BY zx, zy
-        """, (match_id, desired_end, match_id))
+        """, {"match": match_id, "end": desired_end})
         return rows
 
     async def metrics(self, match_id):
@@ -209,6 +253,16 @@ class Store:
             row["rivals"] = rivals(row.pop("flows"))
         return rows
 
+    async def latency_sample(self, match_id, recent, through=None):
+        """Associer les percentiles à la séquence effectivement visible sur la grille."""
+        row = (await self.query(LATENCY, (match_id, through, recent)))[0]
+        complete = row.pop("confirmed") == row["moves"]
+        for stage in ("arbiter", "resolved"):
+            values = row.pop(stage) or [None] * 3
+            for p, value in zip((50, 95, 99), values):
+                row[f"{stage}_p{p}"] = round(value, 1) if value is not None else None
+        return row, complete
+
     async def latency(self, match_id, recent=None):
-        rows = await self.query(LATENCY, (match_id, recent or 10_000_000))
-        return {k: (round(v, 1) if isinstance(v, float) else v) for k, v in rows[0].items()}
+        row, _ = await self.latency_sample(match_id, recent or None)
+        return row

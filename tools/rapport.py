@@ -42,7 +42,7 @@ def read(name):
 cases, charge, trap = read('evaluation'), read('charge'), read('conquete')
 bench_path = OUT / 'benchmark.json'
 bench = json.loads(bench_path.read_text(encoding='utf8')) if bench_path.is_file() else None
-PAGES = 11
+PAGES = 12
 
 
 def median(values):
@@ -201,9 +201,9 @@ page('01   /   Problème et terrain d’étude','Que mesure vraiment un clic ?',
      'Pour les distinguer, il faut connaître la couleur de la case avant chaque coup.')
 shot('accueil',195,324,'Fig. 02   •   Début d’une manche. Le décor disparaît au premier coup. Le terrain est encore libre.')
 section(559,'Les règles du jeu',
-        'Quatre équipes se partagent <b>10 000 cases</b>. Une case occupée vaut un point à son '
-        'propriétaire actuel. Un clic supplémentaire de la même équipe compte comme activité, '
-        'sans augmenter son territoire. La durée par défaut est de cinq minutes.',M,241,692,10.6)
+        'Quatre équipes se partagent <b>10 000 cases</b>. Chaque case occupée vaut un point. '
+        'En mode <b>Défi 60 s</b>, trois adversaires jouent dans une même zone. Pour gagner, '
+        'il faut y garder au moins 25 des 100 cases à la fin de la minute.',M,241,692,10.6)
 section(559,'Le phénomène recherché',
         'Un duel est une succession de reprises réciproques entre adversaires. La grille est '
         'découpée en <b>100 zones</b> de dix cases de côté. Chaque zone est observée sur une '
@@ -303,7 +303,7 @@ c.showPage()
 page('04   /   Expérience témoin','Même volume, deux comportements',
      'Le scénario « Dessin & duel » alterne pendant quinze secondes entre deux zones vierges. '
      'Les coups manuels y sont temporairement bloqués pour isoler le phénomène.')
-if not shot('conflit',195,317,'Fig. 05   •   La zone (7, 2) dépasse les deux seuils. Les mesures sont disponibles dans fenetres.csv.'):
+if not shot('conflit',195,317,'Fig. 05   •   La zone (7, 2) déclenche les trois alertes. Les mesures sont disponibles dans fenetres.csv.'):
     shot('sim',195,317,'Fig. 05   •   Les scénarios du simulateur permettent de rejouer la comparaison.')
 section(548,'À gauche, le dessin',
         'Dans la zone (2, 2), les Bleus occupent 80 cases distinctes. Chaque coup rencontre une '
@@ -315,20 +315,20 @@ section(548,'À droite, le duel',
 table(655,['Décision sur la fenêtre commune','Dessin','Duel'],[
     ['A   /   Au moins 40 coups','Alerte','Alerte'],
     ['B   /   Au moins 40 coups et au moins 50 % de reprises','Calme','Alerte'],
-    ['C   /   Au moins 2 reprises dans chaque sens entre deux équipes','Calme','Alerte'],
+    ['C   /   Au moins 2 reprises réciproques au total dans la zone','Calme','Alerte'],
 ], [342,83,86],24,lambda i,j: i==0 and j==1)
 p(758,'Le duel compte 40 reprises rouges et 30 bleues, soit 30 réciproques. Le volume seul produit une fausse alerte.',size=10)
 c.showPage()
 
 # 6 · Méthode C
 page('05   /   Méthode C','Le sens des reprises fait la différence',
-     'Une conquête et un duel peuvent produire autant de coups et de reprises. Seul le sens des '
-     'reprises les sépare : dans un duel, chaque équipe reprend des cases à l’autre.')
+     'Une conquête et un duel peuvent produire autant de coups et de reprises. La méthode C '
+     'distingue les échanges en comptant combien de fois les équipes se reprennent des cases.')
 shot('conquete',195,248,'Fig. 06   •   Scénario « Conquête & duel » : B signale les deux zones, C ne retient que (7, 2), avec 30 réciproques.')
 section(474,'Douze compteurs, une agrégation',
-        'Spark ajoute douze sommes conditionnelles, une par flux orienté, par exemple « Crimson '
-        'reprend à Azure ». Une projection additionne, pour les six paires, le plus petit des deux '
-        'sens. Il n’y a qu’une agrégation avec état.',M,241,592,10.4)
+        'Pour chaque paire, Spark retient le plus petit des deux compteurs de reprises. Il additionne '
+        'les six minima par zone sur 30 s. Si deux paires apportent chacune un point, le total atteint '
+        '2 et C déclenche une alerte.',M,241,592,10.4)
 section(474,'Le piège de la conquête',
         'En (2, 2), Azure occupe 40 cases puis Crimson les reprend une seule fois : 80 coups et '
         '50 % de reprises. B déclenche, car il ignore qui reprend à qui. C compte <b>40 et 0</b>, '
@@ -428,9 +428,9 @@ if bench:
           frows,[150,44,60,60,60,50,50],18.5,wrong)
     m = bench['mcnemar_test']['C_vs_B_calib']
     note(624,'Ce que montre le banc',
-         f"Aucun seuil de A ou de B ne sépare une conquête d’un duel : B calibrée signale 100 % des conquêtes "
-         f"et des relais. C a seule raison dans {m['seule_C_calib']} épisodes, B calibrée dans {m['seule_B_calib']} "
-         f"(McNemar, p &lt; 10<super>−30</super>). C manque des mêlées cycliques ; D les détecte, mais signale tous les relais.",96)
+         f"Sur le test, B calibrée signale 100 % des conquêtes et des relais. C classe correctement "
+         f"{m['seule_C_calib']} épisodes que B calibrée classe mal. L’inverse arrive {m['seule_B_calib']} fois "
+         f"(McNemar, p &lt; 10<super>−34</super>). C détecte 72 % des mêlées cycliques. D les détecte toutes, mais signale tous les relais.",96)
     p(728,'Limite : les familles et leurs paramètres sont des hypothèses du générateur. Le banc mesure la '
       'robustesse au bruit et aux épisodes lents, pas la ressemblance avec des joueurs humains.',size=10.2)
 c.showPage()
@@ -541,16 +541,35 @@ section(705,'Les limites du parallélisme',
         'sollicitée resterait affectée à une seule partition pour préserver son ordre.',size=10.6)
 c.showPage()
 
-# 9 · Contribution de l’IA et sources
-page('10   /   Bilan et transparence','Usage de l’intelligence artificielle',
+# Parcours interactif
+page('10   /   Démonstration interactive','Un seuil plus bas détecte-t-il mieux les duels ?',
+     'Dans le banc d’essai, le curseur permet de rejouer la décision de C sur les mêmes '
+     'fenêtres synthétiques. La détection en direct conserve son seuil de deux.')
+shot('banc',198,319,'Fig. 08   •   Lot de test au seuil de deux reprises réciproques par zone, toutes paires confondues.')
+section(551,'1. Lire la matrice',
+        'Choisir <b>Test</b> et toutes les familles. Les 1 200 épisodes comprennent 545 duels. '
+        'Au seuil de deux, C en retrouve 513 et en manque 32. Parmi les 655 autres épisodes, '
+        '12 déclenchent une fausse alerte.',M,241,680,10.5)
+section(551,'2. Essayer le seuil de un',
+        'Déplacer le curseur à <b>1</b>. Le nombre de fausses alertes passe à 99. Le score F1, '
+        'qui combine précision et rappel, baisse de 0,959 à 0,889. Utiliser <b>Revenir à 2</b> '
+        'pour retrouver le seuil calibré.',M+263,B-263,680,10.5)
+note(691,'3. Confronter la règle à une partie',
+     'Dans Analyse, lancer « Conquête et duel ». Épingler la zone (2, 2) et ouvrir le détail du '
+     'score C. Les 40 reprises vont toutes dans le même sens. La zone (7, 2) totalise, elle, '
+     '30 reprises réciproques. Replays permet de retrouver les coups correspondants.',89)
+c.showPage()
+
+# Contribution de l’IA et sources
+page('11   /   Bilan et transparence','Usage de l’intelligence artificielle',
      'La conception, le développement et la préparation des livrables ont bénéficié d’une '
      'assistance automatisée. Le tableau distingue le rôle de chaque outil et les vérifications possibles.')
 table(202,['Outil','Contribution','Vérification possible'],[
     ['ChatGPT','Sujet, hypothèse et cahier des charges','Recalcul manuel des 70 reprises'],
-    ['Codex','Application, infrastructure et tests','Comparaison du journal et des fenêtres'],
-    ['Codex','Rapport, texte et montage de la vidéo','Vérification des captures et des CSV'],
+    ['Codex','Jeu, défi, replays et banc interactif','Parcours Chromium et comparaison des CSV'],
+    ['Codex','Infrastructure, tests, rapport et vidéo V1','Comparaison du journal et des fenêtres'],
     ['Piper SIWIS','Synthèse locale du commentaire','Écoute et lecture de la transcription'],
-    ['Claude','Version 2 : méthode C, banc, latences, CI','tests/verifier.py recalcule chaque chiffre'],
+    ['Claude','Version 2 : méthode C, banc, latences, CI','Contrôles de tests/verifier.py'],
 ], [88,204,219],26)
 section(370,'Lecture du code et vérifications',
         'Dans <b>api/pipeline.py</b>, pixel_key associe les coups d’une case à une partition. '

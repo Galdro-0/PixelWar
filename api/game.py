@@ -44,6 +44,18 @@ def load(seed):
         yield rng.randrange(100), rng.randrange(100), rng.choice(TEAMS)
 
 
+def challenge(seed):
+    """Les trois autres équipes se relaient dans la zone centrale (4, 4)."""
+    if not 0 <= seed < len(TEAMS):
+        raise ValueError("Équipe inconnue")
+    opponents = [team for i, team in enumerate(TEAMS) if i != seed]
+    # Même difficulté pour chaque couleur. Les positions restent reproductibles.
+    rng = Random(42)
+    while True:
+        for team in opponents:
+            yield rng.randrange(40, 50), rng.randrange(40, 50), team
+
+
 # Quatre blasons en réserve. Le terrain libre forme les dessins.
 BADGES = (
     ("....##.", "...##..", "..##...", ".#####.", "...##..", "..##...", ".##...."),
@@ -100,8 +112,11 @@ def battle(seed):
 
 
 def simulation(scenario, seed):
-    moves = {"duel": duel, "conquest": conquest}.get(scenario)
-    moves = moves() if moves else battle(seed) if scenario == "battle" else load(seed)
+    witness = {"duel": duel, "conquest": conquest}.get(scenario)
+    moves = witness() if witness else {
+        "challenge": challenge, "battle": battle, "load": load
+    }[scenario](seed)
     rng = Random(seed)
     for x, y, team in moves:
-        yield {"player_id": f"Bot-{team[0]}{rng.randrange(1, 33):02}", "team": team, "x": x, "y": y}
+        player = f"Bot-{team}" if scenario == "challenge" else f"Bot-{team[0]}{rng.randrange(1, 33):02}"
+        yield {"player_id": player, "team": team, "x": x, "y": y}

@@ -34,7 +34,10 @@ jobs:
         with:
           python-version: "3.12"
       - name: Recalculer chaque chiffre de livrables/ (bibliothèque standard)
-        run: python tests/verifier.py
+        run: |
+          python tests/verifier.py
+          python tests/test_regles.py
+          python tests/test_defi.py
       - name: Règles, détecteurs, boîte d'envoi, épisodes d'alerte et latences
         working-directory: api
         env:

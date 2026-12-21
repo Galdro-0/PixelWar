@@ -1,4 +1,4 @@
-name: pixelwar
+name: pixelwar-v2
 x-pipeline: &pipeline
   DATABASE_URL: postgresql://pixel:pixel@db:5432/pixel
   KAFKA_BOOTSTRAP: kafka:9092
@@ -52,7 +52,7 @@ services:
       timeout: 4s
       retries: 30
   api:
-    image: pixelwar-api
+    image: pixelwar-v2-api
     build: ./api
     environment: *pipeline
     volumes:
@@ -70,7 +70,7 @@ services:
       timeout: 5s
       retries: 40
   spark:
-    image: pixelwar-spark
+    image: pixelwar-v2-spark
     build: ./spark
     environment: *pipeline
     depends_on:

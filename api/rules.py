@@ -17,7 +17,7 @@ RULES = {
     "B": {"name": "Volume et reprises", "min_actions": 40, "min_rate": 0.5,
           "text": "Au moins 40 coups et 50 % de reprises."},
     "C": {"name": "Reprises réciproques", "min_reciprocal": 2,
-          "text": "Au moins 2 reprises dans chaque sens entre deux mêmes équipes."},
+          "text": "Au moins 2 reprises réciproques dans la zone sur 30 s, toutes paires confondues."},
 }
 
 
@@ -44,7 +44,9 @@ def rivals(flows):
     if not flows:
         return None
     flow = dict(zip(FLOWS, flows))
-    score, a, b = max((min(flow[a, b], flow[b, a]), a, b) for a, b in PAIRS)
+    # À égalité, garder la première paire dans l'ordre des équipes, comme l'interface.
+    scores = ((min(flow[a, b], flow[b, a]), a, b) for a, b in PAIRS)
+    score, a, b = max(scores, key=lambda item: item[0])
     if not score:
         return None
     return {"teams": [a, b], "a_from_b": flow[a, b], "b_from_a": flow[b, a], "reciprocal": score}
