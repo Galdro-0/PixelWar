@@ -2,6 +2,14 @@ name: pixelwar-v2
 x-pipeline: &pipeline
   DATABASE_URL: postgresql://pixel:pixel@db:5432/pixel
   KAFKA_BOOTSTRAP: kafka:9092
+# Un nœud ne reçoit aucune adresse de base de données : il ne connaît que Kafka
+# et son propre volume.
+x-noeud: &noeud
+  image: pixelwar-v3-federation
+  command: ["node.py"]
+  depends_on:
+    agregateur:
+      condition: service_started
 services:
   db:
     image: postgres:16-alpine
@@ -71,14 +79,64 @@ services:
       retries: 40
   spark:
     image: pixelwar-v2-spark
-    build: ./spark
+    build:
+      context: .
+      dockerfile: spark/Dockerfile
     environment: *pipeline
     depends_on:
       api:
         condition: service_healthy
     volumes:
       - checkpoints:/checkpoint
+  # Même image que spark : le modèle MLlib prévoit les duels de la manche en cours.
+  spark-ml:
+    image: pixelwar-v2-spark
+    command: ["/opt/pixelwar/prevision.py"]
+    environment: *pipeline
+    depends_on:
+      spark:
+        condition: service_started
+    volumes:
+      - lac:/lac
+  agregateur:
+    image: pixelwar-v3-federation
+    build:
+      context: .
+      dockerfile: federation/Dockerfile
+    environment: *pipeline
+    depends_on:
+      api:
+        condition: service_healthy
+  routeur:
+    image: pixelwar-v3-federation
+    command: ["router.py"]
+    environment:
+      KAFKA_BOOTSTRAP: kafka:9092
+    depends_on:
+      agregateur:
+        condition: service_started
+  noeud-0:
+    <<: *noeud
+    environment: {KAFKA_BOOTSTRAP: "kafka:9092", REGION: "0"}
+    volumes: ["noeud0:/data"]
+  noeud-1:
+    <<: *noeud
+    environment: {KAFKA_BOOTSTRAP: "kafka:9092", REGION: "1"}
+    volumes: ["noeud1:/data"]
+  noeud-2:
+    <<: *noeud
+    environment: {KAFKA_BOOTSTRAP: "kafka:9092", REGION: "2"}
+    volumes: ["noeud2:/data"]
+  noeud-3:
+    <<: *noeud
+    environment: {KAFKA_BOOTSTRAP: "kafka:9092", REGION: "3"}
+    volumes: ["noeud3:/data"]
 volumes:
   postgres:
   kafka:
   checkpoints:
+  lac:
+  noeud0:
+  noeud1:
+  noeud2:
+  noeud3:

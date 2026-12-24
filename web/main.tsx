@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
+  BrainCircuit,
   Swords,
   Activity,
   Gauge,
@@ -28,6 +29,7 @@ import {
   ChevronRight,
   ChartNoAxesCombined,
   Database,
+  DatabaseZap,
   Server,
   Layers,
   Eye,
@@ -70,6 +72,8 @@ import { Insights, indexReplay } from "./insights";
 import { buzz, calm, play, sound, unlock, useTween } from "./fx";
 
 const Bench = React.lazy(() => import("./bench"));
+const Federation = React.lazy(() => import("./federation"));
+const BigData = React.lazy(() => import("./bigdata"));
 const tabs = [
   "Arène",
   "Analyse",
@@ -77,6 +81,8 @@ const tabs = [
   "Replays",
   "Système",
   "Banc d’essai",
+  "Prévisions",
+  "Big Data",
 ];
 const icons = [
   Swords,
@@ -85,8 +91,19 @@ const icons = [
   History,
   Gauge,
   SlidersHorizontal,
+  BrainCircuit,
+  DatabaseZap,
 ];
-const paths = ["arena", "analyse", "simulation", "replays", "systeme", "banc"];
+const paths = [
+  "arena",
+  "analyse",
+  "simulation",
+  "replays",
+  "systeme",
+  "banc",
+  "previsions",
+  "bigdata",
+];
 const target = { zx: 4, zy: 4 };
 const goal = 25;
 function held(board: string, team: number) {
@@ -845,6 +862,12 @@ function App() {
       window.removeEventListener("hashchange", change);
     };
   }, []);
+  // Sur téléphone, le menu défile : garder l'onglet courant visible.
+  useEffect(() => {
+    document
+      .querySelector("nav .here")
+      ?.scrollIntoView({ block: "nearest", inline: "center" });
+  }, [tab]);
   useEffect(() => {
     const t = setTimeout(() => toast(""), 4200);
     return () => clearTimeout(t);
@@ -1249,7 +1272,7 @@ function App() {
             PIXELWAR
           </a>
           <nav>
-            {[0, 1, 5, 2, 3, 4].map((i) => {
+            {[0, 1, 6, 7, 5, 2, 3, 4].map((i) => {
               const Icon = icons[i];
               return (
                 <a
@@ -1297,10 +1320,12 @@ function App() {
                 "Replays",
                 "État du système",
                 "Banc d’essai",
+                "Prévisions",
+                "Big Data avec Spark",
               ][tab]
             }
           </h1>
-          {tab !== 3 && tab !== 5 && (
+          {tab !== 3 && tab !== 5 && tab !== 7 && (
             <div className="row round">
               <span className="mono">#{s.match_id.slice(0, 8) || "—"}</span>
               {tab === 0 && !s.scenario && !inChallenge && challengeButton}
@@ -1379,7 +1404,7 @@ function App() {
             </button>
           </div>
         )}
-        {tab !== 3 && tab !== 5 && (
+        {tab !== 3 && tab < 5 && (
           <div className="stats">
             {stats.map(([k, v, I]) => (
               <div key={k} className="row">
@@ -1672,6 +1697,20 @@ function App() {
             <Bench />
           </React.Suspense>
         )}
+        {tab === 6 && (
+          <React.Suspense
+            fallback={<p role="status">Chargement des prévisions…</p>}
+          >
+            <Federation s={s} />
+          </React.Suspense>
+        )}
+        {tab === 7 && (
+          <React.Suspense
+            fallback={<p role="status">Chargement des mesures…</p>}
+          >
+            <BigData />
+          </React.Suspense>
+        )}
         {tab === 4 && (
           <div className="twocol">
             <section>
@@ -1705,6 +1744,8 @@ function App() {
                 <br />→ pixel.resolved → Spark{" "}
                 <small>retard {fmt(s.pipeline?.spark_lag ?? 0)}</small>
                 <br />→ PostgreSQL → API → navigateur
+                <br />→ pixel.region.0 à 3 → nœuds → poids → agrégateur
+                <br />→ Spark MLlib → prévisions toutes les 5 s
               </div>
             </section>
             <Health s={s} online={online} />
@@ -1783,6 +1824,10 @@ function App() {
                   Sur écran tactile, touchez une case puis confirmez. Au
                   clavier, utilisez les flèches et Entrée. Zoomez avec + et − ou
                   Maj et la molette. La touche 0 rétablit la vue complète.
+                </p>
+                <p>
+                  L’onglet Prévisions annonce les duels probables des quinze
+                  prochaines secondes.
                 </p>
                 <p>
                   En défi, gardez au moins 25 cases dans la zone encadrée au

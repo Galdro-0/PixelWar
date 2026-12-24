@@ -52,7 +52,7 @@ def run(p):
             pg.locator('.pseudo input').blur()
         c.get_by_role('button',name='Crimson').click()
         for i,q in enumerate([a,a,c]):
-            rect=q.locator('canvas').bounding_box()
+            rect=q.locator('canvas').first.bounding_box()
             q.mouse.click(rect['x']+rect['width']*.505,rect['y']+rect['height']*.505)
             q.mouse.move(22,84)
             s=wait(lambda st:st['actions']==i+1)
@@ -80,6 +80,59 @@ def run(p):
             tab(a,t)
             assert a.evaluate("document.documentElement.scrollWidth<=innerWidth"), t
         print('Multijoueur, simulateur, replay et vue mobile testés.',flush=True)
+    elif sys.argv[1]=='v4':
+        a=page()
+        for name,path,scrolls in [('previsions','previsions',['noeuds']),('bigdata','bigdata',['modeles','passage']),('banc','banc',[])]:
+            tab(a,path)
+            a.wait_for_timeout(2600)
+            screen(a,name)
+            for extra in scrolls:
+                a.mouse.wheel(0,780)
+                a.wait_for_timeout(1100)
+                screen(a,extra)
+        print('Prévisions, Big Data et banc d’essai capturés.',flush=True)
+    elif sys.argv[1]=='methodeC':
+        a=page()
+        assert req('health')['spark']
+        tab(a,'simulation')
+        a.locator('.option').nth(2).click()
+        a.get_by_text('Démarrer le scénario').click()
+        a.get_by_text('Confirmer le lancement').click()
+        s=wait(lambda s:sum(z['actions'] for z in s['zones'])==160,90)
+        a.wait_for_timeout(3200)
+        tab(a,'analyse')
+        for name,mode,cell in [('carteB','Conflits',22),('carteC','Duels',22)]:
+            a.get_by_role('button',name=mode,exact=True).click()
+            a.wait_for_timeout(700)
+            a.locator('.heat button').nth(cell).hover()
+            a.wait_for_timeout(600)
+            screen(a,name)
+        print('Conquête & duel capturée',s['match_id'],flush=True)
+    elif sys.argv[1]=='prevision':
+        a=page()
+        assert req('health')['spark']
+        for essai in range(int(sys.argv[2]) if len(sys.argv)>2 else 3):
+            tab(a,'simulation')
+            a.locator('.option').nth(0).click()
+            a.get_by_role('spinbutton').nth(0).fill('250')
+            a.get_by_role('spinbutton').nth(1).fill('55')
+            a.get_by_text('Démarrer le scénario').click()
+            a.get_by_text('Confirmer le lancement').click()
+            # Le lancement d'un scénario renvoie vers l'Arène : attendre cette redirection.
+            a.wait_for_timeout(6000)
+            tab(a,'previsions')
+            a.wait_for_timeout(9000)
+            assert 'Prévisions' in a.locator('h1,h2').first.inner_text(),a.locator('h1,h2').first.inner_text()
+            print('manche',essai+1,flush=True)
+            if essai==(int(sys.argv[2]) if len(sys.argv)>2 else 3)-1:
+                clip(a,'prevoir',26)
+                screen(a,'previsions')
+                a.mouse.wheel(0,780)
+                a.wait_for_timeout(1100)
+                screen(a,'noeuds')
+            wait(lambda s:s['scenario']==None,90)
+            a.wait_for_timeout(2500)
+        print('Prévisions en direct capturées.',flush=True)
     else:
         a=page()
         assert req('health')['spark']

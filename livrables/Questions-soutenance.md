@@ -1,4 +1,4 @@
-# PixelWar — 20 questions pour préparer la soutenance
+# PixelWar — 37 questions pour préparer la soutenance
 
 Pour chaque question, essaie d’abord de répondre avec tes propres mots, puis retrouve le passage du code qui le démontre. Garde les onglets **Arène**, **Analyse** et **Système** accessibles pendant la présentation.
 
@@ -105,3 +105,91 @@ Le seuil maximise F1 sur 1 200 épisodes de **calibration**. Il est ensuite fig�
 ### 20. Comment savez-vous que Spark est en retard ?
 
 Spark publie les offsets traités de `pixel.resolved`. L’API lit les derniers offsets du même topic avec son propre consommateur et affiche la différence, en messages. Le champ `kafka_lag` de `lastProgress` ne suffisait pas : il compare la fin du micro-lot à l’offset connu au moment de sa planification et vaut presque toujours zéro. L’onglet **Système** affiche aussi le retard en temps : dernier coup arbitré moins dernier coup agrégé. Au-delà de 8 secondes, la carte hachure les zones sans données au lieu de les afficher comme calmes.
+
+## Version 3 · prévisions et apprentissage fédéré
+
+### 21. Qu’apporte le modèle que la méthode C n’apporte pas ?
+
+C constate un duel une fois que deux reprises réciproques ont eu lieu. Le modèle estime s’il va commencer dans les quinze secondes, à partir de seize variables calculées sur les coups déjà joués. Il complète C et ne la remplace pas. Les zones déjà signalées par C sont exclues de l’apprentissage et du score.
+
+À montrer dans [features.py](../federation/features.py), fonctions `vector` et `samples`.
+
+### 22. Qu’est-ce qui est fédéré, exactement ?
+
+La fresque est coupée en quatre régions. Chaque nœud lit le topic de sa région, garde les coups dans sa base SQLite et entraîne le modèle sur place. Il envoie 217 poids, des pertes et des comptes d’erreurs. L’agrégateur calcule la moyenne des poids, pondérée par le nombre d’exemples, puis renvoie le résultat.
+
+À montrer dans [node.py](../federation/node.py), méthode `learn`, et dans le test `test_reply_never_contains_moves`.
+
+### 23. Les données restent-elles vraiment locales ?
+
+Dans cette démonstration, les coups passent d’abord par `pixel.resolved`, car l’arbitre est central. Le routeur simule donc des capteurs régionaux. L’isolation vaut pour l’apprentissage : un nœud n’est abonné qu’à sa région, il n’a pas l’adresse de PostgreSQL et l’agrégateur ne lit aucun coup. Il faut le dire avant qu’on vous le demande.
+
+### 24. Pourquoi le modèle fédéré n’égale-t-il pas toujours le modèle centralisé ?
+
+Les nœuds ont des données différentes. Chacun tire les poids vers son propre cas et la moyenne perd une partie de l’information. Sur le lot de test, l’écart est de 0,007 et son intervalle de confiance contient zéro. Sur les autres initialisations, le centralisé garde souvent quelques centièmes d’avance. Voir `ap_par_graine` dans [federation.json](federation.json).
+
+### 25. Pourquoi avoir abandonné Adam dans les nœuds ?
+
+Adam adapte ses pas grâce à une mémoire des gradients. Cette mémoire repartait de zéro à chaque tour, et les premiers pas éloignaient les nœuds les uns des autres. La précision moyenne plafonnait à 0,55 sur la validation. La descente simple avec un élan côté serveur atteint 0,69.
+
+### 26. Pourquoi le modèle échoue-t-il à la première Conquête ?
+
+Il a appris sur des épisodes de laboratoire, avec quelques dizaines de coups par zone. Une Conquête produit une autre activité. Son F1 reste proche de 0,05 s’il n’apprend plus. Après huit manches de tours fédérés, la médiane atteint 0,80. À la deuxième manche, une simple règle recalibrée avec les coups de tous les nœuds fait encore mieux que lui.
+
+### 27. Comment évitez-vous de servir un modèle dégradé ?
+
+Les tours modifient un candidat. Chaque nœud compare le candidat et le modèle servi sur un quart de ses zones, réservé au contrôle. Le candidat est promu seulement si sa perte baisse. Après quatre contrôles perdus, il repart du modèle servi.
+
+À montrer dans [server.py](../federation/server.py), méthode `close`.
+
+### 28. Comment ce système passerait-il à l’échelle ?
+
+Le routeur n’a pas d’état et se réplique jusqu’au nombre de partitions. On peut ajouter des régions, donc des nœuds, sans changer l’agrégateur : un tour échange quelques kilo-octets, quel que soit le nombre de coups. Il resterait à répartir l’arbitre, à ajouter des courtiers Kafka et à protéger les poids par une agrégation sécurisée.
+
+## Version 4 · Spark MLlib et données massives
+
+### 29. Pourquoi avoir besoin de Spark ici ?
+
+Une manche tient dans un programme Python. 21,3 millions de coups demandent de répartir le tri, les regroupements et l’entraînement. Le volume a une utilité mesurée : le boosting passe d’une précision moyenne de 0,69 avec 4 395 exemples à 0,83 avec 1 474 848.
+
+À montrer dans l’onglet **Big Data** et dans [mllib-jeu.json](mllib-jeu.json).
+
+### 30. Que signifient bronze, argent et or ?
+
+Ce sont trois états des mêmes données. Bronze garde les coups comme ils arrivent. Argent contient les coups validés, dédoublonnés et rangés en Parquet, une partition par heure. Or contient une ligne par zone et par fenêtre, avec seize variables et l’étiquette. Si une règle de calcul change, on reconstruit or sans redemander les données.
+
+À montrer dans [lac.py](../bigdata/lac.py), fonctions `argent` et `exemples`.
+
+### 31. Pourquoi Parquet est-il plus rapide que le CSV ?
+
+Parquet range les données par colonne. Compter les coups par équipe ne lit que la colonne `equipe`. Le dossier par heure permet d’ignorer les autres heures. Pour une heure de jeu, Spark lit 0,2 Mo en Parquet contre 221 Mo en CSV. La taille totale sur le disque est presque la même, car notre CSV est compressé.
+
+### 32. Pourquoi 4 cœurs ne vont-ils pas 4 fois plus vite ?
+
+Nous mesurons × 3,43. Une partie du travail reste séquentielle : planifier, attendre la tâche la plus lente, écrire et relire les données redistribuées. Les cœurs partagent aussi la mémoire et le disque. C’est la loi d’Amdahl.
+
+À montrer dans [passage.py](../bigdata/passage.py).
+
+### 33. Qu’est-ce qu’une zone brûlante, et comment la traiter ?
+
+Spark envoie toutes les lignes d’une même clé à la même tâche. Si une zone reçoit une grande part des coups, sa tâche dure plus longtemps et les cœurs libres attendent. Le remède classique répartit avec une clé plus fine, ici la case, puis regroupe par zone des résultats déjà réduits. Nous l’avons testé : la plus longue tâche passe de 9,6 s à 6,8 s, mais Spark déplace 8 fois plus de données et le calcul complet ralentit, de 10,5 s à 12,1 s. Nous avons gardé la clé par zone. Avec beaucoup plus de cœurs, la plus longue tâche deviendrait la limite et le choix pourrait s’inverser.
+
+À montrer dans [passage.json](passage.json), clé `desequilibre`.
+
+### 34. Comment évitez-vous que le modèle triche ?
+
+Les seize variables n’utilisent que les coups antérieurs à la prévision. Le découpage suit le temps : apprentissage sur les premières heures, réglage sur les suivantes, mesure sur les dernières, avec une marge entre les lots. Le seuil d’alerte est choisi sur la validation. Le test n’a servi à aucun choix.
+
+### 35. MLlib bat le modèle fédéré. Pourquoi garder les deux ?
+
+Ils répondent à deux contraintes. MLlib suppose que tous les coups peuvent être réunis. Le modèle fédéré convient quand les données doivent rester sur place, et il s’adapte pendant le jeu. L’écart, 0,833 contre 0,732 sur le même lot, vient aussi du nombre d’exemples et de la taille du modèle : 217 poids d’un côté, cent arbres de l’autre.
+
+### 36. Les données sont-elles vraies ?
+
+Les deux existent. Le jeu et le lac principal sont simulés. Le même code a aussi traité 11,8 millions de coups de r/place 2022, posés par 2,4 millions de vraies personnes. La précision moyenne y tombe à 0,41, contre 0,83 sur nos parties. Le hasard donnerait 0,14. Il n’y a pas d’équipes dans r/place : la couleur en tient lieu, ce qui est une approximation.
+
+À montrer dans [lac.py](../bigdata/lac.py), fonction `lire_rplace`, et dans [mllib-rplace.json](mllib-rplace.json).
+
+### 37. Un modèle entraîné sur des bots fonctionne-t-il sur des humains ?
+
+Le modèle du jeu obtient 0,25 sur r/place, contre 0,41 pour un modèle appris sur r/place et 0,14 au hasard. C’est pourquoi il faut des données réelles avant de conclure sur un usage réel.

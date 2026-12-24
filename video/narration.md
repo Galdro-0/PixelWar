@@ -62,7 +62,7 @@ Sur ces deux exemples, la première méthode lance deux alertes, dont une seule 
 
 ## 14 — Mesurer la charge
 
-Le rapport examine aussi la capacité de traitement du système. Le principe consiste à augmenter progressivement la cadence du simulateur. À chaque palier, on relève le nombre de coups reçus et le nombre de coups traités. Il faut distinguer le rythme demandé du débit réellement observé. Une attente peut apparaître à l’entrée du jeu ou au moment du calcul des statistiques. Pour comprendre les limites du système, il faut donc suivre ces deux étapes séparément. Sur une machine unique, les services se partagent les ressources disponibles. Les résultats du rapport décrivent donc une configuration locale précise.
+Nous avons aussi mesuré la capacité de traitement du système. Le principe consiste à augmenter progressivement la cadence du simulateur. À chaque palier, on relève le nombre de coups reçus et le nombre de coups traités. Il faut distinguer le rythme demandé du débit réellement observé. Une attente peut apparaître à l’entrée du jeu ou au moment du calcul des statistiques. Pour comprendre les limites du système, il faut donc suivre ces deux étapes séparément. Sur une machine unique, les services se partagent les ressources disponibles. Les résultats décrivent donc une configuration locale précise.
 
 
 ## 15 — Faire grandir le système
@@ -74,10 +74,30 @@ La répartition des coups compte autant que leur nombre. Mille actions dispersé
 
 Comment vérifier que les statistiques résistent à une interruption ? On peut arrêter le traitement Spark, continuer à placer des pixels, puis relancer l’analyse. Pendant la pause, la fresque peut évoluer alors que les indicateurs restent anciens. Kafka conserve les événements pendant une durée définie. Spark utilise un point de reprise pour savoir où continuer. Le contrôle décisif consiste à comparer les comptes obtenus après rattrapage avec le journal des coups, sur la même manche et la même fenêtre.
 
-## 17 — Difficultés et assistance par IA
+## 17 — Trois notions voisines
 
-Une difficulté de conception a été de séparer trois notions proches. Un clic peut représenter une nouvelle action, une vraie conquête ou la retransmission d’un message déjà traité. Un test simple consiste à rejouer le même identifiant et à contrôler le score. Le rapport décrit également l’usage de l’intelligence artificielle. ChatGPT et Codex ont contribué à la conception, au code, aux tests et à la préparation des supports. Une voix de synthèse française assure la narration de cette démonstration.
+La principale difficulté de conception a été de séparer trois notions proches. Un clic peut représenter une nouvelle action, une véritable conquête, ou la retransmission d’un message déjà traité. Les trois arrivent par le même flux. Un test simple les sépare : rejouer le même identifiant, puis contrôler que le score ne bouge pas. Une seconde difficulté venait des fenêtres qui se recouvrent. Additionner deux fenêtres voisines compte deux fois une partie des coups. L’application n’affiche donc qu’une fenêtre à la fois, et le banc d’essai raisonne par épisode plutôt que par fenêtre.
 
-## 18 — Ce que montre PixelWar
+## 18 — Compter dans les deux sens
 
-Reprenons la question de départ. Avec quatre-vingts coups de chaque côté, comment reconnaître la bataille ? Il fallait conserver la couleur précédente de chaque case pour pouvoir compter les reprises. Kafka fait circuler ces événements, et Spark permet de les comparer dans le temps et dans l’espace. Une suite intéressante serait de mesurer aussi les reprises dans les deux sens. On pourrait alors distinguer plus finement une conquête rapide d’une véritable lutte entre deux équipes. Le journal des événements permettrait de comparer les deux approches en rejouant exactement la même partie. Merci pour votre attention.
+La question laissée ouverte était celle du sens des reprises. Reprenons-la sur un second scénario, la conquête. Une équipe occupe quarante cases de la zone, puis une équipe adverse les reprend une seule fois. On compte quatre-vingts coups et quarante reprises, soit un taux de cinquante pour cent. La deuxième règle signale donc un duel. Pourtant, personne n’a riposté. La méthode C compte les reprises dans chaque sens, pour chaque paire d’équipes, puis combine les deux sens par zone. Ici, le sens retour reste à zéro, et la zone n’est plus signalée. Sur mille deux cents épisodes de test, le score F un passe de zéro virgule trente-neuf pour la règle B à zéro virgule quatre-vingt-seize pour la méthode C.
+
+
+## 19 — Prévoir sans partager les coups
+
+Détecter un duel en cours est utile. Peut-on l’annoncer à l’avance ? Un modèle estime le risque de duel des quinze prochaines secondes, zone par zone. Il observe seize variables, comme le nombre de coups récents, la part de reprises, ou le temps écoulé depuis la dernière capture. L’apprentissage est réparti sur quatre nœuds. Chaque nœud garde les coups de sa région et n’envoie que les deux cent dix-sept poids de son modèle dans Kafka. Un agrégateur en calcule la moyenne, puis renvoie le modèle suivant. Après quatre-vingts tours, la précision moyenne atteint zéro virgule soixante-treize. En réunissant tous les coups sur une seule machine, on obtient zéro virgule soixante-quatorze. La meilleure règle à une seule variable plafonne à zéro virgule vingt-sept. En laboratoire, l’alerte précède le duel de cinq secondes en médiane.
+
+
+## 20 — Un lac de vingt et un millions de coups
+
+La quatrième version change d’échelle. Spark rejoue deux mille quatre cents parties et construit un lac de données en trois étages. L’étage bronze conserve vingt et un millions trois cent mille coups bruts. L’étage argent les nettoie et les ordonne. L’étage or n’en garde que deux millions cent mille lignes, une par zone et par fenêtre, avec son étiquette de duel. Onze pour cent de ces lignes annoncent un duel. Trois modèles de la bibliothèque MLlib apprennent sur ce lac. La régression logistique atteint zéro virgule soixante et un de précision moyenne. La forêt aléatoire monte à zéro virgule quatre-vingt-un. Le gradient boosté atteint zéro virgule quatre-vingt-trois. C’est lui que l’application sert en direct, à côté du modèle fédéré.
+
+
+## 21 — Ce que coûte le calcul
+
+Reste à savoir si ce calcul tient la charge. Sur un million six cent mille coups, un seul cœur demande trente-six secondes. Deux cœurs descendent à dix-neuf secondes. Quatre cœurs terminent en dix secondes et demie, soit une accélération de trois virgule quatre. Le format de stockage pèse autant que les cœurs. Lire tout le lac en texte demande huit secondes et demie. Le même contenu en Parquet se lit en six dixièmes de seconde. Enfin, nous avons déséquilibré le terrain pour concentrer les coups sur quelques cases. Regrouper par zone reste stable. Regrouper par case multiplie par huit les données échangées entre les machines. Le choix de la clé de regroupement compte donc plus que le déséquilibre lui-même.
+
+
+## 22 — Ce que montre PixelWar
+
+Reprenons la question de départ. Avec quatre-vingts coups de chaque côté, comment reconnaître la bataille ? Il fallait conserver la couleur précédente de chaque case pour pouvoir compter les reprises. Kafka fait circuler ces événements, et Spark permet de les comparer dans le temps et dans l’espace. Compter ensuite les reprises dans les deux sens sépare le duel d’une simple conquête. Enfin, un modèle appris sur les parties passées annonce les duels avant qu’ils n’éclatent, sans jamais rassembler les coups en un seul endroit. Le journal des événements permet de comparer toutes ces approches en rejouant exactement la même partie. Merci pour votre attention.

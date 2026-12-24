@@ -1,0 +1,127 @@
+#bigdata {
+  display: grid;
+  gap: var(--gap);
+}
+#bigdata p {
+  font-size: 13px;
+  margin: 10px 0 0;
+}
+#bigdata h3 {
+  margin: 0 0 12px;
+}
+#bigdata .big-grid {
+  display: grid;
+  gap: var(--gap);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#bigdata .seg {
+  background: #eceee6;
+  border-radius: 9px;
+  padding: 3px;
+  margin-bottom: 14px;
+}
+#bigdata .seg button {
+  flex: 1;
+}
+#bigdata a.action {
+  margin-top: 14px;
+}
+
+/* Étages du lac : la flèche se place dans la gouttière. */
+.lake {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 30px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.lake li {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  padding: 14px 18px;
+  background: var(--light);
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+  font-size: 13px;
+}
+.lake li.final {
+  background: #dbfabd;
+}
+.lake strong {
+  font-size: 30px;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+.lake small {
+  color: var(--sub);
+}
+.lake svg {
+  position: absolute;
+  right: -25px;
+  top: calc(50% - 9px);
+}
+
+@media (max-width: 860px) {
+  #bigdata .big-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lake {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .lake svg {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .lake li {
+    padding: 10px 13px;
+  }
+  .lake strong {
+    font-size: 24px;
+  }
+}
+
+/* Vrais joueurs : la carte à gauche, les chiffres à droite. */
+#bigdata .real-grid {
+  display: grid;
+  gap: 24px;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+}
+#bigdata .real canvas {
+  display: block;
+  position: static;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2;
+  border: 1.5px solid var(--ink);
+  border-radius: 9px;
+  image-rendering: pixelated;
+}
+#bigdata .real dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0 0 16px;
+}
+#bigdata .real dl > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+}
+#bigdata .real dt {
+  font-size: 13px;
+}
+#bigdata .real dd {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+@media (max-width: 860px) {
+  #bigdata .real-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

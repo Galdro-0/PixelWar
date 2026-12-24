@@ -280,3 +280,28 @@ button.tl:focus-visible {
     display: none;
   }
 }
+
+/* Huit onglets : sans icônes sur un écran moyen, puis sur leur propre ligne. */
+@media (min-width: 1181px) and (max-width: 1430px) {
+  nav a svg {
+    display: none;
+  }
+  nav a {
+    padding: 11px 10px;
+  }
+}
+@media (min-width: 981px) and (max-width: 1180px) {
+  .top {
+    flex-wrap: wrap;
+    height: auto;
+    padding: 10px 0;
+  }
+  nav {
+    order: 3;
+    width: 100%;
+  }
+  nav a {
+    flex: auto;
+    justify-content: center;
+  }
+}

@@ -1,0 +1,151 @@
+#federation {
+  --ok: #0b5f4e;
+  display: grid;
+  gap: var(--gap);
+}
+#federation p {
+  font-size: 13px;
+  margin: 10px 0 0;
+}
+#federation h3 {
+  margin: 0 0 12px;
+}
+#federation .fl-stats {
+  margin: 0;
+}
+#federation .fl-alert {
+  margin: 0;
+  font-weight: 700;
+}
+#federation .fl-grid {
+  display: grid;
+  gap: var(--gap);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+#federation .fl-stack {
+  display: grid;
+  gap: var(--gap);
+  min-width: 0;
+}
+#federation .seg {
+  background: #eceee6;
+  border-radius: 9px;
+  padding: 3px;
+  margin-bottom: 12px;
+}
+#federation .seg button {
+  flex: 1;
+}
+#federation .fl-scroll {
+  overflow-x: auto;
+}
+
+/* Carte : les gouttières centrales séparent les quatre régions. */
+.fl-map {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) 3px repeat(5, minmax(0, 1fr));
+  grid-template-rows: repeat(5, auto) 3px repeat(5, auto);
+  gap: 2px;
+}
+.fl-map button {
+  aspect-ratio: 1;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.fl-map [data-empty="true"] {
+  background: #f1f3ec !important;
+}
+.fl-map [data-alert="true"],
+.fl-key .alert {
+  box-shadow: inset 0 0 0 2.5px var(--ink);
+}
+.fl-map [data-duel="true"],
+.fl-key .duel {
+  background: #6b3fd0;
+}
+.fl-map button:focus-visible {
+  outline-offset: 0;
+  z-index: 1;
+}
+#federation .fl-read {
+  min-height: 2.6em;
+  font-weight: 700;
+}
+.fl-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-size: 12px;
+  color: var(--sub);
+}
+.fl-key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.fl-key i {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+}
+.fl-key span:first-child {
+  gap: 2px;
+}
+.fl-key span:first-child i:last-of-type {
+  margin-right: 4px;
+}
+
+#federation table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+#federation th,
+#federation td {
+  padding: 7px 6px;
+  text-align: right;
+  border-bottom: 1px solid var(--line);
+}
+#federation th:first-child {
+  text-align: left;
+  white-space: nowrap;
+}
+#federation thead th {
+  color: var(--sub);
+  font-size: 12px;
+}
+#federation th small {
+  display: block;
+  font-weight: 500;
+  color: var(--sub);
+}
+#federation .pill {
+  padding: 4px 9px;
+  white-space: nowrap;
+}
+
+@media (max-width: 860px) {
+  #federation .fl-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  #federation .fl-stats {
+    flex-wrap: wrap;
+    row-gap: 10px;
+  }
+  #federation .fl-stats > div {
+    flex: 0 0 50%;
+    padding-inline: 14px;
+  }
+  #federation .fl-stats > div:nth-child(2) {
+    border: none;
+  }
+  .fl-map button {
+    font-size: 10px;
+  }
+}

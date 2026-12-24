@@ -3,7 +3,7 @@ from pathlib import Path
 from functools import lru_cache
 import io,json,sys,subprocess,csv,shutil
 from PIL import Image,ImageDraw,ImageFont
-import imageio_ffmpeg,fitz
+import imageio_ffmpeg
 
 out=Path("livrables")
 voice=Path(".work/voice")
@@ -51,7 +51,7 @@ def header(i,title):
     for k,c in enumerate([blue,red,lime,sand]):box(64+(k%2)*19,41+k//2*19,16,16,c,1)
     tx(116,44,'PIXELWAR',34,paper,True)
     tx(346,53,'BIG DATA   /   TP 08',20,grey,mono=True)
-    tx(1536,47,f'{i:02} / 18     {title}',24,paper,True,align='rt')
+    tx(1536,47,f'{i:02} / {len(timeline):02}     {title}',24,paper,True,align='rt')
     box(64,101,1472,1,'#42545a',0)
 @lru_cache(12)
 def pic(name):
@@ -88,13 +88,6 @@ def cards(title,rows,active,desc):
         tx(186,y+30,a,31,ink if hi else paper,True,width=433)
         tx(650,y+35,b,26,ink if hi else grey,width=834)
     lines(70,765,desc,1460,26,paper)
-def report(page,tag,title,explanation):
-    side(tag,title,explanation,'Rapport PixelWar  /  p. '+str(page))
-    p=reportdoc[page-1]
-    pix=p.get_pixmap(matrix=fitz.Matrix(1.5,1.5),alpha=False)
-    im=Image.frombytes('RGB',(pix.width,pix.height),pix.samples)
-    im.thumbnail((1035,740))
-    img.paste(im,(830,125))
 def frame(i,r,t,title):
     global d,img
     img=Image.new('RGB',(W,H),ink)
@@ -203,8 +196,8 @@ def frame(i,r,t,title):
             for x,value in zip([498,763,1091,1330],[row['cible_coups_s']+' / s',str(speed).replace('.',',')+' / s',row['coups_arbitres'],row['coups_spark']]):
                 tx(x,y,value,38,paper,True)
             box(498,y+75,998,14,slate,5)
-            box(498,y+75,max(8,min(998,int(9.95*speed*min(1,max(0,r*6-j))))),14,[blue,lime,sand][j],5)
-        tx(498,737,'Une seule fenêtre Spark par palier • 3 200 coups au total',25,lime,True)
+            box(498,y+75,max(8,min(998,int(998*speed/_echelle*min(1,max(0,r*6-j))))),14,[blue,lime,sand][j],5)
+        tx(498,737,f'Première répétition de trois paliers • {sum(int(x["coups_arbitres"]) for x in charge):,} coups au total'.replace(',',' '),25,lime,True)
     if i==15:
         cards('Où le débit peut-il se bloquer ?',[
         ('Coups dispersés','La clé de chaque pixel répartit les écritures entre partitions.'),
@@ -220,14 +213,58 @@ def frame(i,r,t,title):
         ('Vérifier les compteurs','Comparer une fenêtre complète au journal de la manche.')],active,
         'Essai local • 300 coups sur 300 récupérés. Relance et rattrapage en '+recovery+' s, avec 4 reprises vérifiées.')
     if i==17:
-        report(len(reportdoc) if r>.40 else max(1,len(reportdoc)-1),'Rapport de projet','Usage de l’IA' if r>.40 else 'Cas limites',
-        'ChatGPT et Codex ont aidé à concevoir, développer et tester le projet, puis à préparer les supports. La voix est synthétique.' if r>.40 else 'Un même pixel peut recevoir un coup répété ou une véritable capture. Le journal sépare les deux situations.')
+        cards('Trois notions à ne pas confondre',[
+        ('Nouvelle action','Un clic de plus sur la même case. Le score ne change pas.'),
+        ('Véritable conquête','La case change de couleur. Un point est transféré.'),
+        ('Message retransmis','Le même event_id revient. Le journal l’écarte.'),
+        ('Fenêtres qui se recouvrent','Deux fenêtres voisines partagent 25 s. Leurs totaux ne s’additionnent pas.')],active,
+        'Test de contrôle : rejouer un identifiant déjà arbitré ne doit modifier ni le plateau ni le classement.')
     if i==18:
+        side('Méthode B' if r<.45 else 'Méthode C','Conflits' if r<.45 else 'Reprises réciproques',
+          'La conquête atteint 50 % de reprises sans la moindre riposte. Le taux seul signale les deux zones.' if r<.45 else
+          'Les reprises sont comptées dans chaque sens, pour chaque paire d’équipes. En (2, 2), le sens retour reste à zéro.',
+          'B signale 2 zones' if r<.45 else 'C ne retient que le duel')
+        screen('carteB' if r<.45 else 'carteC')
+    if i==19:
+        if r<.58:
+            side('Apprentissage fédéré','Prévoir les duels','Chaque zone reçoit un risque de duel pour les quinze prochaines secondes. Les carrés violets sont déjà confirmés par la méthode C.','Horizon 15 s    /    16 variables')
+            clip('prevoir',r/.58)
+        else:
+            side('Quatre nœuds','Les coups restent sur place',
+                 f'Chaque nœud apprend sur sa région et ne publie que {fed["parametres"]} poids dans Kafka. L’agrégateur en calcule la moyenne, puis renvoie le modèle suivant.',
+                 'Fédéré 0,73    /    Centralisé 0,74')
+            screen('noeuds')
+    if i==20:
+        if r<.50:
+            cards('Un lac de données en trois étages',[
+              ('Bronze · CSV compressé','21 288 185 coups bruts, 220 Mo, écrits en 89 s.'),
+              ('Argent · Parquet par heure','Les mêmes coups validés et ordonnés, 212 Mo, 68 s.'),
+              ('Or · 16 variables','2 107 865 lignes, une par zone et par fenêtre de 30 s.'),
+              ('Étiquette de duel','233 926 lignes positives, soit 11 % de l’étage or.')],
+              min(3,int(r*8)),'2 400 parties rejouées par Spark 4.0.1 sur une seule machine de 4 cœurs.')
+        else:
+            side('Spark MLlib','Trois modèles','La régression logistique plafonne vite. Les arbres exploitent les croisements de variables. Le gradient boosté est servi en direct.','Précision moyenne 0,83')
+            screen('bigdata')
+    if i==21:
+        if r<.46:
+            side('Passage à l’échelle','Ce que gagnent les cœurs','Le même calcul de variables sur 1,6 million de coups. Une barre pleine vaudrait une accélération parfaite de 4.','3 essais par palier')
+            for j,row in enumerate(passage['coeurs']):
+                y=222+178*j
+                tx(498,y,str(row['coeurs'])+(' cœurs' if row['coeurs']>1 else ' cœur'),34,paper,True)
+                tx(1500,y,str(row['secondes']).replace('.',',')+' s',34,paper,True,align='rt')
+                box(498,y+58,1002,26,slate,8)
+                box(498,y+58,max(10,int(1002*row['acceleration']/4*min(1,max(0,r/.46*3.6-j)))),26,[blue,sand,lime][j],8)
+                tx(498,y+98,('× %.2f'%row['acceleration']).replace('.',','),25,grey)
+            tx(498,762,'153 992 coups par seconde avec 4 cœurs',25,lime,True)
+        else:
+            side('Format et clé','Ce qui coûte vraiment','Relire tout le lac en texte demande 8,5 s, contre six dixièmes de seconde en Parquet. Regrouper par case échange 8 fois plus de données que par zone.','CSV 8,5 s    /    Parquet 0,6 s')
+            screen('modeles')
+    if i==22:
         if r<.50:
             side('Conclusion','La couleur précédente compte.','L’ancien propriétaire permet de distinguer une reprise d’une simple pose.','70 reprises contre zéro')
             compare()
         elif r<.81:
-            side('Prolongement','Observer les deux sens','Des reprises réciproques permettraient de mieux distinguer les duels des conquêtes à sens unique.','Relecture du journal SQL')
+            side('Chaîne complète','Détecter, puis prévoir','Les reprises réciproques séparent le duel de la conquête. Un modèle appris sur les parties passées annonce ensuite les duels à venir.','Relecture du journal SQL')
             clip('replay',(r-.5)/.31)
         else:
             tx(800,269,'PIXELWAR',110,lime,True,align='mt')
@@ -238,9 +275,16 @@ def frame(i,r,t,title):
     box(0,892,int(W*(timeline[i-1]['start']+t)/total),8,lime,0)
     return img
 charge=list(csv.DictReader((out/'charge.csv').open(encoding='utf-8')))
+# charge.csv couvre six paliers répétés trois fois : garder la première répétition
+# du plus bas, d'un palier intermédiaire et du plus haut.
+_paliers=sorted({int(r['cible_coups_s']) for r in charge})
+charge=[next(r for r in charge if int(r['cible_coups_s'])==p and r['repetition']=='1')
+        for p in (_paliers[0],_paliers[len(_paliers)//2],_paliers[-1])]
+_echelle=max(float(r['debit_arbitre_coups_s']) for r in charge)
 journal=json.loads((out/'duel.json').read_text(encoding='utf-8'))
 recovery=str(json.loads((out/'reprise.json').read_text())['relance_et_rattrapage_secondes']).replace('.',',')
-reportdoc=fitz.open(out/'Rapport-PixelWar.pdf')
+fed=json.loads((out/'federation.json').read_text(encoding='utf-8'))
+passage=json.loads((out/'passage.json').read_text(encoding='utf-8'))
 def generate():
     tmp=Path('.work/frames')
     tmp.mkdir(exist_ok=True)
@@ -248,9 +292,9 @@ def generate():
     for s in timeline:
         i=s['id']
         print('Scène',i,flush=True)
-        if i in [2,9,18,1,6,10,11,14]:
+        if i in [2,9,22,1,6,10,11,14,19]:
             times=list(range(0,round(s['duration']*10),2))
-        elif i in [3,8,12,17]:times=list(range(0,round(s['duration']*10),10))
+        elif i in [3,8,12,17,18,20,21]:times=list(range(0,round(s['duration']*10),10))
         else:times=[round(s['duration']*10*k/4) for k in range(4)]
         for a in times:
             path=tmp/f'{i:02}-{a:03}.jpg'

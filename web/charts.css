@@ -1,0 +1,90 @@
+.fl-lines {
+  margin: 0;
+}
+.fl-lines svg {
+  width: 100%;
+  display: block;
+  overflow: visible;
+  touch-action: pan-y;
+}
+.fl-lines text {
+  font-size: 12px;
+  fill: var(--sub);
+}
+.fl-lines .grid {
+  stroke: var(--line);
+}
+.fl-lines .cross {
+  stroke: var(--sub);
+}
+.fl-lines .serie {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.fl-lines .dot {
+  stroke: var(--light);
+  stroke-width: 2;
+}
+.fl-lines .promo {
+  fill: var(--ink);
+}
+.fl-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+.fl-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.fl-legend i {
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+}
+.fl-legend strong {
+  font-variant-numeric: tabular-nums;
+}
+.fl-lines details {
+  font-size: 13px;
+  margin-top: 6px;
+}
+.fl-lines summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.fl-bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 9px;
+  font-size: 13px;
+}
+.fl-bars li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 3px 10px;
+}
+.fl-bars div {
+  grid-row: 2;
+  background: #e9ece3;
+  border-radius: 0 4px 4px 0;
+  height: 12px;
+}
+.fl-bars div i {
+  display: block;
+  height: 100%;
+  border-radius: 0 4px 4px 0;
+}
+.fl-bars strong {
+  grid-row: 2;
+  line-height: 12px;
+  font-variant-numeric: tabular-nums;
+}

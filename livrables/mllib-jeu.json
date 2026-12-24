@@ -1,0 +1,321 @@
+{
+ "source": "jeu",
+ "variables": [
+  "coups_30s",
+  "coups_10s",
+  "coups_5s",
+  "reprises_30s",
+  "reprises_10s",
+  "reprises_5s",
+  "reciproques",
+  "flux_dominant",
+  "cases_jouees",
+  "cases_reprises",
+  "retours_ancien_proprietaire",
+  "coups_max_par_case",
+  "equipes",
+  "part_equipe_dominante",
+  "part_reprises",
+  "calme_depuis_reprise_s"
+ ],
+ "lots": {
+  "apprentissage": {
+   "exemples": 1474848,
+   "duels": 163405,
+   "part": 0.1108
+  },
+  "validation": {
+   "exemples": 315339,
+   "duels": 35550,
+   "part": 0.1127
+  },
+  "test": {
+   "exemples": 316524,
+   "duels": 34857,
+   "part": 0.1101
+  }
+ },
+ "modeles": {
+  "logistique": {
+   "essais": [
+    {
+     "regParam": 0.0,
+     "ap": 0.6095,
+     "seuil": 0.2345,
+     "secondes": 15.8
+    },
+    {
+     "regParam": 0.001,
+     "ap": 0.586,
+     "seuil": 0.242,
+     "secondes": 7.8
+    }
+   ],
+   "choisi": {
+    "regParam": 0.0,
+    "ap": 0.6095,
+    "seuil": 0.2345,
+    "secondes": 15.8
+   },
+   "test": {
+    "ap": 0.6055,
+    "f1": 0.6077,
+    "vp": 23899,
+    "fp": 19896,
+    "fn": 10958,
+    "exemples": 316524,
+    "positifs": 34857
+   }
+  },
+  "foret": {
+   "essais": [
+    {
+     "arbres": 40,
+     "profondeur": 10,
+     "ap": 0.7765,
+     "seuil": 0.407,
+     "secondes": 55.1
+    },
+    {
+     "arbres": 40,
+     "profondeur": 14,
+     "ap": 0.8151,
+     "seuil": 0.34,
+     "secondes": 109.7
+    }
+   ],
+   "choisi": {
+    "arbres": 40,
+    "profondeur": 14,
+    "ap": 0.8151,
+    "seuil": 0.34,
+    "secondes": 109.7
+   },
+   "test": {
+    "ap": 0.8121,
+    "f1": 0.7275,
+    "vp": 25315,
+    "fp": 9418,
+    "fn": 9542,
+    "exemples": 316524,
+    "positifs": 34857
+   },
+   "importance": {
+    "coups_30s": 0.032,
+    "coups_10s": 0.0436,
+    "coups_5s": 0.0657,
+    "reprises_30s": 0.0498,
+    "reprises_10s": 0.1179,
+    "reprises_5s": 0.1508,
+    "reciproques": 0.0108,
+    "flux_dominant": 0.08,
+    "cases_jouees": 0.0375,
+    "cases_reprises": 0.0389,
+    "retours_ancien_proprietaire": 0.0041,
+    "coups_max_par_case": 0.0227,
+    "equipes": 0.0921,
+    "part_equipe_dominante": 0.0724,
+    "part_reprises": 0.0241,
+    "calme_depuis_reprise_s": 0.1574
+   }
+  },
+  "boosting": {
+   "essais": [
+    {
+     "arbres": 60,
+     "profondeur": 6,
+     "ap": 0.8251,
+     "seuil": 0.3755,
+     "secondes": 95.6
+    },
+    {
+     "arbres": 100,
+     "profondeur": 8,
+     "ap": 0.8366,
+     "seuil": 0.3565,
+     "secondes": 231.1
+    }
+   ],
+   "choisi": {
+    "arbres": 100,
+    "profondeur": 8,
+    "ap": 0.8366,
+    "seuil": 0.3565,
+    "secondes": 231.1
+   },
+   "test": {
+    "ap": 0.834,
+    "f1": 0.7459,
+    "vp": 25784,
+    "fp": 8498,
+    "fn": 9073,
+    "exemples": 316524,
+    "positifs": 34857
+   },
+   "importance": {
+    "coups_30s": 0.0934,
+    "coups_10s": 0.0585,
+    "coups_5s": 0.1326,
+    "reprises_30s": 0.0545,
+    "reprises_10s": 0.0151,
+    "reprises_5s": 0.0154,
+    "reciproques": 0.0113,
+    "flux_dominant": 0.0532,
+    "cases_jouees": 0.0828,
+    "cases_reprises": 0.009,
+    "retours_ancien_proprietaire": 0.0065,
+    "coups_max_par_case": 0.0337,
+    "equipes": 0.0537,
+    "part_equipe_dominante": 0.1354,
+    "part_reprises": 0.0244,
+    "calme_depuis_reprise_s": 0.2204
+   }
+  }
+ },
+ "regle": {
+  "variable": "reprises_5s",
+  "ap": 0.3127,
+  "f1": 0.5534,
+  "vp": 22138,
+  "fp": 23017,
+  "fn": 12719,
+  "exemples": 316524,
+  "positifs": 34857
+ },
+ "volume": [
+  {
+   "part": 0.003,
+   "exemples": 4395,
+   "logistique": {
+    "ap": 0.5944,
+    "secondes": 3.7
+   },
+   "boosting": {
+    "ap": 0.6873,
+    "secondes": 63.7
+   }
+  },
+  {
+   "part": 0.01,
+   "exemples": 15093,
+   "logistique": {
+    "ap": 0.6028,
+    "secondes": 3.5
+   },
+   "boosting": {
+    "ap": 0.7434,
+    "secondes": 78.0
+   }
+  },
+  {
+   "part": 0.03,
+   "exemples": 43506,
+   "logistique": {
+    "ap": 0.6049,
+    "secondes": 3.1
+   },
+   "boosting": {
+    "ap": 0.7728,
+    "secondes": 87.6
+   }
+  },
+  {
+   "part": 0.1,
+   "exemples": 147428,
+   "logistique": {
+    "ap": 0.6052,
+    "secondes": 3.6
+   },
+   "boosting": {
+    "ap": 0.8087,
+    "secondes": 93.4
+   }
+  },
+  {
+   "part": 0.3,
+   "exemples": 443940,
+   "logistique": {
+    "ap": 0.6052,
+    "secondes": 5.3
+   },
+   "boosting": {
+    "ap": 0.8246,
+    "secondes": 129.3
+   }
+  },
+  {
+   "part": 1.0,
+   "exemples": 1474848,
+   "logistique": {
+    "ap": 0.6055,
+    "secondes": 15.8
+   },
+   "boosting": {
+    "ap": 0.834,
+    "secondes": 231.1
+   }
+  }
+ ],
+ "servi": "boosting",
+ "seuil": 0.3565,
+ "federation_test": {
+  "logistique": {
+   "ap": 0.518,
+   "f1": 0.5295,
+   "vp": 803,
+   "fp": 1015,
+   "fn": 412,
+   "exemples": 9060,
+   "positifs": 1215
+  },
+  "foret": {
+   "ap": 0.7979,
+   "f1": 0.7029,
+   "vp": 828,
+   "fp": 313,
+   "fn": 387,
+   "exemples": 9060,
+   "positifs": 1215
+  },
+  "boosting": {
+   "ap": 0.8332,
+   "f1": 0.7274,
+   "vp": 851,
+   "fp": 274,
+   "fn": 364,
+   "exemples": 9060,
+   "positifs": 1215
+  }
+ },
+ "federation_stress": {
+  "logistique": {
+   "ap": 0.5226,
+   "f1": 0.5248,
+   "vp": 894,
+   "fp": 1106,
+   "fn": 513,
+   "exemples": 8361,
+   "positifs": 1407
+  },
+  "foret": {
+   "ap": 0.7524,
+   "f1": 0.6472,
+   "vp": 818,
+   "fp": 303,
+   "fn": 589,
+   "exemples": 8361,
+   "positifs": 1407
+  },
+  "boosting": {
+   "ap": 0.7717,
+   "f1": 0.6526,
+   "vp": 820,
+   "fp": 286,
+   "fn": 587,
+   "exemples": 8361,
+   "positifs": 1407
+  }
+ },
+ "coeurs": 4,
+ "duree_s": 1067.9
+}

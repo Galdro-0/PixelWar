@@ -91,7 +91,7 @@ async def lifespan(app):
         await app.state.arena.close()
 
 
-app = FastAPI(title="PixelWar", version="2.0.0", lifespan=lifespan)
+app = FastAPI(title="PixelWar", version="3.0.0", lifespan=lifespan)
 app.add_middleware(GZipMiddleware, minimum_size=2048, compresslevel=3)
 
 
@@ -199,6 +199,12 @@ async def alerts(match_id: str, limit: int = 60):
 async def latency(match_id: str, recent: int | None = Query(default=None, ge=0)):
     """Percentiles des délais d'arbitrage et de publication d'une manche."""
     return await app.state.arena.store.latency(match_id, recent)
+
+
+@app.get("/api/federation")
+async def federation(match_id: str = Query(min_length=1, max_length=64)):
+    """Tours fédérés, nœuds et prévisions de duel confrontées aux mesures de Spark."""
+    return await app.state.arena.store.federation(match_id)
 
 
 @app.get("/api/export.csv")

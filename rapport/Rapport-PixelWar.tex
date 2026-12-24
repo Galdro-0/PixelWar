@@ -1,0 +1,1120 @@
+% PixelWar — rapport de projet, TP 8 de Big Data.
+% Compilation : tectonic -X compile rapport/Rapport-PixelWar.tex
+% Toutes les valeurs chiffrées proviennent des fichiers de livrables/.
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{fontspec}
+\setmainfont{texgyrepagella}[Extension=.otf,UprightFont=*-regular,
+  BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,
+  BoldFont=*-bold,ItalicFont=*-italic,Scale=0.92]
+\setmonofont{texgyrecursor}[Extension=.otf,UprightFont=*-regular,
+  BoldFont=*-bold,Scale=0.86]
+
+\usepackage{polyglossia}
+\setdefaultlanguage{french}
+\usepackage[a4paper,top=2.5cm,bottom=2.4cm,left=2.4cm,right=2.4cm,
+  headheight=14pt,footskip=1.1cm]{geometry}
+\usepackage{booktabs,array,multirow,longtable}
+\usepackage{graphicx,xcolor,microtype,enumitem}
+\usepackage{titlesec,fancyhdr,caption,subcaption,float,multicol}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds}
+\usepackage[colorlinks=true,linkcolor=pwink,citecolor=pwgreen,
+  urlcolor=pwgreen,pdftitle={PixelWar — Détecter les conflits territoriaux en temps réel},
+  pdfsubject={Big Data, TP 08}]{hyperref}
+
+% ---------------------------------------------------------------- couleurs
+\definecolor{pwink}{HTML}{192426}
+\definecolor{pwgreen}{HTML}{19623E}
+\definecolor{pwlime}{HTML}{6FA82F}
+\definecolor{pwblue}{HTML}{245BC2}
+\definecolor{pwmuted}{HTML}{48595C}
+\definecolor{pwrule}{HTML}{CCD4CD}
+\definecolor{pwmint}{HTML}{EEF6E7}
+\definecolor{pwpeach}{HTML}{FCE9D9}
+
+% ---------------------------------------------------------------- titres
+\titleformat{\section}{\sffamily\large\bfseries\color{pwgreen}}
+  {\thesection}{0.8em}{}[{\vspace{2pt}\color{pwrule}\titlerule[0.8pt]}]
+\titleformat{\subsection}{\sffamily\normalsize\bfseries\color{pwink}}
+  {\thesubsection}{0.7em}{}
+\titlespacing*{\section}{0pt}{16pt plus 3pt minus 2pt}{8pt}
+\titlespacing*{\subsection}{0pt}{11pt plus 2pt minus 1pt}{4pt}
+
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancyhead[L]{\sffamily\footnotesize\color{pwmuted}PixelWar\ \ /\ \ Traitement de flux}
+\fancyhead[R]{\sffamily\footnotesize\color{pwmuted}Big Data\ \ /\ \ TP 08}
+\fancyfoot[C]{\sffamily\footnotesize\color{pwmuted}\thepage}
+
+\captionsetup{font={small,sf},labelfont={bf,color=pwgreen},width=.94\linewidth}
+\setlength{\parskip}{0.42em}\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.18}
+
+% ---------------------------------------------------------------- encadrés
+\newcommand{\encadre}[2]{%
+  \par\vspace{4pt}\noindent
+  \colorbox{pwmint}{\parbox{\dimexpr\linewidth-2\fboxsep}{%
+    \vspace{2pt}{\sffamily\bfseries\color{pwgreen}#1}\par\vspace{2pt}#2\vspace{3pt}}}%
+  \par\vspace{5pt}}
+\newcommand{\alerte}[2]{%
+  \par\vspace{4pt}\noindent
+  \colorbox{pwpeach}{\parbox{\dimexpr\linewidth-2\fboxsep}{%
+    \vspace{2pt}{\sffamily\bfseries\color{pwink}#1}\par\vspace{2pt}#2\vspace{3pt}}}%
+  \par\vspace{5pt}}
+\newcommand{\chiffre}[2]{{\sffamily\bfseries\color{pwgreen}#1}\ {\footnotesize#2}}
+
+\graphicspath{{../docs/}{docs/}}
+
+% ================================================================
+\begin{document}
+
+% ---------------------------------------------------------------- titre
+\begin{titlepage}
+\thispagestyle{empty}
+\sffamily
+{\footnotesize\color{pwmuted}BIG DATA \quad/\quad TRAVAUX PRATIQUES 08 \hfill PROJET 2/2}
+
+\vspace{4pt}{\color{pwrule}\rule{\linewidth}{1pt}}
+
+\vspace{26pt}
+{\fontsize{46}{50}\selectfont\bfseries\color{pwink}PixelWar\par}
+
+\vspace{10pt}
+{\LARGE\color{pwgreen}Détecter les conflits territoriaux en temps réel\par}
+
+\vspace{8pt}
+{\large\color{pwmuted}Apache Kafka \ \ $+$ \ \ Spark Structured Streaming \ \ $+$ \ \
+Apprentissage fédéré \ \ $+$ \ \ Spark MLlib\par}
+
+\vspace{20pt}
+\includegraphics[width=\linewidth]{guerre.jpg}
+
+\vspace{4pt}
+{\footnotesize\color{pwmuted}\textsc{Fig. 1} \ \ Conquête simulée sur la fresque partagée.
+Les cadres violets signalent les zones en duel retenues par la méthode C.\par}
+
+\vspace{22pt}
+\rmfamily
+\begin{minipage}{0.63\linewidth}
+À nombre de coups égal, comment distinguer un dessin collectif d'un duel ? Le projet
+conserve l'ancien propriétaire de chaque pixel, compare trois méthodes de détection en
+direct et sur 3\,600 épisodes reproductibles, puis tente de \emph{prévoir} les duels :
+d'abord avec quatre n\oe{}uds fédérés qui ne partagent jamais leurs coups, ensuite avec
+Spark MLlib entraîné sur un lac de 21,3 millions de coups.
+\end{minipage}\hfill
+\begin{minipage}{0.31\linewidth}
+\sffamily\footnotesize\color{pwmuted}
+\textbf{\color{pwgreen}RAPPORT DE PROJET}\par\vspace{3pt}
+Application\par Expériences\par Résultats\par Passage à l'échelle\par
+\vspace{8pt}
+\textbf{\color{pwgreen}VERSION 4}\par\vspace{3pt}
+Lac de données, MLlib\par et données r/place
+\end{minipage}
+
+\vfill
+{\color{pwrule}\rule{\linewidth}{1pt}}
+{\sffamily\footnotesize\color{pwmuted}Déploiement local par Docker Compose
+\hfill Toutes les mesures sont reproductibles depuis \texttt{livrables/}}
+\end{titlepage}
+
+% ---------------------------------------------------------------- sommaire
+\section*{Résumé}
+\addcontentsline{toc}{section}{Résumé}
+
+Un pic de clics sur un tableau partagé peut signaler une coopération comme une rivalité.
+La règle du cahier des charges, qui combine un volume de coups et un taux de reprise,
+confond les deux : une conquête à sens unique atteint 50~\% de reprises sans la moindre
+riposte. Nous proposons la \textbf{méthode C}, qui compte les reprises \emph{dans chaque
+sens} pour chaque paire d'équipes et combine les minima par zone. Sur 1\,200 épisodes de
+test jamais vus, le score $F_1$ passe de \textbf{0,393} pour la règle B du cahier à
+\textbf{0,959} [0,946 ; 0,971] pour C.
+
+Le système tient 985,8 coups/s arbitrés avec une latence médiane de 41~ms, et retrouve
+les 114\,600 coups des 18 manches de charge. Un réseau de quatre n\oe{}uds fédérés prévoit
+les duels à quinze secondes avec une précision moyenne de \textbf{0,732}, contre 0,739 en
+réunissant tous les coups et 0,269 pour la meilleure règle à une variable, sans qu'aucun
+coup ne quitte sa région. Enfin, un lac de \textbf{21,3 millions de coups} permet à un
+boosting d'arbres MLlib d'atteindre \textbf{0,834} de précision moyenne. Sur de vraies
+personnes (r/place 2022, 11,8~M de coups), le même code ne dépasse pas 0,41 : nos
+résultats simulés ne se transposent pas aux joueurs humains.
+
+\vspace{6pt}
+{\color{pwrule}\rule{\linewidth}{0.6pt}}
+\vspace{-4pt}
+\begin{multicols}{2}\small
+\tableofcontents
+\end{multicols}
+\vspace{4pt}
+{\color{pwrule}\rule{\linewidth}{0.6pt}}
+
+\clearpage
+
+% ================================================================
+\section{Problème et terrain d'étude}
+
+\subsection{Que mesure vraiment un clic ?}
+
+PixelWar est une fresque collaborative de $100 \times 100 = 10\,000$ cases, partagée par
+quatre équipes. Chaque joueur pose la couleur de son équipe où il le souhaite ; une case
+occupée vaut exactement un point. Une équipe peut donc multiplier les clics sans gagner
+le moindre terrain.
+
+Pour analyser la carte, la grille est découpée en \textbf{100 zones} de dix cases de côté.
+La zone est l'unité géographique de toute l'étude : une alerte porte sur une zone, jamais
+sur un pixel isolé.
+
+\encadre{Le phénomène recherché}{Un \emph{duel} est une succession de reprises
+\textbf{réciproques} entre adversaires sur un même territoire. Il se distingue d'un
+\emph{dessin} (une équipe occupe des cases libres) et d'une \emph{conquête} (une équipe
+prend les cases d'une autre, sans riposte).}
+
+\subsection{Invariant et contrôle de cohérence}
+
+Sur une case libre, la séquence bleu, bleu, rouge doit produire trois coups, une seule
+reprise et un point pour le rouge. À tout instant, la somme des scores des quatre équipes
+et du nombre de cases vierges reste égale à 10\,000. Cet invariant est vérifié après
+chaque série de coups par \texttt{test\_live.py}.
+
+\subsection{Pourquoi le problème est difficile}
+
+La difficulté tient à ce qu'un coup, pris isolément, ne dit rien. Seule la \emph{couleur
+précédente} de la case distingue une pose d'une reprise. Trois notions voisines arrivent
+par le même flux et doivent être séparées :
+
+\begin{enumerate}[leftmargin=1.4em,itemsep=1pt]
+  \item une \textbf{nouvelle action} — un clic de plus sur une case déjà tenue par la même
+        équipe : le score ne change pas ;
+  \item une \textbf{véritable conquête} — la case change de couleur, un point est transféré ;
+  \item un \textbf{message retransmis} — le même \texttt{event\_id} revient après une
+        reprise réseau : il doit être ignoré entièrement.
+\end{enumerate}
+
+% ================================================================
+\section{Architecture et méthodologie}
+
+\subsection{Deux flux pour une même partie}
+
+Le jeu doit rester réactif pendant le calcul des indicateurs. Kafka sépare la publication
+des demandes, leur arbitrage et la consommation des résultats :
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[
+  font=\sffamily\scriptsize,
+  node distance=7mm and 8mm,
+  bloc/.style={draw=pwrule,fill=white,rounded corners=2pt,inner sep=4pt,
+               text width=20mm,align=center,minimum height=10mm},
+  topic/.style={bloc,fill=pwmint,draw=pwgreen,text width=22mm},
+  store/.style={bloc,fill=pwpeach,draw=pwmuted!60},
+  fleche/.style={-{Stealth[length=4pt]},draw=pwmuted,thick},
+]
+\node[bloc] (cli) {\textbf{Clients}\\React + simulateur};
+\node[bloc,right=of cli] (api) {\textbf{API}\\FastAPI};
+\node[topic,right=of api] (tin) {\textbf{Kafka · entrée}\\\texttt{pixel.actions}\\3 partitions\\clé \texttt{manche:x:y}};
+\node[bloc,right=of tin] (arb) {\textbf{Arbitre}\\lit l'ancien\\propriétaire};
+\node[store,below=10mm of arb] (pg) {\textbf{PostgreSQL}\\\texttt{moves} + \texttt{pixels}};
+\node[topic,below=10mm of tin] (tout) {\textbf{Kafka · sortie}\\\texttt{pixel.resolved}};
+\node[bloc,below=10mm of api] (ws) {\textbf{Diffusion}\\WebSocket};
+\node[bloc,below=10mm of cli] (spk) {\textbf{Spark}\\fenêtres 30\,s / 5\,s};
+\node[store,below=7mm of spk] (zm) {\textbf{zone\_metrics}\\+ alertes};
+\draw[fleche] (cli) -- (api);
+\draw[fleche] (api) -- (tin);
+\draw[fleche] (tin) -- (arb);
+\draw[fleche] (arb) -- (pg);
+\draw[fleche] (arb) -- (tout);
+\draw[fleche] (tout) -- (ws);
+\draw[fleche] (tout) -- (spk);
+\draw[fleche] (ws) -- (cli);
+\draw[fleche] (spk) -- (zm);
+\end{tikzpicture}
+\caption{Du coup brut aux indicateurs. Les deux consommateurs de \texttt{pixel.resolved}
+avancent à des rythmes indépendants : si Spark prend du retard, le jeu reste réactif et la
+page d'analyse affiche l'heure de ses dernières données.}
+\end{figure}
+
+\subsection{Pourquoi une clé par pixel ?}
+
+Chaque message utilise la clé \texttt{manche:x:y}. À nombre de partitions constant, toutes
+les actions visant un même pixel rejoignent la même partition : l'arbitre les traite dans
+leur ordre d'écriture, sans jamais supposer que Kafka ordonne la grille entière. Deux
+cases différentes progressent indépendamment~\cite{kafka}. Chaque flux compte trois
+partitions.
+
+\subsection{Un journal pour reconstruire l'état}
+
+Une transaction PostgreSQL enregistre les coups dans \texttt{moves} et le dernier
+propriétaire dans \texttt{pixels}. Le service de publication lit les résultats en attente,
+les transmet à Kafka, puis les marque comme envoyés après confirmation. La grille entière
+peut être reconstruite en relisant les coups dans l'ordre de séquence SQL — c'est ce que
+fait la relecture.
+
+\alerte{Limite du déploiement}{Un seul courtier Kafka et un arbitre central. Répartir les
+arbitres entre partitions demanderait de revoir la coordination des écritures. Une case
+très sollicitée resterait de toute façon affectée à une seule partition pour préserver son
+ordre.}
+
+% ================================================================
+\section{Construction du jeu de données}
+
+\subsection{Collecte, validation et enrichissement}
+
+Les clics du navigateur et les coups du simulateur alimentent le même flux. FastAPI
+n'accepte que quatre couleurs et des coordonnées entières de 0 à 99 ; une manche fermée ou
+remplacée est refusée. Le serveur horodate chaque coup. Spark contrôle ensuite le schéma
+JSON et les bornes spatiales, puis écarte les doublons de même manche, identifiant et
+heure.
+
+\begin{table}[h]\centering\small\sffamily
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Champs du message enrichi} & \textbf{Utilité analytique}\\
+\midrule
+\texttt{match\_id}, \texttt{event\_id}, \texttt{ts} & Manche, identité du coup, heure en ms UTC\\
+\texttt{player\_id}, \texttt{team}, \texttt{x}, \texttt{y} & Pseudonyme, équipe et position\\
+\texttt{previous\_team}, \texttt{outcome} & \textbf{Ancien titulaire} et effet du coup\\
+\texttt{pixel\_version}, \texttt{seq} & Version locale de la case, ordre du journal SQL\\
+\bottomrule
+\end{tabular}
+\caption{Le champ \texttt{previous\_team} est la clé de toute l'analyse : sans lui, aucune
+reprise ne peut être comptée.}
+\end{table}
+
+\subsection{Agrégation en temps événementiel}
+
+Les divisions entières de $x$ et $y$ par dix donnent la zone. Spark Structured Streaming
+groupe les événements par manche, zone et fenêtre, puis compte les coups valides et les
+captures. Une occupation initiale ou un clic de la même équipe ne vaut aucune
+reprise~\cite{spark}.
+
+Les fenêtres durent \textbf{30 secondes} et avancent par pas de \textbf{5 secondes}. Deux
+fenêtres voisines partagent donc 25 secondes, et un coup appartient à six fenêtres.
+
+\alerte{Pourquoi ne pas additionner les fenêtres ?}{Additionner deux fenêtres voisines
+compterait plusieurs fois les mêmes coups. Chaque test retient une \textbf{fenêtre commune
+unique}. Spark gère les arrivées tardives avec un décalage de 120 secondes sur le temps
+maximal observé ; les événements plus anciens risquent d'être écartés.}
+
+% ================================================================
+\section{Configuration de Kafka et de Spark}
+
+Les choix de configuration déterminent directement ce que les mesures peuvent prouver.
+Cette section les rassemble pour que les résultats soient interprétables et rejouables.
+
+\begin{table}[h]\centering\small\sffamily
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Paramètre} & \textbf{Valeur} & \textbf{Pourquoi}\\
+\midrule
+Mode Kafka & KRaft, un courtier & Déploiement local, pas de ZooKeeper\\
+Partitions par flux & 3 & Parallélisme sans casser l'ordre par case\\
+Clé de message & \texttt{manche:x:y} & Ordre garanti \emph{par case}, pas par grille\\
+Durée de fenêtre & 30~s & Assez long pour qu'un duel se manifeste\\
+Pas de fenêtre & 5~s & Recouvrement de 25~s, réactivité de l'alerte\\
+Filigrane (\emph{watermark}) & 120~s & Tolère les arrivées tardives\\
+Écriture des totaux & remplacement & Un relancement ne double aucun compteur\\
+Point de reprise & volume Docker & Survit à l'arrêt du conteneur Spark\\
+Seuil de la méthode C & 2 réciproques & Calibré, puis figé pour test et stress\\
+Horizon de prévision & 15~s & Une fenêtre entière d'avance au mieux\\
+\bottomrule
+\end{tabular}
+\caption{Configuration retenue. Spark 4.0.1 en mode local, quatre c\oe{}urs.}
+\end{table}
+
+\subsection{Deux garanties qu'il ne faut pas confondre}
+
+Kafka garantit l'ordre \emph{à l'intérieur d'une partition}, pas entre partitions. Notre
+clé transforme cette garantie faible en la garantie dont le jeu a besoin : tous les coups
+d'une même case sont ordonnés entre eux. Rien n'est garanti — ni nécessaire — entre deux
+cases distinctes.
+
+Spark, de son côté, garantit un traitement \emph{au moins une fois} vers un puits externe.
+C'est pourquoi la déduplication par \texttt{event\_id} et le remplacement des totaux par
+fenêtre sont indispensables : sans eux, une reprise après incident gonflerait les
+compteurs.
+
+% ================================================================
+\section{Expérience témoin : même volume, deux comportements}
+
+Le scénario « Dessin \& duel » alterne pendant quinze secondes entre deux zones vierges.
+Les coups manuels y sont temporairement bloqués pour isoler le phénomène, et les étiquettes
+de référence restent hors du flux analysé.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.92\linewidth]{conflit.jpg}
+\caption{La zone (7,\,2) déclenche les trois alertes, la zone (2,\,2) aucune pour C.
+Mesures disponibles dans \texttt{fenetres.csv}.}
+\end{figure}
+
+\begin{minipage}[t]{0.48\linewidth}
+\textbf{À gauche, le dessin.} Dans la zone (2,\,2), une seule équipe occupe 80 cases
+distinctes. Chaque coup rencontre une case libre : le taux de reprise est nul malgré une
+activité importante.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\textbf{À droite, le duel.} Dans la zone (7,\,2), deux équipes alternent sur les mêmes dix
+cases. Après le premier passage, sept passages de dix coups donnent 70 reprises sur 80,
+soit 87,5~\%.
+\end{minipage}
+
+\vspace{6pt}
+Les deux zones reçoivent exactement 80 coups. \textbf{Un compteur de clics ne peut pas les
+distinguer} : c'est le point de départ du projet.
+
+% ================================================================
+\section{Méthode C : le sens des reprises}
+
+\subsection{Le piège de la conquête}
+
+Une conquête et un duel peuvent produire autant de coups \emph{et} autant de reprises.
+Dans le scénario « Conquête \& duel », l'équipe Azure occupe 40 cases de la zone (2,\,2),
+puis Crimson les reprend une seule fois : 80 coups et 40 reprises, soit 50~\%. La règle B
+déclenche, car elle ignore \emph{qui} reprend à \emph{qui}.
+
+\subsection{Douze compteurs, une agrégation}
+
+Pour chaque paire ordonnée d'équipes, Spark compte les reprises dans ce sens — soit douze
+compteurs pour quatre équipes. Pour chaque paire non ordonnée, il retient le
+\textbf{minimum des deux compteurs}, puis additionne les six minima par zone sur 30~s.
+Une zone est signalée quand ce total atteint 2.
+
+\begin{table}[h]\centering\small\sffamily
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+& \textbf{Coups / reprises} & \textbf{Réciproques} & \textbf{A} & \textbf{B} \\
+\midrule
+Conquête (2,\,2) & 80 / 40 & \textbf{0} & Alerte & Alerte \\
+Duel (7,\,2)     & 80 / 70 & \textbf{30} & Alerte & Alerte \\
+\bottomrule
+\end{tabular}
+\caption{Fenêtre complète, données de \texttt{conquete.csv}. La méthode C reste
+\emph{calme} sur la conquête et n'alerte que sur le duel : elle élimine la fausse alerte
+que A et B partagent.}
+\end{table}
+
+\encadre{Contrôle indépendant}{Le script \texttt{spark/audit.sql} recalcule les reprises
+réciproques en SQL pur, par auto-jointure des flux orientés. Aucun écart avec
+l'agrégation Spark n'a été constaté.}
+
+% ================================================================
+\section{Évaluation en direct : dix situations connues}
+
+Les étiquettes de référence sont fixées avant l'envoi. Les 615 coups traversent réellement
+l'API, Kafka, l'arbitre et Spark. Le test extrait une fenêtre commune et prend une décision
+par zone et par méthode.
+
+\begin{table}[h]\centering\small\sffamily
+\begin{tabular}{@{}lrrrrcccc@{}}
+\toprule
+\textbf{Scénario} & \textbf{Coups} & \textbf{Repr.} & \textbf{Récip.} & \textbf{Taux}
+& \textbf{Duel} & \textbf{A} & \textbf{B} & \textbf{C}\\
+\midrule
+Dessin            & 80 & 0  & 0  & 0,0~\%  & Non & \textcolor{pwblue}{Oui} & Non & Non\\
+Même équipe       & 80 & 0  & 0  & 0,0~\%  & Non & \textcolor{pwblue}{Oui} & Non & Non\\
+Voisins           & 80 & 0  & 0  & 0,0~\%  & Non & \textcolor{pwblue}{Oui} & Non & Non\\
+Conquête unique   & 80 & 40 & 0  & 50,0~\% & Non & \textcolor{pwblue}{Oui} & \textcolor{pwblue}{Oui} & Non\\
+Duel témoin       & 80 & 70 & 30 & 87,5~\% & Oui & Oui & Oui & Oui\\
+Duel lent         & 20 & 15 & 5  & 75,0~\% & Oui & \textcolor{pwblue}{Non} & \textcolor{pwblue}{Non} & Oui\\
+Duel au seuil     & 40 & 20 & 10 & 50,0~\% & Oui & Oui & Oui & Oui\\
+Duel et dessin    & 80 & 20 & 10 & 25,0~\% & Oui & Oui & \textcolor{pwblue}{Non} & Oui\\
+Petit dessin      & 15 & 0  & 0  & 0,0~\%  & Non & Non & Non & Non\\
+Duel soutenu      & 60 & 50 & 20 & 83,3~\% & Oui & Oui & Oui & Oui\\
+\bottomrule
+\end{tabular}
+\caption{En bleu, les décisions erronées. \texttt{evaluation.csv} / 615 coups /
+graine 42 / manche \texttt{74cb2bafc4e6}.}
+\end{table}
+
+\begin{table}[h]\centering\small\sffamily
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{Règle} & \textbf{Vrais pos.} & \textbf{Faux pos.} & \textbf{Duels manqués}
+& \textbf{Précision} & \textbf{Rappel} & \textbf{$F_1$}\\
+\midrule
+A & 4 & 4 & 1 & 50,0~\%  & 80,0~\%  & 61,5~\%\\
+B & 3 & 1 & 2 & 75,0~\%  & 60,0~\%  & 66,7~\%\\
+C & \textbf{5} & \textbf{0} & \textbf{0} & \textbf{100~\%} & \textbf{100~\%} & \textbf{100~\%}\\
+\bottomrule
+\end{tabular}
+\caption{B élimine trois fausses alertes de A mais manque le duel mêlé à du dessin. A et B
+échouent tous deux sur le duel lent et signalent la conquête à sens unique.}
+\end{table}
+
+\alerte{Ce que ces dix cas ne prouvent pas}{Construits à la main, ils ne mesurent aucune
+fréquence d'erreur. Le 100~\% de C y est une absence d'erreur sur dix cas, pas une garantie.
+Le banc d'essai de la section suivante corrige ce biais sur 3\,600 épisodes.}
+
+% ================================================================
+\section{Banc d'essai statistique : 3\,600 épisodes}
+
+\subsection{Calibrer sur une partie, mesurer sur une autre}
+
+La fonction Spark \emph{de production} traite 3\,600 épisodes générés et étiquetés avant
+leur génération. Les seuils sont choisis sur le lot de calibration, puis \textbf{figés}
+pour le test et pour le stress. C'est la séparation qui rend les chiffres interprétables.
+
+\begin{table}[h]\centering\small\sffamily
+\begin{tabular}{@{}llrrlr@{}}
+\toprule
+\textbf{Méthode} & \textbf{Seuils} & \textbf{Précision} & \textbf{Rappel}
+& \textbf{$F_1$ test \ [IC 95~\%]} & \textbf{$F_1$ stress}\\
+\midrule
+A / cahier      & 40 coups          & 38,0~\% & 47,5~\%  & 0,422 \ [0,388 ; 0,456] & 0,436\\
+B / cahier      & 40 coups, 50~\%   & 52,6~\% & 31,4~\%  & 0,393 \ [0,350 ; 0,433] & 0,453\\
+A / calibrée    & 5 coups           & 45,4~\% & 100~\%   & 0,625 \ [0,597 ; 0,651] & 0,625\\
+B / calibrée    & 5 coups, 30~\%    & 69,9~\% & 98,5~\%  & 0,818 \ [0,794 ; 0,841] & 0,806\\
+\textbf{C / calibrée} & \textbf{2 réciproques} & \textbf{97,7~\%} & \textbf{94,1~\%}
+  & \textbf{0,959 \ [0,946 ; 0,971]} & \textbf{0,879}\\
+D / exploratoire & engagement 4     & 80,9~\% & 100~\%   & 0,894 \ [0,875 ; 0,912] & 0,808\\
+\bottomrule
+\end{tabular}
+\caption{Test : 1\,200 épisodes dont 545 duels. Stress : bruit $\lambda$ de 6 à 15 au lieu
+de 0 à 6. Intervalles : Wilson et bootstrap de 2\,000 tirages. Source :
+\texttt{benchmark.json}.}
+\end{table}
+
+\subsection{Part des épisodes signalés, par famille}
+
+\begin{table}[h]\centering\small\sffamily
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+\textbf{Famille} & \textbf{Duel} & \textbf{A cahier} & \textbf{B cahier}
+& \textbf{B calib.} & \textbf{C} & \textbf{D}\\
+\midrule
+Dessin          & Non & 76~\% & 0~\%  & 0~\%   & 1~\%   & 1~\%\\
+Retouche        & Non & 64~\% & 0~\%  & 0~\%   & 2~\%   & 2~\%\\
+Voisins         & Non & 83~\% & 0~\%  & 1~\%   & 0~\%   & 1~\%\\
+Conquête        & Non & 80~\% & 65~\% & \textcolor{pwblue}{100~\%} & 4~\% & 6~\%\\
+Relais          & Non & 76~\% & 76~\% & \textcolor{pwblue}{100~\%} & 0~\% & \textcolor{pwblue}{100~\%}\\
+Dispersé        & Non & 8~\%  & 0~\%  & 11~\%  & 5~\%   & 9~\%\\
+\midrule
+Duel            & Oui & 74~\% & 74~\% & 100~\% & 100~\% & 100~\%\\
+Duel lent       & Oui & 0~\%  & 0~\%  & 100~\% & 99~\%  & 100~\%\\
+Duel + dessin   & Oui & 99~\% & 18~\% & 93~\%  & 100~\% & 100~\%\\
+Mêlée à trois   & Oui & 64~\% & 64~\% & 100~\% & 72~\%  & 100~\%\\
+Duel 60--120~s  & Oui & 0~\%  & 0~\%  & 100~\% & 100~\% & 100~\%\\
+\bottomrule
+\end{tabular}
+\caption{En bleu, les familles sans duel massivement signalées à tort. B calibrée signale
+100~\% des conquêtes et des relais : son rappel élevé se paie en fausses alertes.}
+\end{table}
+
+\subsection{Ce que montre le banc}
+
+Sur le lot de test, C classe correctement \textbf{235 épisodes} que B calibrée classe mal ;
+l'inverse n'arrive que \textbf{40 fois} (test de McNemar, $p < 10^{-34}$). C détecte 72~\%
+des mêlées cycliques à trois équipes ; la variante exploratoire D les détecte toutes, mais
+signale alors tous les relais.
+
+\encadre{Démonstration interactive}{Dans le banc d'essai de l'application, le curseur
+rejoue la décision de C sur les mêmes fenêtres. Au seuil calibré de 2, C retrouve 513 des
+545 duels et produit 12 fausses alertes. \textbf{Au seuil de 1, les fausses alertes passent
+à 99} et le $F_1$ tombe de 0,959 à 0,889. La détection en direct conserve le seuil de 2.}
+
+\alerte{Menace sur la validité}{Les familles d'épisodes et leurs paramètres sont des
+\emph{hypothèses du générateur}. Le banc mesure la robustesse au bruit, pas la
+représentativité du comportement de vrais joueurs — voir la section~\ref{sec:rplace}.}
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.90\linewidth]{banc.jpg}
+\caption{Banc d'essai interactif : matrice de confusion et mesures recalculées pour le lot
+et le seuil choisis.}
+\end{figure}
+
+% ================================================================
+\section{Évaluation du système : débit, latence et retard}
+
+Après un préchauffage, chaque palier de 20 secondes est mesuré trois fois sur une nouvelle
+manche, avec des coups aléatoires. PostgreSQL horodate chaque arbitrage et chaque
+publication.
+
+\begin{table}[h]\centering\small\sffamily
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+\textbf{Cible} & \textbf{Débit obs.} & \textbf{Coups} & \textbf{Spark}
+& \textbf{p50} & \textbf{p95} & \textbf{p95 min--max} & \textbf{p99} & \textbf{Retard}\\
+\midrule
+10 / s   & 10,0  & 600    & Oui & 4  & 10  & 10--19  & 16  & 7,4~s\\
+50 / s   & 48,6  & 3\,000 & Oui & 5  & 14  & 13--437 & 210 & 7,2~s\\
+100 / s  & 99,3  & 6\,000 & Oui & 5  & 14  & 11--16  & 33  & 6,9~s\\
+250 / s  & 247,2 & 15\,000& Oui & 6  & 251 & 14--289 & 374 & 7,0~s\\
+500 / s  & 497,2 & 30\,000& Oui & 10 & 109 & 48--234 & 372 & 7,2~s\\
+1000 / s & \textbf{985,8} & 60\,000 & Oui & \textbf{41} & 476 & 55--609 & \textbf{554} & 7,1~s\\
+\bottomrule
+\end{tabular}
+\caption{Latences en millisecondes, de l'acceptation HTTP à l'arbitrage. Médianes de trois
+répétitions. « Retard » : maximum de l'écart entre le jeu et l'analyse. Source :
+\texttt{charge.csv}.}
+\end{table}
+
+\subsection{Lecture des mesures}
+
+Les \textbf{114\,600 coups} des 18 manches ont tous été retrouvés par Spark. À
+1\,000 coups/s — la limite du simulateur, pas nécessairement celle du système — l'arbitre
+suit encore la cible avec 985,8 coups/s. La médiane reste à 41~ms, mais le p99 atteint
+554~ms : la queue de distribution se dégrade bien avant la médiane. La dispersion entre
+répétitions (p95 de 13 à 437~ms à 50 coups/s) montre qu'un palier mesuré une seule fois
+n'aurait aucune valeur.
+
+\encadre{Environnement de mesure}{Windows 11, Intel Core i7-12650H, 15,7~Go de mémoire.
+Docker 28 : 16 processeurs logiques, 5,8~Gio alloués. Un courtier Kafka, un arbitre, Spark
+en mode local à deux fils. \textbf{Un déploiement local ne démontre pas la haute
+disponibilité d'un cluster} : ces chiffres caractérisent une configuration précise.}
+
+% ================================================================
+\section{Fiabilité : doublons et reprise après interruption}
+
+\subsection{Comment éviter de compter un coup deux fois ?}
+
+Une interruption après publication peut provoquer un renvoi. L'unicité du couple
+(manche, identifiant) protège le journal. Spark déduplique le flux et \emph{remplace} les
+totaux par fenêtre en base plutôt que de les incrémenter. Le test
+\texttt{spark/test\_stream.py} confirme la reprise en présence de doublons, et le recalcul
+indépendant de \texttt{spark/audit.sql} n'a révélé aucun écart.
+
+\subsection{Interruption du traitement Spark}
+
+Pendant quinze secondes de simulation sans Spark, le jeu a traité 300 coups. Après relance,
+Spark a retrouvé \textbf{300 coups sur 300}, dont 4 reprises. Le démarrage et le rattrapage
+ont pris \textbf{26,3~s} au total. Kafka conserve les événements, et Spark repart de son
+point de reprise~\cite{spark}.
+
+\subsection{Quatre problèmes trouvés par les mesures}
+
+\begin{itemize}[leftmargin=1.3em,itemsep=2pt]
+  \item \texttt{array\_agg} d'une colonne \texttt{int[]} renvoyait un tableau à deux
+        dimensions : la chronologie perdait les équipes rivales. Révélé par le test SQL.
+  \item Le \texttt{kafka\_lag} de Spark valait toujours zéro, car il compare la fin d'un lot
+        à l'offset connu \emph{à sa planification}. L'API compare désormais aux derniers
+        offsets du topic.
+  \item Le navigateur conservait un ancien \texttt{index.html} après compilation : il est
+        maintenant revalidé.
+  \item Deux tests de charge ont été invalidés par des clics extérieurs ; le script les
+        détecte et refuse désormais la mesure.
+\end{itemize}
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.88\linewidth]{relecture.jpg}
+\caption{Relecture à vitesse réglable à partir de la séquence SQL. La partie active reste
+indépendante du lecteur.}
+\end{figure}
+
+% ================================================================
+\section{Apprentissage fédéré : prévoir sans réunir les coups}
+
+La méthode C \emph{constate} un duel. La version 3 cherche à l'\emph{anticiper} : un petit
+réseau de neurones estime si un duel va commencer dans les quinze prochaines secondes.
+Quatre n\oe{}uds l'entraînent, chacun avec les coups de sa seule région.
+
+\subsection{Une question précise}
+
+À chaque fin de fenêtre, le n\oe{}ud résume 30~s de coups en \textbf{seize variables} :
+volume sur 5, 10 et 30~s, reprises sur les mêmes durées, réciproques, flux dominant, cases
+jouées et reprises, retours à l'ancien propriétaire, nombre d'équipes, part de l'équipe
+dominante, part de reprises, temps écoulé depuis la dernière reprise. L'étiquette est
+connue quinze secondes plus tard. Les zones \emph{déjà} en duel sont exclues : il n'y a
+plus rien à prévoir.
+
+\subsection{Des n\oe{}uds volontairement différents}
+
+En laboratoire, un n\oe{}ud voit surtout des dessins, un autre surtout des duels : la part
+de duels à venir va de \textbf{3,4~\% à 32,3~\%}. C'est le cas difficile de l'apprentissage
+fédéré, celui où les données ne sont pas identiquement distribuées. L'agrégateur applique
+FedAvgM sur 80 tours, avec deux époques locales par tour. Un message porte
+\textbf{217 poids} de 32 bits et des comptes d'erreurs — jamais un coup.
+
+\begin{figure}[h]\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.86\linewidth, height=5.4cm, xbar, xmin=0, xmax=0.82,
+  bar width=10pt, enlarge y limits=0.12,
+  symbolic y coords={Règle 1 var.,Atelier seul,Front seul,Foule seul,
+                     Expansion seul,Fédéré,Centralisé},
+  ytick=data, y dir=reverse, tick align=outside,
+  nodes near coords, nodes near coords style={font=\sffamily\scriptsize,
+    /pgf/number format/.cd, fixed, precision=3, use comma},
+  xlabel={Précision moyenne (aire sous la courbe précision--rappel)},
+  xlabel style={font=\sffamily\small}, tick label style={font=\sffamily\scriptsize},
+  xmajorgrids, grid style={pwrule}, axis lines*=left,
+]
+\addplot[fill=pwlime,draw=pwgreen] coordinates {
+  (0.739,Centralisé) (0.732,Fédéré) (0.664,Expansion seul) (0.600,Foule seul)
+  (0.558,Front seul) (0.392,Atelier seul) (0.269,Règle 1 var.)};
+\end{axis}
+\end{tikzpicture}
+\caption{Lot de test, graines jamais vues. Le modèle fédéré dépasse chaque n\oe{}ud isolé
+et rejoint le modèle centralisé. Données de \texttt{federation.csv}, recalculées par
+\texttt{tests/verifier.py}.}
+\end{figure}
+
+\subsection{Lecture}
+
+Le modèle fédéré atteint \textbf{0,732}, contre 0,739 pour le modèle centralisé qui voit
+tous les coups. L'intervalle à 95~\% de l'écart, $[-0{,}018\,;\,0{,}005]$, \textbf{contient
+zéro} : la différence n'est pas significative. Les n\oe{}uds ont gardé 17,8~Mo de coups et
+échangé seulement 0,56~Mo de poids en 80 tours. L'avance médiane sur la méthode C reste
+courte : \textbf{5 secondes}, soit un seul pas de fenêtre.
+
+\alerte{Difficulté rencontrée}{Une première version relançait Adam dans chaque n\oe{}ud à
+chaque tour : l'état de l'optimiseur était perdu et la validation plafonnait à 0,55. Le
+passage à un SGD local avec élan côté serveur (FedAvgM) a débloqué l'apprentissage.}
+
+\subsection{Du laboratoire au jeu}
+
+Dans une Conquête réelle, l'activité ne ressemble pas aux épisodes du laboratoire. Un
+modèle figé reste à 0,05 de $F_1$. Les tours fédérés atteignent \textbf{0,80}
+[0,75 ; 0,86] à la huitième manche, contre 0,75 pour des n\oe{}uds isolés et 0,74 pour une
+règle recalibrée qui, elle, voit les coups de tous les n\oe{}uds.
+
+Un candidat n'est promu que s'il progresse : chaque n\oe{}ud le compare au modèle servi sur
+un quart de ses zones, jamais utilisées pour apprendre, et exige une baisse de perte d'au
+moins 0,5~\%. Après quatre contrôles perdus, il repart du modèle servi.
+
+\begin{table}[h]\centering\small\sffamily
+\begin{tabular}{@{}lrrrrl@{}}
+\toprule
+\textbf{Manche} & \textbf{Coups} & \textbf{Prévisions jugées}
+& \textbf{Duels anticipés} & \textbf{$F_1$} & \textbf{Modèle servi}\\
+\midrule
+1 & 13\,750 & 857 & 3 / 36   & 0,05 & v2\\
+2 & 13\,750 & 870 & 33 / 34  & 0,74 & v4\\
+3 & 13\,750 & 868 & 34 / 36  & 0,70 & v6\\
+4 & 13\,750 & 865 & 33 / 35  & 0,73 & v8\\
+5 & 13\,750 & 874 & \textbf{35 / 35} & \textbf{0,86} & v11\\
+\bottomrule
+\end{tabular}
+\caption{Vérification sur la chaîne réelle : Kafka, quatre conteneurs, étiquettes produites
+par Spark. Source : \texttt{federation-direct.json}.}
+\end{table}
+
+\alerte{Limites}{Les joueurs sont simulés et les quatre n\oe{}uds tournent sur une seule
+machine. Les poids ne sont ni chiffrés ni bruités : un agrégateur curieux pourrait en
+déduire des informations sur une région. Le fédéré limite la circulation des données, il ne
+garantit pas la confidentialité.}
+
+% ================================================================
+\section{Données massives : un lac de 21,3 millions de coups}
+
+Une manche contient quelques milliers de coups — bien trop peu pour entraîner un modèle
+sérieux. La version 4 fait rejouer \textbf{2\,400 parties} par le moteur du jeu et en tire
+un lac de données structuré en trois étages.
+
+\begin{table}[h]\centering\small\sffamily
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+\textbf{Étage} & \textbf{Format} & \textbf{Lignes} & \textbf{Taille} & \textbf{Écriture}\\
+\midrule
+Bronze & CSV compressé      & 21\,288\,185 coups bruts    & 220~Mo & 88,6~s\\
+Argent & Parquet par heure  & 21\,288\,185 coups validés  & 212~Mo & 67,7~s\\
+Or     & 16 variables       & 2\,107\,865 exemples        & 23~Mo  & 233,1~s\\
+\bottomrule
+\end{tabular}
+\caption{Les trois étages du lac. L'étage or n'expose qu'une ligne par zone et par fenêtre,
+avec son étiquette de duel : 233\,926 lignes positives, soit 11~\% du total.}
+\end{table}
+
+\subsection{Un calcul sans boucle Python}
+
+Les seize variables demandent de compter des cases, des équipes et des paires
+d'adversaires. Spark les calcule avec des fenêtres et des agrégations, après une
+\emph{seule} répartition par zone. Un test vérifie l'égalité exacte entre ce calcul en bloc
+et le code en ligne des n\oe{}uds fédérés : un seul code, deux usages.
+
+\subsection{Un découpage dans le temps, jamais au hasard}
+
+Deux fenêtres voisines partagent 25~s de coups. Un tirage aléatoire ferait donc fuir des
+réponses du lot d'apprentissage vers le lot de test. Les modèles apprennent sur les
+\textbf{premières heures} (1\,474\,848 exemples) et sont jugés sur les dernières
+(316\,524 fenêtres, 34\,857 duels).
+
+% ================================================================
+\section{Spark MLlib : quel modèle prévoit le mieux ?}
+
+\begin{figure}[h]\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.86\linewidth, height=4.6cm, xbar, xmin=0, xmax=0.95,
+  bar width=11pt, enlarge y limits=0.18,
+  symbolic y coords={Meilleure règle,Régression logistique,Forêt aléatoire,
+                     Boosting d'arbres},
+  ytick=data, y dir=reverse, tick align=outside,
+  nodes near coords, nodes near coords style={font=\sffamily\scriptsize,
+    /pgf/number format/.cd, fixed, precision=3, use comma},
+  xlabel={Précision moyenne sur 316\,524 fenêtres de test},
+  xlabel style={font=\sffamily\small}, tick label style={font=\sffamily\scriptsize},
+  xmajorgrids, grid style={pwrule}, axis lines*=left,
+]
+\addplot[fill=pwlime,draw=pwgreen] coordinates {
+  (0.834,Boosting d'arbres) (0.812,Forêt aléatoire)
+  (0.606,Régression logistique) (0.313,Meilleure règle)};
+\end{axis}
+\end{tikzpicture}
+\caption{Réglages choisis sur la validation, une seule mesure sur le test. Le boosting
+d'arbres est le modèle servi en direct, au seuil 0,357. Source : \texttt{mllib-jeu.json}.}
+\end{figure}
+
+\subsection{Le volume aide-t-il ?}
+
+\begin{figure}[h]\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.88\linewidth, height=5.2cm,
+  xmode=log, log basis x=10, xmin=3500, xmax=1800000,
+  ymin=0.5, ymax=0.92, ytick={0.5,0.6,0.7,0.8,0.9},
+  xlabel={Nombre d'exemples d'apprentissage (échelle logarithmique)},
+  ylabel={Précision moyenne},
+  xlabel style={font=\sffamily\small}, ylabel style={font=\sffamily\small},
+  tick label style={font=\sffamily\scriptsize},
+  yticklabel style={/pgf/number format/.cd, fixed, precision=1, use comma},
+  grid=both, grid style={pwrule}, axis lines*=left,
+  legend style={font=\sffamily\scriptsize, draw=pwrule, at={(0.02,0.97)},
+    anchor=north west},
+]
+\addplot[color=pwgreen,mark=*,thick] coordinates {
+  (4395,0.6873) (15093,0.7434) (43506,0.7728) (147428,0.8007)
+  (443940,0.8203) (1474848,0.8340)};
+\addlegendentry{Boosting d'arbres}
+\addplot[color=pwblue,mark=square*,thick] coordinates {
+  (4395,0.5944) (15093,0.6028) (43506,0.6049) (147428,0.6052)
+  (443940,0.6054) (1474848,0.6055)};
+\addlegendentry{Régression logistique}
+\end{axis}
+\end{tikzpicture}
+\caption{Chaque point réentraîne le modèle avec environ trois fois plus d'exemples. La
+régression logistique plafonne à 0,61 ; seul le boosting continue de progresser — c'est ce
+qui justifie un gros volume.}
+\end{figure}
+
+La régression logistique plafonne à 0,61 même avec dix fois plus d'exemples : le problème
+n'est pas linéairement séparable. Le boosting passe de 0,69 à 0,83.
+
+\encadre{Comparaison honnête avec le fédéré}{Sur le \emph{même} lot de test que la
+section précédente, le boosting obtient 0,833 contre 0,732 pour le modèle fédéré. Mais il a
+lu tous les coups, dans un entrepôt central, et a vu bien plus d'exemples. Les deux
+approches ne répondent pas à la même contrainte.}
+
+\begin{table}[h]\centering\small\sffamily
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Manche} & \textbf{Fédéré : duels} & \textbf{$F_1$}
+& \textbf{Spark MLlib : duels} & \textbf{$F_1$}\\
+\midrule
+1 & 2 / 36  & 0,04 & 36 / 36 & 0,87\\
+2 & 34 / 34 & 0,80 & 34 / 34 & 0,84\\
+3 & 34 / 36 & 0,69 & 35 / 36 & 0,80\\
+4 & 34 / 35 & 0,75 & 33 / 35 & 0,82\\
+5 & 34 / 35 & 0,84 & 34 / 35 & 0,83\\
+\bottomrule
+\end{tabular}
+\caption{Les deux modèles sur les mêmes manches, en direct. MLlib a déjà vu ce type de
+partie dans le lac, avec d'autres graines ; le fédéré part du laboratoire et apprend en
+jouant. Une prévision MLlib est écrite 2,6~s après la fin de sa fenêtre.}
+\end{table}
+
+\subsection{Que regarde le modèle ?}
+
+Le boosting d'arbres permet de mesurer la part de chaque variable dans ses décisions.
+Les huit premières sur seize concentrent l'essentiel :
+
+\begin{table}[h]\centering\small\sffamily
+\begin{tabular}{@{}lr@{\qquad}lr@{}}
+\toprule
+\textbf{Variable} & \textbf{Part} & \textbf{Variable} & \textbf{Part}\\
+\midrule
+Temps depuis la dernière reprise & 22~\% & Cases jouées        & 8~\%\\
+Part de l'équipe dominante       & 14~\% & Coups sur 10~s      & 6~\%\\
+Coups sur 5~s                    & 13~\% & Reprises sur 30~s   & 5~\%\\
+Coups sur 30~s                   & 9~\%  & Nombre d'équipes    & 5~\%\\
+\bottomrule
+\end{tabular}
+\caption{Le modèle s'appuie d'abord sur la \emph{fraîcheur} du conflit et sur la
+concentration des coups, plus que sur le volume brut — ce qui recoupe l'intuition de la
+méthode C.}
+\end{table}
+
+\encadre{Un seul code, deux usages}{Les variables sont écrites une seule fois, dans
+\texttt{bigdata/variables.py}. Spark les calcule en bloc sur l'historique pour
+l'apprentissage, puis toutes les cinq secondes sur les trente dernières secondes reçues de
+Kafka pour la prévision. Un test vérifie que les deux chemins donnent exactement les mêmes
+valeurs, et qu'elles égalent celles des n\oe{}uds fédérés.}
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.90\linewidth,height=7.4cm,keepaspectratio]{bigdata.jpg}
+\caption{L'onglet Big Data de l'application : étages du lac, comparaison des modèles et
+effet du volume, recalculés à la demande.}
+\end{figure}
+
+% ================================================================
+\section{Passage à l'échelle}
+
+Quatre expériences sur le calcul des variables. Les durées de tâches et les octets lus
+proviennent du journal d'événements de Spark, pas d'un chronomètre externe.
+
+\subsection{Effet du nombre de c\oe{}urs}
+
+\begin{figure}[h]\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.80\linewidth, height=4.6cm, ybar, ymin=0, ymax=4.3,
+  bar width=22pt, enlarge x limits=0.28,
+  symbolic x coords={1 c\oe{}ur,2 c\oe{}urs,4 c\oe{}urs},
+  xtick=data, tick align=outside,
+  nodes near coords, nodes near coords style={font=\sffamily\scriptsize,
+    /pgf/number format/.cd, fixed, precision=2, use comma},
+  ylabel={Accélération}, ylabel style={font=\sffamily\small},
+  tick label style={font=\sffamily\scriptsize},
+  ymajorgrids, grid style={pwrule}, axis lines*=left,
+]
+\addplot[fill=pwlime,draw=pwgreen] coordinates {
+  (1 c\oe{}ur,1.00) (2 c\oe{}urs,1.89) (4 c\oe{}urs,3.43)};
+\addplot[draw=pwmuted,dashed,sharp plot,update limits=false]
+  coordinates {(1 c\oe{}ur,4) (4 c\oe{}urs,4)};
+\end{axis}
+\end{tikzpicture}
+\caption{Sur 1,6~M de coups : 36,1~s avec un c\oe{}ur, 19,1~s avec deux, 10,5~s avec
+quatre. La ligne pointillée marque l'accélération parfaite de $\times 4$.}
+\end{figure}
+
+Le débit correspondant passe de 44\,923 à \textbf{153\,992 coups par seconde}. De 0,5~M à
+20,8~M de coups, il reste compris entre 105\,000 et 157\,000 coups/s : \textbf{un volume
+double demande un temps double}, ce qui est le comportement attendu d'une agrégation bien
+répartie.
+
+\subsection{Format de stockage}
+
+\begin{table}[h]\centering\small\sffamily
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Requête} & \textbf{CSV compressé} & \textbf{Parquet}
+& \textbf{Octets lus, CSV} & \textbf{Octets lus, Parquet}\\
+\midrule
+Tout l'historique & 8,47~s & \textbf{0,59~s} & 221,5~Mo & 6,3~Mo\\
+Une heure         & 7,29~s & \textbf{0,32~s} & 221,5~Mo & 0,2~Mo\\
+\bottomrule
+\end{tabular}
+\caption{Les deux formats occupent presque la même place sur disque, car le CSV est
+compressé. L'écart vient entièrement de la \emph{lecture} : Parquet ne lit qu'une colonne
+et n'ouvre qu'un seul dossier horaire.}
+\end{table}
+
+\subsection{Zone brûlante et choix de la clé}
+
+\begin{table}[h]\centering\small\sffamily
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+\textbf{Répartition des coups} & \textbf{Clé} & \textbf{Durée}
+& \textbf{Tâche la plus longue} & \textbf{Octets redistribués}\\
+\midrule
+\multirow{2}{*}{Équilibrée}       & zone & \textbf{10,2~s} & 8,9~s & \textbf{28~Mo}\\
+                                  & case & 15,1~s & 8,9~s & 309~Mo\\
+\midrule
+\multirow{2}{*}{40~\% dans une zone} & zone & \textbf{10,5~s} & 9,6~s & \textbf{28~Mo}\\
+                                  & case & 12,1~s & \textbf{6,8~s} & 216~Mo\\
+\bottomrule
+\end{tabular}
+\caption{Le remède classique au déséquilibre — une clé plus fine — raccourcit bien la tâche
+la plus longue (9,6~s $\rightarrow$ 6,8~s), mais déplace huit fois plus de données.}
+\end{table}
+
+\alerte{Un résultat contraire à notre attente}{Nous attendions que la clé par case
+accélère le calcul en cas de zone brûlante. Sur quatre c\oe{}urs, le coût du brassage
+l'emporte sur le gain de parallélisme et le calcul complet \emph{ralentit}
+(10,5~s $\rightarrow$ 12,1~s). La clé par zone a été conservée. Sur un cluster plus large,
+l'arbitrage pourrait s'inverser.}
+
+% ================================================================
+\section{Et avec de vraies personnes ?}
+\label{sec:rplace}
+
+Reddit a publié les coups de r/place 2022. Le même code en a traité
+\textbf{11,76 millions}, posés par 2,44 millions de personnes en 5,9 heures.
+
+L'activité y est très inégale : \textbf{un centième des zones reçoit 22~\% des coups}. La
+zone la plus jouée en compte 48\,869, la zone médiane seulement 228.
+
+\begin{table}[h]\centering\small\sffamily
+\begin{tabular}{@{}lr@{}}
+\toprule
+\textbf{Modèle} & \textbf{Précision moyenne (231\,926 fenêtres de test)}\\
+\midrule
+Forêt aléatoire entraînée sur r/place & 0,412\\
+Boosting d'arbres entraîné sur r/place & 0,411\\
+Régression logistique entraînée sur r/place & 0,392\\
+Meilleure règle à une variable & 0,264\\
+Modèle du jeu, appris sur des bots & 0,249\\
+Hasard & 0,135\\
+\bottomrule
+\end{tabular}
+\caption{Source : \texttt{mllib-rplace.json}. Le modèle entraîné sur nos parties simulées
+s'effondre à 0,249, à peine au-dessus du hasard.}
+\end{table}
+
+\alerte{Le résultat le plus important du rapport}{Les vraies personnes sont bien plus
+difficiles à prévoir que nos bots : \textbf{0,41 contre 0,83}. Nos résultats simulés ne
+valent donc pas pour des joueurs humains, et un modèle appris sur simulation ne se
+transpose pas. Les limites de la comparaison sont réelles : r/place n'a pas d'équipes — la
+couleur en tient lieu, et deux communautés peuvent partager la même ; une personne attend
+cinq minutes entre deux coups, donc toutes les durées sont multipliées par vingt ; six
+fichiers sur 79 ont été utilisés.}
+
+% ================================================================
+\section{Protocole expérimental et reproductibilité}
+
+Aucun chiffre de ce rapport n'a été saisi à la main : chacun est produit par un script
+qui écrit un fichier dans \texttt{livrables/}, relu ensuite par le rapport et par
+l'application.
+
+\subsection{Relancer la plateforme}
+
+\begin{table}[h]\centering\small\sffamily
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Étape} & \textbf{Commande}\\
+\midrule
+Démarrer les douze services & \texttt{docker compose up -d -{}-build}\\
+Vérifier l'état & \texttt{docker compose ps} puis \texttt{/api/health}\\
+Arrêter sans perdre les parties & \texttt{docker compose stop}\\
+\bottomrule
+\end{tabular}
+\caption{Les volumes Docker conservent la base, les points de reprise Spark et les
+journaux. Le conteneur \texttt{init-kafka} se termine normalement après avoir préparé le
+volume.}
+\end{table}
+
+\subsection{Les scripts de mesure et leurs sorties}
+
+\begin{table}[h]\centering\small\sffamily
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Expérience} & \textbf{Script} & \textbf{Sortie}\\
+\midrule
+Scénario témoin, duel      & \texttt{tests/temoin.py}        & \texttt{duel.json}, \texttt{fenetres.csv}\\
+Dix situations connues     & \texttt{tests/evaluation.py}    & \texttt{evaluation.csv}\\
+Banc de 3\,600 épisodes    & \texttt{spark/benchmark.py}     & \texttt{benchmark.json / .csv}\\
+Paliers de charge          & \texttt{tests/charge.py}        & \texttt{charge.csv}\\
+Reprise après interruption & \texttt{tests/reprise.py}       & \texttt{reprise.json}\\
+Fédéré en laboratoire      & \texttt{federation/experience.py} & \texttt{federation.json / .csv}\\
+Fédéré sur la chaîne réelle& \texttt{tests/federation\_direct.py} & \texttt{federation-direct.json}\\
+Construction du lac        & \texttt{bigdata/lac.py}         & \texttt{lac-jeu.json}\\
+Modèles MLlib              & \texttt{bigdata/apprentissage.py} & \texttt{mllib-jeu.json}\\
+Passage à l'échelle        & \texttt{bigdata/passage.py}     & \texttt{passage.json}\\
+Données r/place            & \texttt{bigdata/telecharger.py} & \texttt{mllib-rplace.json}\\
+Contrôle global            & \texttt{tests/verifier.py}      & recalcule les chiffres publiés\\
+\bottomrule
+\end{tabular}
+\caption{Chaque script fixe sa graine aléatoire. Relancer un script écrase son fichier de
+sortie : c'est volontaire, pour qu'un livrable ne puisse pas diverger du code.}
+\end{table}
+
+\subsection{Tests automatisés}
+
+L'intégration continue (\texttt{.github/workflows/ci.yml}) exécute
+\texttt{api/test\_game.py} et \texttt{api/test\_live.py} pour les règles et l'invariant des
+10\,000 cases, \texttt{spark/test\_stream.py} pour la reprise et les doublons,
+\texttt{federation/test\_federation.py} pour l'agrégation des poids,
+\texttt{bigdata/test\_bigdata.py} pour l'égalité entre calcul en bloc et calcul en ligne,
+et \texttt{tests/verifier.py} pour la cohérence des chiffres publiés avec les fichiers de
+livrables. Le recalcul SQL indépendant de \texttt{spark/audit.sql} sert de contre-épreuve à
+l'agrégation Spark.
+
+% ================================================================
+\section{Limites et menaces de validité}
+
+\begin{itemize}[leftmargin=1.3em,itemsep=3pt]
+  \item \textbf{Joueurs simulés.} Hors r/place, tous les coups proviennent du moteur du
+        jeu. Les familles d'épisodes sont des hypothèses du générateur, pas des
+        observations.
+  \item \textbf{Déploiement mono-machine.} Un courtier, un arbitre, Spark local. Le débit
+        mesuré caractérise cette configuration ; rien n'est démontré sur la haute
+        disponibilité ni sur un cluster multi-n\oe{}uds.
+  \item \textbf{Limite du simulateur.} Le palier de 1\,000 coups/s est la limite de
+        l'injecteur, pas forcément celle du système : nous ne connaissons pas le point de
+        rupture.
+  \item \textbf{Confidentialité du fédéré.} Les poids circulent en clair, sans bruit
+        différentiel. La circulation des données est réduite, pas la fuite d'information.
+  \item \textbf{Avance faible.} Les cinq secondes d'avance médiane du modèle fédéré
+        correspondent à un seul pas de fenêtre : l'utilité pratique reste à démontrer.
+  \item \textbf{Généralisation.} La section~\ref{sec:rplace} montre directement que le
+        transfert vers des humains échoue.
+\end{itemize}
+
+% ================================================================
+\section{Utilisation de l'intelligence artificielle}
+
+Conformément au point~5 du plan de rapport exigé par le cahier des charges, cette section
+indique chaque outil, sa contribution réelle et la vérification effectuée par l'équipe.
+
+\begin{table}[h]\centering\small\sffamily
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Outil} & \textbf{Contribution} & \textbf{Vérification effectuée}\\
+\midrule
+ChatGPT & Sujet, hypothèse et cahier des charges & Recalcul manuel des 70 reprises\\
+Codex & Jeu, défi, replays et banc interactif & Parcours Chromium, comparaison des CSV\\
+Codex & Infrastructure, tests, rapport, vidéo & Comparaison du journal et des fenêtres\\
+Piper SIWIS & Synthèse locale du commentaire & Écoute et lecture de la transcription\\
+Claude & V2 : méthode C, banc, latences, CI & Contrôles de \texttt{tests/verifier.py}\\
+Claude & V3 : prévisions, apprentissage fédéré & \texttt{federation/test\_federation.py}\\
+Claude & V4 : lac, MLlib, r/place, mesures & \texttt{bigdata/test\_bigdata.py}\\
+\bottomrule
+\end{tabular}
+\caption{Aucun résultat chiffré de ce rapport n'est produit par un outil d'IA : tous
+proviennent de l'exécution du code sur la chaîne réelle et sont rejouables depuis
+\texttt{livrables/}.}
+\end{table}
+
+\subsection{Ce que l'équipe sait expliquer}
+
+Dans \texttt{api/pipeline.py}, \texttt{pixel\_key} associe les coups d'une case à une
+partition. Dans \texttt{api/storage.py}, \texttt{apply} écarte un identifiant déjà traité
+et lit la couleur précédente ; deux clics distincts sur la même case restent donc deux
+actions. Le test \texttt{test\_live.py} vérifie que quatre envois, dont un doublon, donnent
+trois actions et une reprise.
+
+% ================================================================
+\section{Conclusion}
+
+L'ancien propriétaire de chaque case suffit à distinguer un dessin d'un duel à volume égal,
+mais le taux de reprise ne prouve pas qu'une équipe a \emph{riposté} : une conquête à sens
+unique atteint 50~\% sans aucune réciprocité. Compter les reprises dans chaque sens, en une
+seule agrégation Spark, porte le $F_1$ de \textbf{0,393 à 0,959} sur 1\,200 épisodes jamais
+vus, et ce gain résiste à un bruit doublé (0,879).
+
+Prévoir les duels est possible sans centraliser les coups : quatre n\oe{}uds fédérés
+atteignent 0,732 de précision moyenne contre 0,739 pour un modèle centralisé, en
+n'échangeant que 0,56~Mo de poids. Avec 21,3~millions de coups, Spark MLlib fait mieux
+encore (0,834), mais au prix d'un entrepôt central.
+
+Le résultat qui tempère tous les autres vient de r/place : sur de vraies personnes, la même
+chaîne ne dépasse pas 0,41, et notre modèle appris sur des bots tombe à 0,249. La détection
+— qui ne dépend que de la mécanique des reprises — se transpose ; la \emph{prévision}, qui
+dépend du comportement des joueurs, ne se transpose pas.
+
+\vspace{10pt}
+\begin{thebibliography}{9}
+\footnotesize
+\bibitem{kafka} Apache Kafka 3.9. \emph{Introduction : clés, partitions et garanties
+d'ordre}. \url{https://kafka.apache.org/documentation/}
+\bibitem{spark} Apache Spark 4.0.1. \emph{Structured Streaming Programming Guide :
+fenêtres glissantes, filigranes et points de reprise}.
+\url{https://spark.apache.org/docs/latest/structured-streaming-programming-guide.html}
+\bibitem{mllib} Apache Spark 4.0.1. \emph{MLlib : classification, boosting d'arbres et
+évaluation}. \url{https://spark.apache.org/docs/latest/ml-classification-regression.html}
+\bibitem{fedavg} H.~B. McMahan \emph{et al.} \emph{Communication-Efficient Learning of Deep
+Networks from Decentralized Data}. AISTATS, 2017.
+\bibitem{rplace} Reddit. \emph{r/place 2022 — jeu de données complet des placements}.
+\url{https://www.reddit.com/r/place/}
+\end{thebibliography}
+
+\vspace{6pt}
+{\color{pwrule}\rule{\linewidth}{0.6pt}}
+{\sffamily\footnotesize\color{pwmuted}
+\textbf{Données de reproduction.} Toutes les valeurs de ce rapport proviennent de
+\texttt{livrables/} : \texttt{evaluation.csv}, \texttt{benchmark.json},
+\texttt{charge.csv}, \texttt{conquete.csv}, \texttt{reprise.json},
+\texttt{federation.json}, \texttt{federation-direct.json}, \texttt{lac-jeu.json},
+\texttt{mllib-jeu.json}, \texttt{passage.json}, \texttt{mllib-rplace.json} et
+\texttt{comparaison-direct.json}.}
+
+\end{document}

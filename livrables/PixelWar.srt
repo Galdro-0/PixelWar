@@ -37,810 +37,1080 @@ une statistique, puis comparer deux
 façons de détecter les conflits.
 
 9
-00:00:28,006 --> 00:00:30,216
+00:00:28,006 --> 00:00:30,190
 Le défi, pour une application de ce type,
 
 10
-00:00:30,216 --> 00:00:34,152
+00:00:30,190 --> 00:00:34,078
 est de fournir une réponse pendant que
 les joueurs peuvent encore réagir.
 
 11
-00:00:35,800 --> 00:00:39,720
+00:00:35,700 --> 00:00:39,645
 La grille compte cent lignes et cent
 colonnes, soit dix mille cases.
 
 12
-00:00:40,140 --> 00:00:41,893
+00:00:40,065 --> 00:00:41,857
 Quatre équipes se partagent le terrain.
 
 13
-00:00:42,313 --> 00:00:45,711
+00:00:42,277 --> 00:00:45,640
 Chaque joueur place la couleur de
 son équipe à l’endroit de son choix.
 
 14
-00:00:46,131 --> 00:00:50,101
+00:00:46,060 --> 00:00:49,977
 Au classement, posséder une case
 rapporte exactement un point.
 
 15
-00:00:50,521 --> 00:00:53,675
+00:00:50,397 --> 00:00:53,430
 Une équipe peut donc multiplier
 les clics sans gagner de terrain.
 
 16
-00:00:54,095 --> 00:00:58,118
+00:00:53,850 --> 00:00:57,941
 Pour lire la carte, on regroupe les
 pixels en carrés de dix cases de côté.
 
 17
-00:00:58,538 --> 00:01:01,947
+00:00:58,361 --> 00:01:01,830
 Ces cent zones sont les unités
 géographiques de notre analyse.
 
 18
-00:01:02,367 --> 00:01:04,320
+00:01:02,250 --> 00:01:04,155
 Une zone contient donc cent cases.
 
 19
-00:01:04,740 --> 00:01:09,356
+00:01:04,575 --> 00:01:09,193
 Sur la carte d’activité, un seul carré
 résume ce qui arrive à ces cent pixels.
 
 20
-00:01:11,000 --> 00:01:14,763
+00:01:10,800 --> 00:01:14,566
 Suivons maintenant une seule case,
 dans deux fenêtres du navigateur.
 
 21
-00:01:15,183 --> 00:01:17,250
+00:01:14,986 --> 00:01:17,039
 Le premier joueur choisit une case vide.
 
 22
-00:01:17,670 --> 00:01:19,049
+00:01:17,459 --> 00:01:18,867
 Son équipe gagne un point.
 
 23
-00:01:19,469 --> 00:01:21,756
+00:01:19,287 --> 00:01:21,614
 S’il clique de nouveau sur la même case,
 
 24
-00:01:21,756 --> 00:01:25,645
+00:01:21,614 --> 00:01:25,568
 on observe une action supplémentaire,
 mais le score reste identique.
 
 25
-00:01:26,065 --> 00:01:28,414
+00:01:25,988 --> 00:01:28,230
 Un adversaire prend ensuite la case.
 
 26
-00:01:28,834 --> 00:01:31,428
+00:01:28,650 --> 00:01:31,385
 Le classement transfère un
 point vers la deuxième équipe.
 
 27
-00:01:31,848 --> 00:01:36,604
+00:01:31,805 --> 00:01:36,492
 Au total, on compte trois actions, une
 seule reprise et une seule case occupée.
 
 28
-00:01:37,024 --> 00:01:40,419
+00:01:36,912 --> 00:01:40,276
 C’est un premier test pour
 contrôler la cohérence du jeu.
 
 29
-00:01:40,839 --> 00:01:43,740
+00:01:40,696 --> 00:01:43,607
 Autre vérification possible,
 additionner les scores
 
 30
-00:01:43,740 --> 00:01:46,471
+00:01:43,607 --> 00:01:46,347
 des quatre équipes et le
 nombre de cases libres.
 
 31
-00:01:46,891 --> 00:01:49,200
+00:01:46,767 --> 00:01:49,109
 La somme doit toujours donner dix mille.
 
 32
-00:01:50,900 --> 00:01:55,092
+00:01:50,800 --> 00:01:54,952
 Pour comprendre ce qui vient de se passer,
 suivons les flèches de l’architecture.
 
 33
-00:01:55,512 --> 00:01:59,562
+00:01:55,372 --> 00:01:59,370
 Docker Compose lance les
 services sur une seule machine.
 
 34
-00:01:59,982 --> 00:02:04,403
+00:01:59,790 --> 00:02:04,326
 Le navigateur envoie le coup à un
 service Python construit avec FastAPI.
 
 35
-00:02:04,823 --> 00:02:07,053
+00:02:04,746 --> 00:02:06,973
 Ce service le publie dans Apache Kafka.
 
 36
-00:02:07,473 --> 00:02:10,636
+00:02:07,393 --> 00:02:10,555
 Un arbitre détermine ensuite
 son effet sur la grille.
 
 37
-00:02:11,056 --> 00:02:14,323
+00:02:10,975 --> 00:02:14,412
 Deux traitements peuvent alors
 avancer à des vitesses différentes.
 
 38
-00:02:14,743 --> 00:02:18,272
+00:02:14,832 --> 00:02:18,439
 La connexion WebSocket actualise
 la partie chez les joueurs.
 
 39
-00:02:18,692 --> 00:02:23,316
+00:02:18,859 --> 00:02:23,715
 De son côté, Apache Spark regroupe les
 événements pour produire les statistiques.
 
 40
-00:02:25,000 --> 00:02:27,907
+00:02:25,400 --> 00:02:28,302
 Un coup contient quelques
 informations essentielles.
 
 41
-00:02:28,327 --> 00:02:31,284
+00:02:28,722 --> 00:02:31,620
 L’identifiant de la manche
 sépare les différentes parties.
 
 42
-00:02:31,704 --> 00:02:33,591
+00:02:32,040 --> 00:02:33,999
 Les coordonnées désignent la case.
 
 43
-00:02:34,011 --> 00:02:36,201
+00:02:34,419 --> 00:02:36,663
 L’équipe indique la couleur à poser.
 
 44
-00:02:36,621 --> 00:02:39,514
+00:02:37,083 --> 00:02:39,976
 Le serveur associe au coup
 une heure de référence.
 
 45
-00:02:39,934 --> 00:02:43,725
+00:02:40,396 --> 00:02:44,275
 Cette heure permettra de comparer les
 actions dans la même fenêtre de temps.
 
 46
-00:02:44,145 --> 00:02:45,835
+00:02:44,695 --> 00:02:46,429
 Les contrôles commencent dès l’entrée.
 
 47
-00:02:46,255 --> 00:02:50,250
+00:02:46,849 --> 00:02:50,888
 Par exemple, sur une grille numérotée
 de zéro à quatre-vingt-dix-neuf,
 
 48
-00:02:50,250 --> 00:02:52,191
+00:02:50,888 --> 00:02:52,850
 une colonne cent est hors limites.
 
 49
-00:02:52,611 --> 00:02:54,779
+00:02:53,270 --> 00:02:55,478
 Le serveur doit écarter cette demande.
 
 50
-00:02:55,199 --> 00:02:58,430
+00:02:55,898 --> 00:02:59,213
 Dans le journal des événements,
 on peut suivre la demande grâce
 
 51
-00:02:58,430 --> 00:03:01,456
+00:02:59,213 --> 00:03:02,318
 à son identifiant et retrouver
 ensuite le résultat associé.
 
 52
-00:03:03,100 --> 00:03:06,705
+00:03:04,000 --> 00:03:07,590
 Que se passe-t-il si deux joueurs visent
 la même case presque au même instant ?
 
 53
-00:03:07,125 --> 00:03:10,613
+00:03:08,010 --> 00:03:11,412
 Dans Kafka, le premier flux
 s’appelle pixel.actions.
 
 54
-00:03:11,033 --> 00:03:12,720
+00:03:11,832 --> 00:03:13,427
 Il comprend trois partitions.
 
 55
-00:03:13,140 --> 00:03:16,842
+00:03:13,847 --> 00:03:17,616
 La clé d’un message associe la
 manche et les coordonnées du pixel.
 
 56
-00:03:17,262 --> 00:03:21,224
+00:03:18,036 --> 00:03:22,054
 Cette clé dirige les coups sur une
 même case vers la même partition.
 
 57
-00:03:21,644 --> 00:03:25,318
+00:03:22,474 --> 00:03:26,097
 L’arbitre peut donc suivre l’ordre
 d’écriture des coups sur cette case.
 
 58
-00:03:25,738 --> 00:03:29,906
+00:03:26,517 --> 00:03:30,574
 Deux pixels éloignés, en revanche,
 peuvent être traités indépendamment.
 
 59
-00:03:30,326 --> 00:03:35,073
+00:03:30,994 --> 00:03:35,877
 Ce choix évite d’imposer une file d’attente
 unique aux dix mille pixels du terrain.
 
 60
-00:03:36,700 --> 00:03:39,427
+00:03:37,500 --> 00:03:40,136
 L’arbitre consulte la couleur précédente.
 
 61
-00:03:39,847 --> 00:03:42,358
+00:03:40,556 --> 00:03:43,116
 Il peut alors distinguer
 une première occupation,
 
 62
-00:03:42,358 --> 00:03:45,484
+00:03:43,116 --> 00:03:46,301
 une nouvelle action de la même
 équipe et une capture adverse.
 
 63
-00:03:45,904 --> 00:03:48,217
+00:03:46,721 --> 00:03:48,983
 Cette distinction enrichit les données.
 
 64
-00:03:48,637 --> 00:03:53,965
+00:03:49,403 --> 00:03:54,844
 La base de données PostgreSQL conserve le
 résultat du coup et son identifiant unique.
 
 65
-00:03:54,385 --> 00:03:59,455
+00:03:55,264 --> 00:04:00,329
 Un second flux de Kafka, appelé
 pixel.resolved, transporte ce résultat.
 
 66
-00:03:59,875 --> 00:04:04,156
+00:04:00,749 --> 00:04:05,133
 Le moteur d’analyse dispose ainsi de
 l’information qui manquait au clic initial.
 
 67
-00:04:04,576 --> 00:04:08,812
+00:04:05,553 --> 00:04:09,247
 L’identifiant du coup permet de repérer
 un message reçu plusieurs fois.
 
 68
-00:04:10,500 --> 00:04:14,158
+00:04:10,900 --> 00:04:14,517
 Spark Structured Streaming
 regroupe les coups par manche,
 
 69
-00:04:14,158 --> 00:04:16,918
+00:04:14,517 --> 00:04:17,245
 par zone et par fenêtre de trente secondes.
 
 70
-00:04:17,338 --> 00:04:20,178
+00:04:17,665 --> 00:04:20,550
 La fenêtre avance par pas de cinq secondes.
 
 71
-00:04:20,598 --> 00:04:21,777
+00:04:20,970 --> 00:04:22,163
 Prenons un exemple.
 
 72
-00:04:22,197 --> 00:04:25,443
+00:04:22,583 --> 00:04:25,900
 À midi, on examine la demi-minute
 qui vient de s’écouler.
 
 73
-00:04:25,863 --> 00:04:30,031
+00:04:26,320 --> 00:04:30,491
 Cinq secondes plus tard, les cinq secondes
 les plus anciennes sortent de la fenêtre.
 
 74
-00:04:30,451 --> 00:04:32,137
+00:04:30,911 --> 00:04:32,587
 Les cinq nouvelles y entrent.
 
 75
-00:04:32,557 --> 00:04:35,899
+00:04:33,007 --> 00:04:36,416
 Les deux observations se recouvrent
 donc sur vingt-cinq secondes.
 
 76
-00:04:36,319 --> 00:04:38,766
+00:04:36,836 --> 00:04:39,153
 Additionner leurs totaux
 reviendrait à compter
 
 77
-00:04:38,766 --> 00:04:40,947
+00:04:39,153 --> 00:04:41,217
 plusieurs fois une partie des événements.
 
 78
-00:04:42,600 --> 00:04:44,066
+00:04:42,900 --> 00:04:44,403
 Revenons dans l’application.
 
 79
-00:04:44,486 --> 00:04:48,577
+00:04:44,823 --> 00:04:49,081
 Pour tester le détecteur, il faut savoir
 à l’avance où se déroule une bataille.
 
 80
-00:04:48,997 --> 00:04:52,509
+00:04:49,501 --> 00:04:53,043
 Le simulateur permet de programmer
 des coups dont on connaît le sens.
 
 81
-00:04:52,929 --> 00:04:56,279
+00:04:53,463 --> 00:04:56,724
 Démarrons une manche vierge
 pour l’expérience témoin.
 
 82
-00:04:56,699 --> 00:05:00,680
+00:04:57,144 --> 00:05:00,943
 Pendant quinze secondes,
 le simulateur alterne entre deux zones.
 
 83
-00:05:01,100 --> 00:05:04,083
+00:05:01,363 --> 00:05:04,335
 Il dessine dans l’une et
 organise un duel dans l’autre.
 
 84
-00:05:04,503 --> 00:05:06,632
+00:05:04,755 --> 00:05:06,827
 Les deux zones reçoivent
 le même nombre de coups.
 
 85
-00:05:07,052 --> 00:05:10,388
+00:05:07,247 --> 00:05:10,493
 Pour retrouver le conflit,
 Spark dispose des changements
 
 86
-00:05:10,388 --> 00:05:13,427
+00:05:10,493 --> 00:05:13,449
 de propriétaire,
 sans aucune étiquette de scénario.
 
 87
-00:05:15,100 --> 00:05:17,166
+00:05:15,100 --> 00:05:17,143
 Observons d’abord la zone de gauche.
 
 88
-00:05:17,586 --> 00:05:20,204
+00:05:17,563 --> 00:05:20,121
 Une seule équipe y choisit
 quatre-vingts cases différentes.
 
 89
-00:05:20,624 --> 00:05:24,815
+00:05:20,541 --> 00:05:24,632
 Au fur et à mesure que le motif se forme,
 son territoire augmente.
 
 90
-00:05:25,235 --> 00:05:27,530
+00:05:25,052 --> 00:05:27,260
 Chaque coup rencontre une case libre.
 
 91
-00:05:27,950 --> 00:05:32,013
+00:05:27,680 --> 00:05:31,739
 Une carte qui mesure l’activité fera
 naturellement ressortir cette zone,
 
 92
-00:05:32,013 --> 00:05:34,835
+00:05:31,739 --> 00:05:34,557
 car elle reçoit beaucoup
 de clics en peu de temps.
 
 93
-00:05:35,255 --> 00:05:39,010
+00:05:34,977 --> 00:05:38,740
 Mais si l’on s’intéresse aux reprises,
 le compteur doit rester à zéro.
 
 94
-00:05:39,430 --> 00:05:43,074
+00:05:39,160 --> 00:05:42,557
 L’équipe a pu achever son dessin sans
 rencontrer le moindre adversaire.
 
 95
-00:05:43,494 --> 00:05:47,437
+00:05:42,977 --> 00:05:46,954
 Le dessin occupe finalement quatre
 cases sur cinq dans cette zone.
 
 96
-00:05:47,857 --> 00:05:51,330
+00:05:47,374 --> 00:05:50,745
 Pourtant, il représente moins d’un
 pour cent de la grille entière.
 
 97
-00:05:53,000 --> 00:05:54,134
+00:05:52,400 --> 00:05:53,532
 Dans la zone de droite,
 
 98
-00:05:54,134 --> 00:05:56,993
+00:05:53,532 --> 00:05:56,385
 les joueurs reviennent sans
 cesse sur les dix mêmes cases.
 
 99
-00:05:57,413 --> 00:06:00,781
+00:05:56,805 --> 00:06:00,306
 Ils effectuent huit passages,
 en changeant d’équipe à chaque fois.
 
 100
-00:06:01,201 --> 00:06:03,609
+00:06:00,726 --> 00:06:03,238
 Le premier passage occupe
 les dix cases libres.
 
 101
-00:06:04,029 --> 00:06:07,011
+00:06:03,658 --> 00:06:06,791
 Chacun des sept passages
 suivants produit dix reprises.
 
 102
-00:06:07,431 --> 00:06:10,426
+00:06:07,211 --> 00:06:09,987
 Sept fois dix, cela donne
 soixante-dix reprises.
 
 103
-00:06:10,846 --> 00:06:13,172
+00:06:10,407 --> 00:06:12,741
 Le duel demande donc autant
 de coups que le dessin,
 
 104
-00:06:13,172 --> 00:06:15,180
+00:06:12,741 --> 00:06:14,756
 alors qu’il n’occupe
 que dix cases à la fin.
 
 105
-00:06:15,600 --> 00:06:19,488
+00:06:15,176 --> 00:06:19,123
 Cette différence serait invisible
 sur un simple compteur de clics.
 
 106
-00:06:19,908 --> 00:06:22,046
+00:06:19,543 --> 00:06:21,562
 Vérifions le bilan sur la fresque.
 
 107
-00:06:22,466 --> 00:06:25,028
+00:06:21,982 --> 00:06:24,768
 Les deux zones ont reçu cent
 soixante coups à elles deux.
 
 108
-00:06:25,448 --> 00:06:28,431
+00:06:25,188 --> 00:06:28,080
 On doit retrouver exactement
 quatre-vingt-dix cases colorées.
 
 109
-00:06:30,100 --> 00:06:32,982
+00:06:29,700 --> 00:06:32,612
 Les deux cartes permettent
 maintenant de comparer les méthodes.
 
 110
-00:06:33,402 --> 00:06:36,545
+00:06:33,032 --> 00:06:36,089
 La première règle signale une zone
 dès qu’elle reçoit quarante coups.
 
 111
-00:06:36,965 --> 00:06:38,771
+00:06:36,509 --> 00:06:38,206
 Les deux zones dépassent ce seuil.
 
 112
-00:06:39,191 --> 00:06:43,199
+00:06:38,626 --> 00:06:42,767
 La deuxième règle exige aussi qu’au moins
 la moitié des coups soient des reprises.
 
 113
-00:06:43,619 --> 00:06:45,543
+00:06:43,187 --> 00:06:45,170
 Pour le dessin, le taux est nul.
 
 114
-00:06:45,963 --> 00:06:49,002
+00:06:45,590 --> 00:06:48,550
 Pour le duel, on divise
 soixante-dix par quatre-vingts.
 
 115
-00:06:49,422 --> 00:06:51,947
+00:06:48,970 --> 00:06:51,493
 On obtient quatre-vingt-sept
 virgule cinq pour cent.
 
 116
-00:06:52,367 --> 00:06:55,239
+00:06:51,913 --> 00:06:54,818
 Seule la zone du duel remplit
 alors les deux conditions.
 
 117
-00:06:55,659 --> 00:06:57,959
+00:06:55,238 --> 00:06:57,516
 Pourquoi conserver le
 minimum de quarante coups ?
 
 118
-00:06:58,379 --> 00:07:00,712
+00:06:57,936 --> 00:07:00,276
 Sans ce seuil,
 une reprise isolée sur une seule
 
 119
-00:07:00,712 --> 00:07:02,847
+00:07:00,276 --> 00:07:02,416
 action donnerait un taux de cent pour cent.
 
 120
-00:07:04,500 --> 00:07:08,332
+00:07:04,100 --> 00:07:07,949
 Sur ces deux exemples,
 la première méthode lance deux alertes,
 
 121
-00:07:08,332 --> 00:07:10,125
+00:07:07,949 --> 00:07:09,749
 dont une seule est justifiée.
 
 122
-00:07:10,545 --> 00:07:14,083
+00:07:10,169 --> 00:07:13,698
 La seconde écarte la fausse
 alerte et conserve le duel.
 
 123
-00:07:14,503 --> 00:07:16,939
+00:07:14,118 --> 00:07:16,774
 Ce résultat reste limité au cas étudié.
 
 124
-00:07:17,359 --> 00:07:19,972
+00:07:17,194 --> 00:07:19,778
 Imaginons maintenant
 qu’une équipe traverse un
 
 125
-00:07:19,972 --> 00:07:22,755
+00:07:19,778 --> 00:07:22,531
 territoire adverse sans
 rencontrer de résistance.
 
 126
-00:07:23,175 --> 00:07:26,277
+00:07:22,951 --> 00:07:25,899
 Elle peut provoquer beaucoup
 de reprises dans un seul sens.
 
 127
-00:07:26,697 --> 00:07:29,674
+00:07:26,319 --> 00:07:29,464
 La seconde règle risque
 alors de signaler un duel.
 
 128
-00:07:30,094 --> 00:07:32,799
+00:07:29,884 --> 00:07:32,606
 À l’inverse, elle peut
 manquer une bataille lente,
 
 129
-00:07:32,799 --> 00:07:35,126
+00:07:32,606 --> 00:07:34,948
 qui reste sous le seuil des quarante coups.
 
 130
-00:07:36,800 --> 00:07:40,884
-Le rapport examine aussi la
+00:07:36,600 --> 00:07:40,220
+Nous avons aussi mesuré la
 capacité de traitement du système.
 
 131
-00:07:41,304 --> 00:07:45,552
+00:07:40,640 --> 00:07:44,827
 Le principe consiste à augmenter
 progressivement la cadence du simulateur.
 
 132
-00:07:45,972 --> 00:07:50,112
+00:07:45,247 --> 00:07:49,601
 À chaque palier, on relève le nombre de
 coups reçus et le nombre de coups traités.
 
 133
-00:07:50,532 --> 00:07:53,976
+00:07:50,021 --> 00:07:53,399
 Il faut distinguer le rythme demandé
 du débit réellement observé.
 
 134
-00:07:54,396 --> 00:07:56,417
+00:07:53,819 --> 00:07:55,866
 Une attente peut apparaître à l’entrée du
 
 135
-00:07:56,417 --> 00:07:58,586
+00:07:55,866 --> 00:07:58,062
 jeu ou au moment du
 calcul des statistiques.
 
 136
-00:07:59,006 --> 00:08:01,186
+00:07:58,482 --> 00:08:00,610
 Pour comprendre les limites du système,
 
 137
-00:08:01,186 --> 00:08:03,813
+00:08:00,610 --> 00:08:03,175
 il faut donc suivre ces
 deux étapes séparément.
 
 138
-00:08:04,233 --> 00:08:08,822
+00:08:03,595 --> 00:08:08,274
 Sur une machine unique, les services se
 partagent les ressources disponibles.
 
 139
-00:08:09,242 --> 00:08:13,046
-Les résultats du rapport décrivent
-donc une configuration locale précise.
+00:08:08,694 --> 00:08:11,905
+Les résultats décrivent donc une
+configuration locale précise.
 
 140
-00:08:14,700 --> 00:08:17,934
+00:08:13,600 --> 00:08:16,799
 La répartition des coups
 compte autant que leur nombre.
 
 141
-00:08:18,354 --> 00:08:20,672
+00:08:17,219 --> 00:08:19,532
 Mille actions dispersées
 sur la grille peuvent
 
 142
-00:08:20,672 --> 00:08:22,637
+00:08:19,532 --> 00:08:21,492
 se répartir entre plusieurs partitions.
 
 143
-00:08:23,057 --> 00:08:25,471
+00:08:21,912 --> 00:08:24,344
 Mille actions sur un
 même pixel restent dans
 
 144
-00:08:25,471 --> 00:08:27,995
+00:08:24,344 --> 00:08:26,887
 une seule partition pour
 préserver leur ordre.
 
 145
-00:08:28,415 --> 00:08:32,128
+00:08:27,307 --> 00:08:31,137
 Ajouter des consommateurs ne suffit
 donc pas à accélérer ce second cas.
 
 146
-00:08:32,548 --> 00:08:34,486
+00:08:31,557 --> 00:08:33,553
 Sur une installation plus importante,
 
 147
-00:08:34,486 --> 00:08:38,099
+00:08:33,553 --> 00:08:37,276
 il faudrait aussi mesurer le rythme
 des écritures en base de données.
 
 148
-00:08:38,519 --> 00:08:41,641
+00:08:37,696 --> 00:08:40,839
 Et combien de joueurs le serveur
 peut-il informer en même temps ?
 
 149
-00:08:42,061 --> 00:08:44,806
+00:08:41,259 --> 00:08:43,878
 Ces mesures aideraient à choisir
 entre augmenter le nombre
 
 150
-00:08:44,806 --> 00:08:47,267
+00:08:43,878 --> 00:08:46,227
 de partitions et optimiser
 la diffusion des données.
 
 151
-00:08:48,900 --> 00:08:51,919
+00:08:47,900 --> 00:08:50,926
 Comment vérifier que les statistiques
 résistent à une interruption ?
 
 152
-00:08:52,339 --> 00:08:54,546
+00:08:51,346 --> 00:08:53,539
 On peut arrêter le traitement Spark,
 
 153
-00:08:54,546 --> 00:08:57,918
+00:08:53,539 --> 00:08:56,890
 continuer à placer des pixels,
 puis relancer l’analyse.
 
 154
-00:08:58,338 --> 00:09:03,406
+00:08:57,310 --> 00:09:02,259
 Pendant la pause, la fresque peut évoluer
 alors que les indicateurs restent anciens.
 
 155
-00:09:03,826 --> 00:09:06,976
+00:09:02,679 --> 00:09:05,769
 Kafka conserve les événements
 pendant une durée définie.
 
 156
-00:09:07,396 --> 00:09:10,869
+00:09:06,189 --> 00:09:09,893
 Spark utilise un point de reprise
 pour savoir où continuer.
 
 157
-00:09:11,289 --> 00:09:15,476
+00:09:10,313 --> 00:09:14,288
 Le contrôle décisif consiste à comparer
 les comptes obtenus après rattrapage
 
 158
-00:09:15,476 --> 00:09:19,057
+00:09:14,288 --> 00:09:17,687
 avec le journal des coups,
 sur la même manche et la même fenêtre.
 
 159
-00:09:20,700 --> 00:09:24,317
-Une difficulté de conception a été
-de séparer trois notions proches.
+00:09:19,300 --> 00:09:23,364
+La principale difficulté de conception
+a été de séparer trois notions proches.
 
 160
-00:09:24,737 --> 00:09:27,128
-Un clic peut représenter
-une nouvelle action,
+00:09:23,784 --> 00:09:27,605
+Un clic peut représenter une nouvelle
+action, une véritable conquête,
 
 161
-00:09:27,128 --> 00:09:30,582
-une vraie conquête ou la retransmission
-d’un message déjà traité.
+00:09:27,605 --> 00:09:30,152
+ou la retransmission d’un
+message déjà traité.
 
 162
-00:09:31,002 --> 00:09:36,199
-Un test simple consiste à rejouer le même
-identifiant et à contrôler le score.
+00:09:30,572 --> 00:09:32,336
+Les trois arrivent par le même flux.
 
 163
-00:09:36,619 --> 00:09:40,485
-Le rapport décrit également l’usage
-de l’intelligence artificielle.
+00:09:32,756 --> 00:09:36,494
+Un test simple les sépare :
+rejouer le même identifiant,
 
 164
-00:09:40,905 --> 00:09:44,125
-ChatGPT et Codex ont
-contribué à la conception,
+00:09:36,494 --> 00:09:39,231
+puis contrôler que le score ne bouge pas.
 
 165
-00:09:44,125 --> 00:09:47,687
-au code, aux tests et à la
-préparation des supports.
+00:09:39,651 --> 00:09:43,009
+Une seconde difficulté venait
+des fenêtres qui se recouvrent.
 
 166
-00:09:48,107 --> 00:09:52,082
-Une voix de synthèse française assure
-la narration de cette démonstration.
+00:09:43,429 --> 00:09:46,982
+Additionner deux fenêtres voisines
+compte deux fois une partie des coups.
 
 167
-00:09:53,700 --> 00:09:55,448
-Reprenons la question de départ.
+00:09:47,402 --> 00:09:50,095
+L’application n’affiche donc
+qu’une fenêtre à la fois,
 
 168
-00:09:55,868 --> 00:09:59,449
+00:09:50,095 --> 00:09:53,237
+et le banc d’essai raisonne par
+épisode plutôt que par fenêtre.
+
+169
+00:09:54,900 --> 00:09:58,290
+La question laissée ouverte était
+celle du sens des reprises.
+
+170
+00:09:58,710 --> 00:10:01,651
+Reprenons-la sur un second
+scénario, la conquête.
+
+171
+00:10:02,071 --> 00:10:04,553
+Une équipe occupe quarante
+cases de la zone,
+
+172
+00:10:04,553 --> 00:10:07,431
+puis une équipe adverse les
+reprend une seule fois.
+
+173
+00:10:07,851 --> 00:10:10,512
+On compte quatre-vingts
+coups et quarante reprises,
+
+174
+00:10:10,512 --> 00:10:12,391
+soit un taux de cinquante pour cent.
+
+175
+00:10:12,811 --> 00:10:15,255
+La deuxième règle signale donc un duel.
+
+176
+00:10:15,675 --> 00:10:17,627
+Pourtant, personne n’a riposté.
+
+177
+00:10:18,047 --> 00:10:20,782
+La méthode C compte les
+reprises dans chaque sens,
+
+178
+00:10:20,782 --> 00:10:24,337
+pour chaque paire d’équipes,
+puis combine les deux sens par zone.
+
+179
+00:10:24,757 --> 00:10:28,554
+Ici, le sens retour reste à zéro,
+et la zone n’est plus signalée.
+
+180
+00:10:28,974 --> 00:10:33,510
+Sur mille deux cents épisodes de test,
+le score F un passe de zéro virgule
+
+181
+00:10:33,510 --> 00:10:38,415
+trente-neuf pour la règle B à zéro virgule
+quatre-vingt-seize pour la méthode C.
+
+182
+00:10:40,100 --> 00:10:42,421
+Détecter un duel en cours est utile.
+
+183
+00:10:42,841 --> 00:10:44,424
+Peut-on l’annoncer à l’avance ?
+
+184
+00:10:44,844 --> 00:10:49,644
+Un modèle estime le risque de duel des
+quinze prochaines secondes, zone par zone.
+
+185
+00:10:50,064 --> 00:10:53,528
+Il observe seize variables,
+comme le nombre de coups récents,
+
+186
+00:10:53,528 --> 00:10:57,332
+la part de reprises, ou le temps
+écoulé depuis la dernière capture.
+
+187
+00:10:57,752 --> 00:11:00,100
+L’apprentissage est
+réparti sur quatre nœuds.
+
+188
+00:11:00,520 --> 00:11:03,392
+Chaque nœud garde les coups
+de sa région et n’envoie que
+
+189
+00:11:03,392 --> 00:11:06,161
+les deux cent dix-sept poids
+de son modèle dans Kafka.
+
+190
+00:11:06,581 --> 00:11:10,713
+Un agrégateur en calcule la moyenne,
+puis renvoie le modèle suivant.
+
+191
+00:11:11,133 --> 00:11:12,534
+Après quatre-vingts tours,
+
+192
+00:11:12,534 --> 00:11:15,659
+la précision moyenne atteint
+zéro virgule soixante-treize.
+
+193
+00:11:16,079 --> 00:11:18,974
+En réunissant tous les coups
+sur une seule machine,
+
+194
+00:11:18,974 --> 00:11:21,358
+on obtient zéro virgule soixante-quatorze.
+
+195
+00:11:21,778 --> 00:11:26,068
+La meilleure règle à une seule variable
+plafonne à zéro virgule vingt-sept.
+
+196
+00:11:26,488 --> 00:11:30,892
+En laboratoire, l’alerte précède le
+duel de cinq secondes en médiane.
+
+197
+00:11:32,500 --> 00:11:34,638
+La quatrième version change d’échelle.
+
+198
+00:11:35,058 --> 00:11:37,716
+Spark rejoue deux mille
+quatre cents parties et
+
+199
+00:11:37,716 --> 00:11:40,204
+construit un lac de
+données en trois étages.
+
+200
+00:11:40,624 --> 00:11:44,930
+L’étage bronze conserve vingt et un
+millions trois cent mille coups bruts.
+
+201
+00:11:45,350 --> 00:11:47,931
+L’étage argent les nettoie et les ordonne.
+
+202
+00:11:48,351 --> 00:11:51,990
+L’étage or n’en garde que deux
+millions cent mille lignes,
+
+203
+00:11:51,990 --> 00:11:55,503
+une par zone et par fenêtre,
+avec son étiquette de duel.
+
+204
+00:11:55,923 --> 00:11:58,126
+Onze pour cent de ces
+lignes annoncent un duel.
+
+205
+00:11:58,546 --> 00:12:02,089
+Trois modèles de la bibliothèque
+MLlib apprennent sur ce lac.
+
+206
+00:12:02,509 --> 00:12:04,557
+La régression logistique atteint zéro
+
+207
+00:12:04,557 --> 00:12:06,993
+virgule soixante et un
+de précision moyenne.
+
+208
+00:12:07,413 --> 00:12:10,597
+La forêt aléatoire monte à
+zéro virgule quatre-vingt-un.
+
+209
+00:12:11,017 --> 00:12:14,290
+Le gradient boosté atteint zéro
+virgule quatre-vingt-trois.
+
+210
+00:12:14,710 --> 00:12:18,672
+C’est lui que l’application sert en
+direct, à côté du modèle fédéré.
+
+211
+00:12:20,300 --> 00:12:22,862
+Reste à savoir si ce
+calcul tient la charge.
+
+212
+00:12:23,282 --> 00:12:27,541
+Sur un million six cent mille coups,
+un seul cœur demande trente-six secondes.
+
+213
+00:12:27,961 --> 00:12:30,217
+Deux cœurs descendent à dix-neuf secondes.
+
+214
+00:12:30,637 --> 00:12:33,347
+Quatre cœurs terminent en
+dix secondes et demie,
+
+215
+00:12:33,347 --> 00:12:35,944
+soit une accélération de
+trois virgule quatre.
+
+216
+00:12:36,364 --> 00:12:39,046
+Le format de stockage pèse
+autant que les cœurs.
+
+217
+00:12:39,466 --> 00:12:43,178
+Lire tout le lac en texte
+demande huit secondes et demie.
+
+218
+00:12:43,598 --> 00:12:46,779
+Le même contenu en Parquet se
+lit en six dixièmes de seconde.
+
+219
+00:12:47,199 --> 00:12:49,362
+Enfin, nous avons déséquilibré le terrain
+
+220
+00:12:49,362 --> 00:12:51,736
+pour concentrer les coups
+sur quelques cases.
+
+221
+00:12:52,156 --> 00:12:54,301
+Regrouper par zone reste stable.
+
+222
+00:12:54,721 --> 00:12:58,987
+Regrouper par case multiplie par huit les
+données échangées entre les machines.
+
+223
+00:12:59,407 --> 00:13:03,626
+Le choix de la clé de regroupement compte
+donc plus que le déséquilibre lui-même.
+
+224
+00:13:05,300 --> 00:13:07,053
+Reprenons la question de départ.
+
+225
+00:13:07,473 --> 00:13:11,032
 Avec quatre-vingts coups de chaque côté,
 comment reconnaître la bataille ?
 
-169
-00:09:59,869 --> 00:10:02,256
+226
+00:13:11,452 --> 00:13:13,954
 Il fallait conserver la
 couleur précédente de
 
-170
-00:10:02,256 --> 00:10:04,696
+227
+00:13:13,954 --> 00:13:16,511
 chaque case pour pouvoir
 compter les reprises.
 
-171
-00:10:05,116 --> 00:10:06,951
+228
+00:13:16,931 --> 00:13:18,766
 Kafka fait circuler ces événements,
 
-172
-00:10:06,951 --> 00:10:10,254
+229
+00:13:18,766 --> 00:13:22,069
 et Spark permet de les comparer
 dans le temps et dans l’espace.
 
-173
-00:10:10,674 --> 00:10:14,935
-Une suite intéressante serait de mesurer
-aussi les reprises dans les deux sens.
+230
+00:13:22,489 --> 00:13:26,732
+Compter ensuite les reprises dans les deux
+sens sépare le duel d’une simple conquête.
 
-174
-00:10:15,355 --> 00:10:18,197
-On pourrait alors distinguer
-plus finement une conquête
+231
+00:13:27,152 --> 00:13:30,672
+Enfin, un modèle appris sur les parties
+passées annonce les duels avant
 
-175
-00:10:18,197 --> 00:10:20,677
-rapide d’une véritable
-lutte entre deux équipes.
+232
+00:13:30,672 --> 00:13:34,193
+qu’ils n’éclatent, sans jamais
+rassembler les coups en un seul endroit.
 
-176
-00:10:21,097 --> 00:10:23,932
+233
+00:13:34,613 --> 00:13:37,231
 Le journal des événements
-permettrait de comparer les
+permet de comparer toutes
 
-177
-00:10:23,932 --> 00:10:26,766
-deux approches en rejouant
+234
+00:13:37,231 --> 00:13:39,901
+ces approches en rejouant
 exactement la même partie.
 
-178
-00:10:27,186 --> 00:10:28,622
+235
+00:13:40,321 --> 00:13:41,820
 Merci pour votre attention.

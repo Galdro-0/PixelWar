@@ -62,6 +62,22 @@ jobs:
       - run: npm ci
       - run: npm run build
 
+  federation:
+    name: Apprentissage fédéré
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Construire l'image
+        run: docker compose build agregateur
+      - name: Exemples, modèle, nœud et agrégateur
+        run: docker compose run --rm --no-deps agregateur test_federation.py
+      - name: Expériences réduites
+        run: |
+          mkdir -p .work && chmod 777 .work
+          docker compose run --rm --no-deps -v "$PWD/.work:/out" agregateur experience.py \
+            --echelle 0.2 --repetitions 1 --bootstrap 50
+          docker compose run --rm --no-deps -v "$PWD/.work:/out" agregateur adaptation.py --suites 2
+
   spark:
     name: Spark Structured Streaming et banc d'essai
     runs-on: ubuntu-latest
@@ -85,10 +101,32 @@ jobs:
           print("Seuil C reproduit :", got)
           EOF
 
+  bigdata:
+    name: Lac de données et Spark MLlib
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Construire l'image Spark
+        run: docker compose build spark
+      - name: Variables distribuées égales au calcul Python, sur l'historique et en direct
+        run: docker compose run --rm --no-deps spark-ml /opt/pixelwar/test_bigdata.py
+      - name: Lac et modèles, version réduite
+        run: |
+          mkdir -p .work && chmod 777 .work
+          docker compose run --rm --no-deps -v "$PWD/.work:/out" spark-ml --master "local[*]" --driver-memory 4g \
+            /opt/pixelwar/lac.py --parties 160
+          docker compose run --rm --no-deps -v "$PWD/.work:/out" spark-ml --master "local[*]" --driver-memory 4g \
+            /opt/pixelwar/apprentissage.py --rapide
+          python - <<'EOF'
+          import json
+          r = json.load(open(".work/mllib-jeu.json"))
+          assert r["modeles"]["boosting"]["test"]["ap"] > 2 * r["regle"]["ap"], r["regle"]
+          EOF
+
   bout-en-bout:
     name: Plateforme complète (Kafka, arbitre, Spark, PostgreSQL)
     runs-on: ubuntu-latest
-    needs: [hors-ligne, spark]
+    needs: [hors-ligne, spark, federation, bigdata]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -109,6 +147,12 @@ jobs:
         run: python tests/temoin.py --sortie .work
       - name: Dix situations connues, trois méthodes
         run: python tests/evaluation.py --sortie .work/evaluation.csv
+      - name: Quatre nœuds, isolation et prévisions sur la chaîne réelle
+        run: python tests/federation_direct.py --manches 1 --sortie .work/federation-direct.json
+      - name: Le modèle Spark MLlib a prévu la même manche
+        run: |
+          n=$(docker compose exec -T db psql -U pixel -d pixel -Atc "SELECT count(*) FROM ml_forecasts")
+          echo "$n prévisions MLlib" && test "$n" -gt 100
       - name: Audit SQL indépendant (aucun écart)
         run: |
           sleep 10

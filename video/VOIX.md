@@ -1,6 +1,6 @@
 # PixelWar · Commentaire de la démonstration
 
-[Le texte français](narration.md) peut servir de conducteur pour un exposé, un réenregistrement ou une transcription accessible. Les 18 sections correspondent aux 18 scènes du montage. Les titres sont des repères de production et ne sont pas lus.
+[Le texte français](narration.md) peut servir de conducteur pour un exposé, un réenregistrement ou une transcription accessible. Les 22 sections correspondent aux 22 scènes du montage. Les titres sont des repères de production et ne sont pas lus.
 
 ## Crédits de la voix
 
@@ -20,6 +20,6 @@ python -m venv .work/voice/venv
 
 Sous Linux, remplacer le chemin de l’interpréteur Windows par `.work/voice/venv/bin/python`. Le premier lancement télécharge la voix depuis Hugging Face, vérifie les empreintes des fichiers puis conserve les phrases déjà synthétisées pour accélérer les modifications ultérieures.
 
-Le dossier `.work/voice/` reçoit les pistes `scene_01.wav` à `scene_18.wav` et leur concaténation `narration.wav`, en mono 16 bits à 22 050 Hz. Le fichier `timeline.json` indique le début, la fin et la durée de chaque scène en secondes. Les sous-titres `narration.srt` suivent les temps de chaque phrase. Pour les phrases longues, les coupures intermédiaires sont estimées à partir du nombre de caractères.
+Le dossier `.work/voice/` reçoit les pistes `scene_01.wav` à `scene_22.wav` et leur concaténation `narration.wav`, en mono 16 bits à 22 050 Hz. Le fichier `timeline.json` indique le début, la fin et la durée de chaque scène en secondes. Les sous-titres `narration.srt` suivent les temps de chaque phrase. Pour les phrases longues, les coupures intermédiaires sont estimées à partir du nombre de caractères.
 
 Après toute modification du texte, vérifier la durée totale, puis refaire le montage avec le nouveau minutage pour assurer la synchronisation des images, de la voix et des sous-titres.

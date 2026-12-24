@@ -1,0 +1,32 @@
+{
+ "source": "jeu",
+ "fenetre": 30000,
+ "pas": 5000,
+ "horizon": 15000,
+ "seuil": 2,
+ "cote": 10,
+ "etages": {
+  "bronze": {
+   "lignes": 21288185,
+   "octets": 219764322,
+   "secondes": 88.6
+  },
+  "argent": {
+   "lignes": 21288185,
+   "octets": 212284376,
+   "secondes": 67.7
+  },
+  "or": {
+   "lignes": 2107865,
+   "octets": 22994466,
+   "secondes": 233.1
+  }
+ },
+ "parties": 2400,
+ "or": {
+  "exemples": 2107865.0,
+  "duels": 233926.0
+ },
+ "coeurs": 4,
+ "spark": "4.0.1"
+}
