@@ -88,6 +88,37 @@ LATENCY = """
             AND applied_ms IS NOT NULL
           ORDER BY seq DESC LIMIT %s) AS recent
 """
+# Prévisions confrontées à ce que Spark a mesuré ensuite. Une prévision n'est jugée
+# qu'une fois ses quinze secondes écoulées. Une manche close trop tôt est exclue.
+# Les deux modèles sont jugés par la même requête.
+FORECAST_SCORE = """
+    WITH judged AS (
+        SELECT f.*, EXISTS (
+            SELECT 1 FROM zone_metrics z
+            WHERE z.match_id = f.match_id AND z.zx = f.zx AND z.zy = f.zy
+              AND z.window_end > f.t AND z.window_end <= f.t + 15000 AND z.reciprocal >= %(c)s
+        ) AS duel
+        FROM {table} f JOIN matches h USING (match_id)
+        WHERE match_id = %(match)s AND f.t + 15000 <= least(%(now)s, h.ends_at)
+    ), onsets AS (
+        SELECT zx, zy, min(window_end) AS onset FROM zone_metrics
+        WHERE match_id = %(match)s AND reciprocal >= %(c)s AND window_end <= %(now)s
+        GROUP BY zx, zy
+    ), leads AS (
+        -- Une zone en duel dès sa première fenêtre n'offre aucun instant pour anticiper.
+        SELECT o.zx, o.zy, o.onset - min(f.t) FILTER (WHERE f.alert) AS lead
+        FROM onsets o JOIN {table} f ON f.match_id = %(match)s AND f.zx = o.zx AND f.zy = o.zy
+                                         AND f.t < o.onset AND f.t >= o.onset - 15000
+        GROUP BY o.zx, o.zy, o.onset
+    )
+    SELECT (SELECT count(*) FROM judged) AS judged,
+           (SELECT count(*) FROM judged WHERE alert AND duel) AS tp,
+           (SELECT count(*) FROM judged WHERE alert AND NOT duel) AS fp,
+           (SELECT count(*) FROM judged WHERE NOT alert AND duel) AS fn,
+           (SELECT count(*) FROM leads) AS onsets,
+           (SELECT count(lead) FROM leads) AS anticipated,
+           (SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY lead) FROM leads) AS lead_ms
+"""
 INSERT_MOVES = """
     INSERT INTO moves(event_id, match_id, ts, player_id, team, x, y, previous_team, pixel_version, outcome)
     SELECT * FROM jsonb_to_recordset(%s)
@@ -252,6 +283,35 @@ class Store:
         for row in rows:
             row["rivals"] = rivals(row.pop("flows"))
         return rows
+
+    async def federation(self, match_id):
+        """État de l'apprentissage fédéré et prévisions de la manche, en lecture seule."""
+        now = now_ms()
+        model = await self.query("SELECT round, version, threshold, updated_ms FROM fl_model WHERE id = 1")
+        nodes = await self.query("SELECT * FROM fl_nodes ORDER BY node")
+        rounds = await self.query("SELECT * FROM (SELECT * FROM fl_rounds ORDER BY round DESC LIMIT 60) r ORDER BY round")
+        totals = await self.query("SELECT count(*) AS rounds, coalesce(sum(bytes), 0)::bigint AS bytes FROM fl_rounds")
+        forecasts, score = await self.forecasts("fl_forecasts", match_id, now)
+        spark = await self.query("SELECT heartbeat_ms, modele, seuil, delai_ms, coups FROM ml_status WHERE id = 1")
+        ml_forecasts, ml_score = await self.forecasts("ml_forecasts", match_id, now)
+        for node in nodes:
+            node["alive"] = now - node["seen_ms"] < 45_000
+        return {"now": now, "model": model[0] if model else None, "nodes": nodes, "rounds": rounds,
+                "totals": totals[0], "forecasts": forecasts, "score": score,
+                "mllib": {**(spark[0] if spark else {}), "alive": bool(spark) and now - spark[0]["heartbeat_ms"] < 30_000,
+                          "forecasts": ml_forecasts, "score": ml_score}}
+
+    async def forecasts(self, table, match_id, now):
+        """Dernière carte de prévisions d'un modèle et son score sur la manche."""
+        assert table in ("fl_forecasts", "ml_forecasts")
+        latest = await self.query(f"""
+            SELECT t, zx, zy, p, alert FROM {table}
+            WHERE match_id = %(match)s AND t = (SELECT max(t) FROM {table} WHERE match_id = %(match)s)
+            ORDER BY p DESC
+        """, {"match": match_id})
+        score = await self.query(FORECAST_SCORE.format(table=table), {
+            "match": match_id, "now": now, "c": RULES["C"]["min_reciprocal"]})
+        return latest, score[0]
 
     async def latency_sample(self, match_id, recent, through=None):
         """Associer les percentiles à la séquence effectivement visible sur la grille."""

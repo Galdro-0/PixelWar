@@ -21,11 +21,15 @@ ink, paper, green, lime, blue, muted, white, line, peach = map(HexColor, (
     '#192426', '#F8F8F1', '#19623E', '#B8F983', '#245BC2', '#48595C',
     '#FFFFFF', '#CCD4CD', '#FCE9D9'))
 mint = HexColor('#E2F4D6')
-for key, win, linux, fallback in zip(
+# Open Sans (paquet fonts-open-sans) a presque la chasse de Segoe UI : la mise en
+# page reste la même sous Linux. DejaVu, plus large, fait déborder certains blocs.
+for key, win, opened, linux, fallback in zip(
     ('Text', 'Strong', 'Mono'), ('segoeui','segoeuib','consola'),
+    ('OpenSans-Regular','OpenSans-Bold','absent'),
     ('DejaVuSans','DejaVuSans-Bold','DejaVuSansMono'),
     ('Vera', 'VeraBd', 'Vera')):
     path = next((p for p in [Path('C:/Windows/Fonts') / (win+'.ttf'),
+                 Path('/usr/share/fonts/truetype/open-sans') / (opened+'.ttf'),
                  Path('/usr/share/fonts/truetype/dejavu') / (linux+'.ttf')] if p.exists()), fallback+'.ttf')
     fm.registerFont(TTFont(key,str(path)))
 fm.registerFontFamily('Text', normal='Text', bold='Strong')
@@ -42,7 +46,11 @@ def read(name):
 cases, charge, trap = read('evaluation'), read('charge'), read('conquete')
 bench_path = OUT / 'benchmark.json'
 bench = json.loads(bench_path.read_text(encoding='utf8')) if bench_path.is_file() else None
-PAGES = 12
+PAGES = 17
+lab, adapt, direct = (json.loads((OUT / (name+'.json')).read_text(encoding='utf8'))
+                     for name in ('federation', 'adaptation', 'federation-direct'))
+lac, mllib, echelle, duo = (json.loads((OUT / (name+'.json')).read_text(encoding='utf8'))
+                            for name in ('lac-jeu', 'mllib-jeu', 'passage', 'comparaison-direct'))
 
 
 def median(values):
@@ -184,12 +192,13 @@ label(W-M,36,'PROJET   2 / 2',11,white,'Mono','right')
 rect(M,68,B,1,muted)
 label(M-3,77,'PixelWar',58,white,'Strong')
 label(M,166,'Détecter les conflits territoriaux en temps réel',21,lime,'Strong',width=B)
-label(M,205,'Apache Kafka     +     Spark Structured Streaming',12,white,'Mono')
+label(M,205,'Kafka   +   Spark Structured Streaming   +   Apprentissage fédéré',12,white,'Mono')
 shot('guerre',251,362,'')
 label(M,631,'FIG. 01    /    CONQUÊTE SIMULÉE SUR LA FRESQUE PARTAGÉE',9,lime,'Mono')
 p(668,'<b>À nombre de coups égal, comment distinguer un dessin collectif d’un duel ?</b> '
   'Le projet suit les changements de propriétaire de chaque pixel et compare trois méthodes '
-  'de détection, en direct et sur 3 600 épisodes reproductibles.',size=13,color=white)
+  'de détection, en direct et sur 3 600 épisodes reproductibles. Quatre nœuds fédérés tentent '
+  'ensuite de prévoir les duels, puis Spark MLlib apprend sur des millions de coups.',size=13,color=white)
 rect(M,773,B,1,muted)
 label(M,791,'RAPPORT DE PROJET',10,white,'Mono')
 label(W-M,791,'APPLICATION    /    EXPÉRIENCES    /    RÉSULTATS',10,lime,'Mono','right')
@@ -560,8 +569,252 @@ note(691,'3. Confronter la règle à une partie',
      '30 reprises réciproques. Replays permet de retrouver les coups correspondants.',89)
 c.showPage()
 
+# Apprentissage fédéré : méthode et laboratoire
+teal, orange, gray = HexColor('#0E8A72'), HexColor('#D9622B'), HexColor('#8B918C')
+t = lab['test']
+kept = sum(n['octets_bruts_gardes'] for n in lab['noeuds'].values())
+sent = sum(n['octets_echanges'] for n in lab['noeuds'].values())
+page('11   /   Apprentissage fédéré','Prévoir un duel sans réunir les coups',
+     'La méthode C constate un duel. Un petit réseau de neurones estime s’il va commencer dans '
+     'les quinze secondes. Quatre nœuds l’entraînent, chacun avec les coups de sa seule région.')
+boxes = [('pixel.resolved','coups arbitrés'),('routeur','un topic par région'),('4 nœuds','journal privé, SGD'),
+         ('agrégateur','moyenne FedAvgM')]
+for i,(name,text) in enumerate(boxes):
+    x = M+i*(B+18)/4
+    w = (B+18)/4-18
+    rect(x,200,w,46,ink if i==2 else white)
+    label(x+w/2,208,name,11,lime if i==2 else ink,'Strong','center',w-8)
+    label(x+w/2,226,text,8.8,white if i==2 else muted,'Text','center',w-8)
+    if i:
+        # Flèche tracée : toutes les polices de repli n'ont pas ce caractère.
+        c.setStrokeColor(green); c.setLineWidth(1.2)
+        c.line(x-14,H-220,x-5,H-220)
+        c.lines([(x-8.5,H-216.5,x-5,H-220),(x-8.5,H-223.5,x-5,H-220)])
+label(M,254,f"Fig. 09   •   Retour au nœud par fl.rounds. Un message porte {lab['parametres']} poids de 32 bits et des comptes d’erreurs, jamais un coup.",8.8,muted,width=B)
+section(276,'Une question précise',
+        'À chaque fin de fenêtre, le nœud résume 30 s de coups en seize variables : volume, reprises, '
+        'cases disputées, équipe dominante. L’étiquette est connue quinze secondes plus tard. Les zones '
+        'déjà en duel sont exclues, car il n’y a plus rien à prévoir.',M,241,415,10.3)
+section(276,'Des nœuds volontairement différents',
+        'En laboratoire, un nœud voit surtout des dessins, un autre surtout des duels. La part de '
+        f"duels à venir va de {fmt(100*min(n['part_positifs'] for n in lab['noeuds'].values()))} % à "
+        f"{fmt(100*max(n['part_positifs'] for n in lab['noeuds'].values()))} %. C’est le cas difficile de "
+        'l’apprentissage fédéré.',M+263,B-263,415,10.3)
+label(M,424,'Précision moyenne sur le lot de test, graines jamais vues',12,ink,'Strong')
+alone = sorted(((k+' seul',v['ap']) for k,v in t['isoles'].items()),key=lambda v:-v[1])
+bars = [('Centralisé, coups réunis',t['centralise']['ap']),('Fédéré, poids seuls',t['federe']['ap']),
+        *alone,('Meilleure règle à une variable',t['regle']['ap'])]
+for i,(name,value) in enumerate(bars):
+    y = 446+i*19
+    label(M,y,name,10,ink,'Strong' if i==1 else 'Text')
+    rect(M+176,y+1,285,11,line)
+    rect(M+176,y+1,285*value,11,teal if i==1 else gray)
+    label(W-M,y,fmt(value,3),10,ink,'Strong','right')
+label(M,582,'Fig. 10   •   Aire sous la courbe précision-rappel. Données de federation.csv, recalculées par tests/verifier.py.',8.8,muted,width=B)
+low, high = t['ecart_federe_centralise_ic95']
+section(602,'Lecture',
+        f"Le modèle fédéré atteint <b>{fmt(t['federe']['ap'],3)}</b>, contre {fmt(t['centralise']['ap'],3)} pour le modèle "
+        f"centralisé. L’intervalle à 95 % de l’écart, [{fmt(low,3)} ; {fmt(high,3)}], contient zéro. "
+        f"Il dépasse chaque nœud isolé. Les nœuds ont gardé {fmt(kept/1e6)} Mo de coups et échangé {fmt(sent/1e6,2)} Mo de poids "
+        f"en {lab['tours']} tours. L’avance médiane sur la méthode C reste courte : {fmt(t['federe']['avance_mediane_s'],0)} s, un seul pas de fenêtre.",end=692,size=10.6)
+note(700,'Difficulté rencontrée : l’optimiseur des nœuds',
+     'Une première version relançait Adam dans chaque nœud à chaque tour et plafonnait à 0,55 sur la '
+     'validation. La descente de gradient simple, avec un élan côté serveur, atteint 0,69. '
+     'Le réglage a été choisi sur la validation, puis mesuré sur le test.',84)
+c.showPage()
+
+# Apprentissage fédéré : adaptation au jeu
+curve = adapt['mediane_min_max']
+page('12   /   Du laboratoire au jeu','Le modèle doit continuer à apprendre',
+     'Dans une Conquête, l’activité ne ressemble pas aux épisodes du laboratoire. '
+     'Chaque prévision est jugée quinze secondes après son émission.')
+x0, y0, w, h = M+26, 214, B-140, 190
+for k in (0,.25,.5,.75,1):
+    rect(x0,y0+h*(1-k),w,.6,line)
+    label(x0-7,y0+h*(1-k)-6,fmt(k,2),9,muted,anchor='right')
+names = [('federe','Fédéré',teal),('isoles','Nœuds isolés',blue),('regle','Règle recalibrée',orange),('fige','Modèle figé',gray)]
+ends = sorted((y0+h*(1-curve[-1][k]['f1'][0]),k,name,color) for k,name,color in names)
+c.setLineWidth(1.8)
+for k,name,color in names:
+    c.setStrokeColor(color)
+    path = c.beginPath()
+    for i,row in enumerate(curve):
+        (path.lineTo if i else path.moveTo)(x0+i*w/(len(curve)-1),H-(y0+h*(1-row[k]['f1'][0])))
+    c.drawPath(path)
+at = 0
+for y,k,name,color in ends:
+    at = max(at+15,y-6)          # écarter les noms, reliés à leur courbe par un trait
+    c.setStrokeColor(color)
+    c.setLineWidth(.8)
+    c.line(x0+w,H-y,x0+w+11,H-at-6)
+    label(x0+w+14,at,f"{name} {fmt(curve[-1][k]['f1'][0],2)}",9.5,ink,'Strong' if k=='federe' else 'Text',width=98)
+for i in range(len(curve)):
+    label(x0+i*w/(len(curve)-1),y0+h+5,str(i+1),9,muted,anchor='center')
+label(M,424,f"Fig. 11   •   Score F1 par manche, médiane de {len(adapt['suites'])} suites simulées avec le code des nœuds et de l’agrégateur.",8.8,muted,width=B)
+f = {k: curve[-1][k]['f1'] for k in ('federe','isoles','regle','fige')}
+section(444,'Ce que montre la courbe',
+        f"Le modèle figé reste à {fmt(f['fige'][0],2)}. Les tours fédérés atteignent <b>{fmt(f['federe'][0],2)}</b> "
+        f"[{fmt(f['federe'][1],2)} ; {fmt(f['federe'][2],2)}] à la manche 8, contre {fmt(f['isoles'][0],2)} pour des nœuds isolés. "
+        f"La règle recalibrée voit les coups de tous les nœuds. Elle gagne à la manche 2, "
+        f"{fmt(curve[1]['regle']['f1'][0],2)} contre {fmt(curve[1]['federe']['f1'][0],2)}, puis finit à {fmt(f['regle'][0],2)}.",M,241,602,10.3)
+section(444,'Un modèle servi seulement s’il progresse',
+        'Le candidat reçoit les tours. Chaque nœud le compare au modèle servi sur un quart de ses zones, '
+        'jamais utilisées pour apprendre. Le candidat est promu si sa perte baisse d’au moins 0,5 %. Après '
+        'quatre contrôles perdus, il repart du modèle servi.',M+263,B-263,602,10.3)
+label(M,610,'Vérification sur la chaîne réelle : Kafka, quatre conteneurs, étiquettes de Spark',12,ink,'Strong',width=B)
+table(630,['Manche','Coups','Prévisions jugées','Duels anticipés','F1','Modèle servi'],
+      [[str(i+1),fmt(m['coups'],0),fmt(m['judged'],0),f"{m['anticipated']} / {m['onsets']}",fmt(m['f1'],2),f"v{m['version']}"]
+       for i,m in enumerate(direct['manches'])],[60,80,110,110,70,90],19)
+p(630+19*(len(direct['manches'])+1)+7,'<b>Limites.</b> Les joueurs sont simulés. Les quatre nœuds tournent sur une seule machine. '
+  'Les poids ne sont ni chiffrés ni bruités : un agrégateur curieux pourrait en déduire des informations.',size=10)
+c.showPage()
+
+# Big Data : lac de données et Spark MLlib
+def barres(y,rows,step=19,scale=1.0,left=176,wide=285):
+    for i,(name,value,text,strong) in enumerate(rows):
+        yy = y+i*step
+        label(M,yy,name,10,ink,'Strong' if strong else 'Text',width=left-8)
+        rect(M+left,yy+1,wide,11,line)
+        rect(M+left,yy+1,wide*value/scale,11,teal if strong else gray)
+        label(W-M,yy,text,10,ink,'Strong','right')
+    return y+len(rows)*step
+
+
+def courbe(x0,y0,w,h,series,ticks,top,labels,value=lambda v: fmt(v,2)):
+    for k in ticks:
+        rect(x0,y0+h*(1-k/top),w,.6,line)
+        label(x0-6,y0+h*(1-k/top)-6,value(k),8.8,muted,anchor='right')
+    for name,color,values in series:
+        c.setStrokeColor(color); c.setLineWidth(1.8)
+        path = c.beginPath()
+        for i,v in enumerate(values):
+            (path.lineTo if i else path.moveTo)(x0+i*w/(len(values)-1),H-(y0+h*(1-v/top)))
+        c.drawPath(path)
+    for i,text in enumerate(labels):
+        label(x0+i*w/(len(labels)-1),y0+h+5,text,8.8,muted,anchor='center')
+
+
+etages, gros, servi = lac['etages'], mllib['modeles'], mllib['servi']
+noms = {'boosting':'Boosting d’arbres','foret':'Forêt aléatoire','logistique':'Régression logistique'}
+moteur = lambda n: f"{fmt(n/1e6)} M"
+mega = lambda n: f"{fmt(n/1e6,0)} Mo"
+page('13   /   Données massives','Apprendre sur des millions de coups',
+     f"Une manche contient quelques milliers de coups. Un lac de données en réunit {fmt(etages['argent']['lignes']/1e6)} millions, "
+     'produits par le moteur du jeu, pour entraîner des modèles avec Spark MLlib.')
+boxes = [('Bronze','CSV compressé',f"{moteur(etages['bronze']['lignes'])} coups · {mega(etages['bronze']['octets'])}"),
+         ('Argent','Parquet par heure',f"{moteur(etages['argent']['lignes'])} coups · {mega(etages['argent']['octets'])}"),
+         ('Or','16 variables',f"{moteur(etages['or']['lignes'])} exemples · {mega(etages['or']['octets'])}"),
+         ('Modèle',noms[servi],f"AP {fmt(gros[servi]['test']['ap'],2)} · servi en direct")]
+for i,(name,text,count) in enumerate(boxes):
+    x, w = M+i*(B+18)/4, (B+18)/4-18
+    rect(x,200,w,58,ink if i==3 else white)
+    label(x+w/2,206,name,11,lime if i==3 else ink,'Strong','center',w-8)
+    label(x+w/2,223,text,9,white if i==3 else muted,'Text','center',w-8)
+    label(x+w/2,239,count,8.8,white if i==3 else ink,'Text','center',w-8)
+    if i:
+        c.setStrokeColor(green); c.setLineWidth(1.2)
+        c.line(x-14,H-229,x-5,H-229)
+        c.lines([(x-8.5,H-225.5,x-5,H-229),(x-8.5,H-232.5,x-5,H-229)])
+label(M,265,'Fig. 12   •   Les trois étages du lac, puis le modèle.',8.8,muted,width=B)
+section(286,'Un calcul sans boucle Python',
+        'Les seize variables demandent de compter des cases, des équipes et des paires d’adversaires. '
+        'Spark les calcule avec des fenêtres et des agrégations, après une seule répartition par zone. '
+        'Un test vérifie l’égalité exacte avec le code des nœuds fédérés.',M,241,418,10.3)
+section(286,'Un découpage dans le temps',
+        'Deux fenêtres voisines partagent 25 s de coups. Un tirage au hasard ferait fuir des réponses vers '
+        f"le test. Les modèles apprennent sur les premières heures ({moteur(mllib['lots']['apprentissage']['exemples'])} d’exemples) "
+        'et sont jugés sur les dernières.',M+263,B-263,418,10.3)
+label(M,424,f"Précision moyenne sur {fmt(mllib['lots']['test']['exemples'],0)} fenêtres de test",12,ink,'Strong',width=B)
+rows = sorted(((noms[k],v['test']['ap'],fmt(v['test']['ap'],3),k==servi) for k,v in gros.items()),key=lambda r:-r[1])
+fin = barres(446,rows+[('Meilleure règle à une variable',mllib['regle']['ap'],fmt(mllib['regle']['ap'],3),False)])
+label(M,fin+4,'Fig. 13   •   Réglages choisis sur la validation, une seule mesure sur le test. Données de mllib-jeu.json.',8.8,muted,width=B)
+vol = mllib['volume']
+label(M,554,'Le volume aide-t-il ?',14,ink,'Strong')
+courbe(M+30,582,B-175,104,[('b',teal,[v['boosting']['ap'] for v in vol]),('l',blue,[v['logistique']['ap'] for v in vol])],
+       (0,.5,1),1,[fmt(v['exemples'],0) for v in vol])
+for nom,cle,couleur in (('Boosting','boosting',teal),('Logistique','logistique',blue)):
+    v = vol[-1][cle]['ap']
+    rect(M+30+B-175+8,582+104*(1-v)-1,10,2.4,couleur)
+    label(M+30+B-175+22,582+104*(1-v)-7,f"{nom} {fmt(v,2)}",9.5,ink,'Strong' if cle=='boosting' else 'Text')
+label(M,706,'Fig. 14   •   Précision moyenne selon le nombre d’exemples d’apprentissage.',8.8,muted,width=B)
+p(724,f"La régression logistique plafonne à {fmt(vol[-1]['logistique']['ap'],2)}, même avec dix fois plus d’exemples. "
+      f"Le boosting passe de {fmt(vol[-3]['boosting']['ap'],2)} à <b>{fmt(vol[-1]['boosting']['ap'],2)}</b>. Sur le lot de test du chapitre 11, il "
+      f"obtient {fmt(mllib['federation_test'][servi]['ap'],3)} contre {fmt(t['federe']['ap'],3)} pour le modèle fédéré, mais il a lu tous les coups "
+      'et bien plus d’exemples.',size=10.4)
+c.showPage()
+
+un, tous = echelle['coeurs'][0], echelle['coeurs'][-1]
+page('14   /   Passage à l’échelle','Que se passe-t-il quand les données grossissent ?',
+     'Quatre expériences sur le calcul des variables. Les durées des tâches et les octets lus viennent du '
+     'journal d’événements de Spark.')
+label(M,204,'Cœurs',14,ink,'Strong')
+table(224,['Cœurs','Durée','Accélération','Coups/s'],
+      [[str(r['coeurs']),f"{fmt(r['secondes'])} s",f"× {fmt(r['acceleration'],2)}",fmt(r['coups_par_s'],0)] for r in echelle['coeurs']],[60,70,90,90],17)
+yy = 224+17*(len(echelle['coeurs'])+1)+7
+yy = p(yy,f"Sur {moteur(un['coups'])} de coups, {tous['coeurs']} cœurs vont {fmt(tous['acceleration'],2)} fois plus vite qu’un seul. "
+     f"De {moteur(echelle['volume'][0]['coups'])} à {moteur(echelle['volume'][-1]['coups'])} de coups, le débit reste entre {fmt(min(v['coups_par_s'] for v in echelle['volume'])/1000,0)} 000 et {fmt(max(v['coups_par_s'] for v in echelle['volume'])/1000,0)} 000 coups/s.",size=10.2)+10
+F_ = echelle['formats']
+label(M,yy,'Format de stockage',14,ink,'Strong')
+yy = table(yy+21,['Requête','CSV compressé','Parquet','Octets lus, CSV','Octets lus, Parquet'],
+      [[titre,f"{fmt(F_[q+'_csv']['secondes'],2)} s",f"{fmt(F_[q+'_parquet']['secondes'],2)} s",
+        f"{fmt(F_[q+'_csv']['octets_lus']/1e6)} Mo",f"{fmt(F_[q+'_parquet']['octets_lus']/1e6)} Mo"]
+       for q,titre in (('tout','Tout l’historique'),('une_heure','Une heure'))],[110,90,80,110,120],17)
+yy = p(yy+6,'Les deux formats occupent presque la même place, car le CSV est compressé. L’écart vient de la lecture : '
+     'Parquet lit une seule colonne et ouvre un seul dossier horaire.',size=10.2)+10
+D_ = echelle['desequilibre']
+label(M,yy,'Zone brûlante',14,ink,'Strong')
+yy = table(yy+21,['Répartition des coups','Clé de répartition','Durée','Tâche la plus longue','Octets redistribués'],
+      [[a if j==0 else '',b,f"{fmt(D_[k]['secondes'])} s",f"{fmt(D_[k]['tache_max_s'])} s",mega(D_[k]['octets_redistribues'])]
+       for a,cles in (('Équilibrée',('uniforme_par_zone','uniforme_par_case')),('40 % dans une zone',('desequilibre_par_zone','desequilibre_par_case')))
+       for j,(k,b) in enumerate(zip(cles,('zone','case')))],[130,100,70,110,110],17)
+yy = p(yy+6,'La clé par case raccourcit la plus longue tâche, mais déplace beaucoup plus de données. Sur quatre cœurs, le calcul complet '
+     'ralentit : nous attendions l’inverse. La clé par zone a été conservée.',size=10.2)+10
+label(M,yy,'Les deux modèles sur la même manche, en direct',14,ink,'Strong',width=B)
+yy = table(yy+21,['Manche','Fédéré : duels','F1','Spark MLlib : duels','F1'],
+      [[str(i+1),f"{m['anticipated']} / {m['onsets']}",fmt(m['f1'],2),f"{m['mllib']['anticipated']} / {m['mllib']['onsets']}",fmt(m['mllib']['f1'],2)]
+       for i,m in enumerate(duo['manches'])],[60,120,60,140,60],17)
+p(yy+7,f"MLlib a déjà vu ce type de partie dans le lac, avec d’autres graines. Le modèle fédéré part du laboratoire et l’apprend en jouant. "
+     f"Une prévision MLlib est écrite {fmt(duo['manches'][-1]['mllib']['delai_ms']/1000)} s après la fin de sa fenêtre.",size=10.2)
+c.showPage()
+
+# De vrais joueurs : r/place
+reel, vrais, carte = (json.loads((OUT/f'{n}.json').read_text(encoding='utf8')) for n in ('lac-rplace','mllib-rplace','rplace-carte'))
+r_, gagnant = reel['reel'], vrais['modeles'][vrais['servi']]['test']
+hasard = gagnant['positifs']/gagnant['exemples']
+page('15   /   Vrais joueurs','Et avec de vraies personnes ?',
+     f"Reddit a publié les coups de r/place 2022. Le même code en a traité {fmt(reel['etages']['argent']['lignes']/1e6)} millions, "
+     f"posés par {fmt(r_['joueurs']/1e6)} millions de personnes en {fmt(r_['heures'])} heures.")
+def toile(x,y,w,nom,clair,fonce):
+    from io import BytesIO
+    from PIL import Image
+    from reportlab.lib.utils import ImageReader
+    im = Image.new('RGB',(carte['largeur'],carte['hauteur']))
+    im.putdata([tuple(round(a+(b-a)*int(v)/9) for a,b in zip(clair,fonce)) for v in carte[nom]])
+    im = im.resize((im.width*5,im.height*5),Image.NEAREST)
+    f = BytesIO(); im.save(f,'PNG'); f.seek(0)
+    h = w*carte['hauteur']/carte['largeur']
+    c.drawImage(ImageReader(f),x,H-y-h,w,h)
+    return h
+w_ = (B-16)/2
+label(M,206,'Nombre de coups',11,ink,'Strong'); label(M+w_+16,206,'Fenêtres en duel',11,ink,'Strong')
+h_ = toile(M,224,w_,'activite',(238,241,232),(10,78,62)); toile(M+w_+16,224,w_,'duels',(240,237,246),(74,32,160))
+label(M,230+h_,'Fig. 15   •   La toile vue par zones de 10 × 10 pixels, du plus clair au plus foncé. Échelle logarithmique.',8.8,muted,width=B)
+yy = p(256+h_,f"L’activité est très inégale : un centième des zones reçoit {fmt(100*r_['part_1pct'],0)} % des coups. La zone la plus jouée en compte "
+     f"{fmt(r_['zone_max'],0)}, la zone médiane {fmt(r_['zone_mediane'],0)}.",size=10.6)+14
+label(M,yy,f"Précision moyenne sur {fmt(gagnant['exemples'],0)} fenêtres de test",12,ink,'Strong',width=B)
+rangs = sorted([(noms[k],v['test']['ap'],k==vrais['servi']) for k,v in vrais['modeles'].items()]
+               +[('Modèle du jeu, appris sur des bots',vrais['transfert']['ap'],False),('Meilleure règle',vrais['regle']['ap'],False),
+                 ('Hasard',hasard,False)],key=lambda r:-r[1])
+fin = barres(yy+22,[(n,v,fmt(v,3),g) for n,v,g in rangs],left=200,wide=265)
+yy = p(fin+12,f"Les vraies personnes sont bien plus difficiles à prévoir que nos bots : {fmt(gagnant['ap'],2)} ici, contre "
+     f"{fmt(gros[servi]['test']['ap'],2)} sur les parties simulées. Nos résultats simulés ne valent donc pas pour des joueurs humains.",size=10.6)+12
+section(yy,'Les limites de cette comparaison',
+        'r/place n’a pas d’équipes : la couleur en tient lieu, et deux communautés peuvent partager la même. Une personne attend cinq '
+        'minutes entre deux coups, donc toutes les durées sont multipliées par vingt. Six fichiers sur 79 ont été utilisés.',end=775,size=10.6)
+c.showPage()
+
 # Contribution de l’IA et sources
-page('11   /   Bilan et transparence','Usage de l’intelligence artificielle',
+page('16   /   Bilan et transparence','Usage de l’intelligence artificielle',
      'La conception, le développement et la préparation des livrables ont bénéficié d’une '
      'assistance automatisée. Le tableau distingue le rôle de chaque outil et les vérifications possibles.')
 table(202,['Outil','Contribution','Vérification possible'],[
@@ -570,17 +823,21 @@ table(202,['Outil','Contribution','Vérification possible'],[
     ['Codex','Infrastructure, tests, rapport et vidéo V1','Comparaison du journal et des fenêtres'],
     ['Piper SIWIS','Synthèse locale du commentaire','Écoute et lecture de la transcription'],
     ['Claude','Version 2 : méthode C, banc, latences, CI','Contrôles de tests/verifier.py'],
-], [88,204,219],26)
-section(370,'Lecture du code et vérifications',
+    ['Claude','Version 3 : prévisions et apprentissage fédéré','federation/test_federation.py'],
+    ['Claude','Version 4 : lac, MLlib, r/place, mesures','bigdata/test_bigdata.py'],
+], [88,204,219],22.5)
+section(394,'Lecture du code et vérifications',
         'Dans <b>api/pipeline.py</b>, pixel_key associe les coups d’une case à une partition. '
         'Dans <b>api/storage.py</b>, apply écarte un identifiant déjà traité et lit la couleur précédente. '
         'Deux clics distincts sur la même case restent donc deux actions. Le test <b>test_live.py</b> '
-        'vérifie que quatre envois dont un doublon donnent trois actions et une reprise.',end=462,size=10.6)
-note(472,'Conclusion',
+        'vérifie que quatre envois dont un doublon donnent trois actions et une reprise.',end=486,size=10.6)
+note(494,'Conclusion',
      'L’ancien propriétaire distingue un dessin d’un duel à volume égal, mais le taux de reprise ne '
      'prouve pas qu’une équipe a riposté. Compter les reprises dans chaque sens, en une seule '
-     'agrégation Spark, porte le F1 de 0,39 à 0,96 sur des épisodes jamais vus.',92)
-label(M,580,'Références et données de reproduction',14,ink,'Strong')
+     'agrégation Spark, porte le F1 de 0,39 à 0,96 sur des épisodes jamais vus. '
+     'La prévision fédérée ajoute quelques secondes d’avance, à condition de continuer à apprendre. '
+     f"Avec {moteur(etages['argent']['lignes'])} de coups, Spark MLlib fait mieux, mais il doit réunir toutes les données.",112)
+label(M,612,'Références et données de reproduction',14,ink,'Strong')
 links=[
     ('[1]   Apache Kafka 3.9   /   Introduction, clés et partitions','https://kafka.apache.org/39/getting-started/introduction/'),
     ('[2]   Apache Spark 4.0.1   /   Fenêtres temporelles et gestion du retard','https://spark.apache.org/docs/4.0.1/streaming/apis-on-dataframes-and-datasets.html'),
@@ -588,14 +845,16 @@ links=[
     ('[4]   Yamagishi et al. (2017)   /   Corpus français SIWIS, Université d’Édimbourg, CC BY 4.0','https://doi.org/10.7488/ds/1705'),
     ('[5]   Wilson (1927)   /   Probable inference, the law of succession, and statistical inference','https://doi.org/10.1080/01621459.1927.10502953'),
     ('[6]   McNemar (1947)   /   Note on the sampling error of the difference between correlated proportions','https://doi.org/10.1007/BF02295996'),
+    ('[7]   McMahan et al. (2017)   /   Communication-efficient learning of deep networks from decentralized data','https://arxiv.org/abs/1602.05629'),
+    ('[8]   Reddit (2022)   /   Historique des coups de r/place 2022','https://placedata.reddit.com/data/canvas-history/index.html'),
 ]
 for i,(name,url) in enumerate(links):
-    y=604+19*i
+    y=631+13.6*i
     label(M,y,name,9.6,blue,'Text',width=B)
     c.linkURL(url,(M,H-y-15,W-M,H-y),relative=0,thickness=0)
-p(728,'Mesures et scripts fournis avec le projet. Les commandes <b>python tests/evaluation.py</b> et '
+p(739,'Mesures et scripts fournis avec le projet. Les commandes <b>python tests/evaluation.py</b> et '
   '<b>python tests/charge.py</b> lancent de nouvelles manches et remplacent les CSV correspondants. '
-  'Les crédits de la voix synthétique [4] figurent dans <b>video/VOIX.md</b>.',size=10.3)
+  'Les crédits de la voix synthétique [4] figurent dans <b>video/VOIX.md</b>.',size=9.2)
 c.showPage()
 c.save()
 assert c.getPageNumber()-1 == PAGES, c.getPageNumber()

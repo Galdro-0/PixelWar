@@ -27,6 +27,7 @@ PRONUNCIATION = {
     "ChatGPT": "Tchat Gé Pé Té", "Python": "Paille tonne", "FastAPI": "Faste A P I",
     "Docker Compose": "Dockeur Compeauze", "Structured Streaming": "streuktcheurd striming",
     "pixel.actions": "pixel point actions", "pixel.resolved": "pixel point rizolvd",
+    "MLlib": "M L libe", "Parquet": "Parké",
 }
 LENGTH_SCALE = 1.13
 GAP = 0.42

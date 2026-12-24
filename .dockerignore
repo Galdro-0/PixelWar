@@ -1,0 +1,9 @@
+# spark/Dockerfile et federation/Dockerfile utilisent la racine comme contexte.
+*
+!federation
+!api/game.py
+!api/rules.py
+!spark/*.py
+!bigdata/*.py
+!bigdata/modele
+**/__pycache__

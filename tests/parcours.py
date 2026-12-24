@@ -68,4 +68,4 @@ with sync_playwright() as pw:
             assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'), (item.inner_text(),w)
     assert not errors,errors
     b.close()
-    print('OK · scénario témoin, A/B/C, chronologie, banc, CSV, comparaison, replay, JSON, courbes, 4 tailles et 6 onglets.')
+    print('OK · scénario témoin, A/B/C, chronologie, banc, CSV, comparaison, replay, JSON, courbes, 4 tailles et 8 onglets.')

@@ -1,9 +1,9 @@
 [
   {
-    "seq": 1,
-    "event_id": "7b221a61e48e4da4920a8434b682328c",
-    "match_id": "58851ccc5972",
-    "ts": 1797778925035,
+    "seq": 41407,
+    "event_id": "d9995456fcb941399eaea2c469e00b1a",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128465013,
     "player_id": "Bot-b08",
     "team": "blue",
     "x": 20,
@@ -13,10 +13,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 2,
-    "event_id": "54afe50a2d3e4e2caf7747881cde78eb",
-    "match_id": "58851ccc5972",
-    "ts": 1797778925099,
+    "seq": 41408,
+    "event_id": "19c4a7bc5ea94636893becfd99c30bd5",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128465115,
     "player_id": "Bot-b02",
     "team": "blue",
     "x": 70,
@@ -26,10 +26,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 3,
-    "event_id": "1d84acebfdaa4ef7958dfa82288c9b5c",
-    "match_id": "58851ccc5972",
-    "ts": 1797778925201,
+    "seq": 41409,
+    "event_id": "84807d5eeac34851bc3c28e0c0fb434a",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128465216,
     "player_id": "Bot-b18",
     "team": "blue",
     "x": 21,
@@ -39,10 +39,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 4,
-    "event_id": "41b5dcc8fa36473caefab8932ed25505",
-    "match_id": "58851ccc5972",
-    "ts": 1797778925304,
+    "seq": 41410,
+    "event_id": "8f019d178efa42b890c22b47ac564be4",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128465318,
     "player_id": "Bot-b16",
     "team": "blue",
     "x": 71,
@@ -52,10 +52,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 5,
-    "event_id": "7e4b19dd26da443296259f6bac2cbe5d",
-    "match_id": "58851ccc5972",
-    "ts": 1797778925407,
+    "seq": 41411,
+    "event_id": "ca23eb6172b349ad879d18fbbb1a793e",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128465419,
     "player_id": "Bot-b15",
     "team": "blue",
     "x": 22,
@@ -65,10 +65,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 6,
-    "event_id": "badad7c592554b3ab057864823a9b3ff",
-    "match_id": "58851ccc5972",
-    "ts": 1797778925511,
+    "seq": 41412,
+    "event_id": "ce6fb2e760154ea4b7157158c57504ba",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128465471,
     "player_id": "Bot-b09",
     "team": "blue",
     "x": 72,
@@ -78,10 +78,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 7,
-    "event_id": "8060f15b3e064176b4925d353c94987f",
-    "match_id": "58851ccc5972",
-    "ts": 1797778925563,
+    "seq": 41413,
+    "event_id": "5851b2d05c4f45408eba307327652056",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128465573,
     "player_id": "Bot-b07",
     "team": "blue",
     "x": 23,
@@ -91,10 +91,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 8,
-    "event_id": "9782c32e9f6e48c9a0d9d22ebb2cbe96",
-    "match_id": "58851ccc5972",
-    "ts": 1797778925665,
+    "seq": 41414,
+    "event_id": "2f029559732b4759a205e071518ff64f",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128465675,
     "player_id": "Bot-b06",
     "team": "blue",
     "x": 73,
@@ -104,10 +104,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 9,
-    "event_id": "6e16dc69504b4973a97169086a775d46",
-    "match_id": "58851ccc5972",
-    "ts": 1797778925766,
+    "seq": 41415,
+    "event_id": "da91e05d9bb042d48d3abc5c5aa4a29c",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128465777,
     "player_id": "Bot-b28",
     "team": "blue",
     "x": 24,
@@ -117,10 +117,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 10,
-    "event_id": "25f9d444b2ac408ba0e4b03a1ff0d624",
-    "match_id": "58851ccc5972",
-    "ts": 1797778925871,
+    "seq": 41416,
+    "event_id": "0ffe40aca17f4e84bd138e2689b6ca73",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128465878,
     "player_id": "Bot-b03",
     "team": "blue",
     "x": 74,
@@ -130,10 +130,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 11,
-    "event_id": "38adb62c148345c69af1846d8dc68da6",
-    "match_id": "58851ccc5972",
-    "ts": 1797778925979,
+    "seq": 41417,
+    "event_id": "7baa53c60ab44e8db3ebc0af61e21220",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128465980,
     "player_id": "Bot-b02",
     "team": "blue",
     "x": 25,
@@ -143,10 +143,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 12,
-    "event_id": "b5f9cb620ad9442ba2a80a0969cea121",
-    "match_id": "58851ccc5972",
-    "ts": 1797778926032,
+    "seq": 41418,
+    "event_id": "84e148d0be024bd6b5e21e8076d9b111",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128466032,
     "player_id": "Bot-b06",
     "team": "blue",
     "x": 75,
@@ -156,10 +156,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 13,
-    "event_id": "68cc3cae5e644448bc5a99e60d8b3b1d",
-    "match_id": "58851ccc5972",
-    "ts": 1797778926134,
+    "seq": 41419,
+    "event_id": "0aec8bac2284446fb7e4a4a54e6aaca7",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128466136,
     "player_id": "Bot-b14",
     "team": "blue",
     "x": 26,
@@ -169,10 +169,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 14,
-    "event_id": "769d978dbe8c46519d2970cf90213b56",
-    "match_id": "58851ccc5972",
-    "ts": 1797778926237,
+    "seq": 41420,
+    "event_id": "caaae5bfa21c4ec8844d10beed75afb1",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128466239,
     "player_id": "Bot-b15",
     "team": "blue",
     "x": 76,
@@ -182,10 +182,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 15,
-    "event_id": "662c67b761204f158a4582d6c051695c",
-    "match_id": "58851ccc5972",
-    "ts": 1797778926340,
+    "seq": 41421,
+    "event_id": "0037c6214f334a29b8b2905bdf5d01c3",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128466341,
     "player_id": "Bot-b02",
     "team": "blue",
     "x": 27,
@@ -195,10 +195,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 16,
-    "event_id": "78926e50283f4bee97174b574c41fa49",
-    "match_id": "58851ccc5972",
-    "ts": 1797778926444,
+    "seq": 41422,
+    "event_id": "d8311ed8b64143b483f02b837c60d2a7",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128466443,
     "player_id": "Bot-b13",
     "team": "blue",
     "x": 77,
@@ -208,10 +208,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 17,
-    "event_id": "3cb813bc597c47028345f419f45c8fec",
-    "match_id": "58851ccc5972",
-    "ts": 1797778926546,
+    "seq": 41423,
+    "event_id": "ce035b35eeb54c4aaaf97e9a03a87be4",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128466545,
     "player_id": "Bot-b27",
     "team": "blue",
     "x": 28,
@@ -221,10 +221,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 18,
-    "event_id": "7c042344c0c64f88b0396ed94a4fa183",
-    "match_id": "58851ccc5972",
-    "ts": 1797778926598,
+    "seq": 41424,
+    "event_id": "f3dd4792aaaf47debcd18aa8d6f67bb8",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128466598,
     "player_id": "Bot-b15",
     "team": "blue",
     "x": 78,
@@ -234,10 +234,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 19,
-    "event_id": "b4f7562b7f81402aa28566c6c967d8c6",
-    "match_id": "58851ccc5972",
-    "ts": 1797778926700,
+    "seq": 41425,
+    "event_id": "55859ff1bb4e4d39b6eed23ed3688b83",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128466700,
     "player_id": "Bot-b29",
     "team": "blue",
     "x": 29,
@@ -247,10 +247,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 20,
-    "event_id": "377d4039992e4fa796534b663fe89cac",
-    "match_id": "58851ccc5972",
-    "ts": 1797778926802,
+    "seq": 41426,
+    "event_id": "221f33900e6d422c8ecac61cba656bb9",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128466802,
     "player_id": "Bot-b18",
     "team": "blue",
     "x": 79,
@@ -260,10 +260,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 21,
-    "event_id": "7443f39ba9fb4ee5ac45a0f76f0638e6",
-    "match_id": "58851ccc5972",
-    "ts": 1797778926904,
+    "seq": 41427,
+    "event_id": "1e6b9df61e994b6e84ee53aee2f51891",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128466904,
     "player_id": "Bot-b01",
     "team": "blue",
     "x": 20,
@@ -273,10 +273,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 22,
-    "event_id": "7a548254b1814342a7b9c663aeed33a2",
-    "match_id": "58851ccc5972",
-    "ts": 1797778927007,
+    "seq": 41428,
+    "event_id": "9c247b348dbe427fa348e7fb3908026e",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128467007,
     "player_id": "Bot-r11",
     "team": "red",
     "x": 70,
@@ -286,10 +286,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 23,
-    "event_id": "5cc913dcf7774ae897345acde76af5ce",
-    "match_id": "58851ccc5972",
-    "ts": 1797778927109,
+    "seq": 41429,
+    "event_id": "6ff093e587164c4080d084f15c5500d9",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128467108,
     "player_id": "Bot-b28",
     "team": "blue",
     "x": 21,
@@ -299,10 +299,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 24,
-    "event_id": "d88b2cf110f949b183d76932933b8b58",
-    "match_id": "58851ccc5972",
-    "ts": 1797778927162,
+    "seq": 41430,
+    "event_id": "d93bd669c7a145a9ac1d33953481f1cc",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128467160,
     "player_id": "Bot-r22",
     "team": "red",
     "x": 71,
@@ -312,10 +312,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 25,
-    "event_id": "4fe9aab2d1aa40569ee059929be21d10",
-    "match_id": "58851ccc5972",
-    "ts": 1797778927264,
+    "seq": 41431,
+    "event_id": "d0176bbff6a64063a1fdcb7402fb3efb",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128467261,
     "player_id": "Bot-b18",
     "team": "blue",
     "x": 22,
@@ -325,10 +325,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 26,
-    "event_id": "13ab2fad5cc44eff8c58a945d173550f",
-    "match_id": "58851ccc5972",
-    "ts": 1797778927367,
+    "seq": 41432,
+    "event_id": "0d55b580aafb4f40b982f33a5531f4e5",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128467363,
     "player_id": "Bot-r10",
     "team": "red",
     "x": 72,
@@ -338,10 +338,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 27,
-    "event_id": "d7e7525f1a1d4f2388e69b76a5f77728",
-    "match_id": "58851ccc5972",
-    "ts": 1797778927470,
+    "seq": 41433,
+    "event_id": "8603c877ee354c6c8577a68433b24347",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128467467,
     "player_id": "Bot-b14",
     "team": "blue",
     "x": 23,
@@ -351,10 +351,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 28,
-    "event_id": "3ca979c93b724da5aff7f36c765c7fed",
-    "match_id": "58851ccc5972",
-    "ts": 1797778927571,
+    "seq": 41434,
+    "event_id": "ac75eed4d32a4c94b1fe154b8209527e",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128467568,
     "player_id": "Bot-r22",
     "team": "red",
     "x": 73,
@@ -364,10 +364,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 29,
-    "event_id": "6bdbf8dc16eb4683820e68078eb3e0bc",
-    "match_id": "58851ccc5972",
-    "ts": 1797778927674,
+    "seq": 41435,
+    "event_id": "3371aadbbccd4a13a40782b6353ef04b",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128467671,
     "player_id": "Bot-b07",
     "team": "blue",
     "x": 24,
@@ -377,10 +377,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 30,
-    "event_id": "b8d51c555d33432ba567344c495f4a06",
-    "match_id": "58851ccc5972",
-    "ts": 1797778927727,
+    "seq": 41436,
+    "event_id": "9a0f62a37c644d75a1638af347e4a844",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128467722,
     "player_id": "Bot-r06",
     "team": "red",
     "x": 74,
@@ -390,10 +390,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 31,
-    "event_id": "735f965c97b440a386b88a69e1e9a30d",
-    "match_id": "58851ccc5972",
-    "ts": 1797778927833,
+    "seq": 41437,
+    "event_id": "b325efa3709f41c7bc0efadbf99af7af",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128467824,
     "player_id": "Bot-b25",
     "team": "blue",
     "x": 25,
@@ -403,10 +403,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 32,
-    "event_id": "9416d66945b64e40aebd5eaaa3944928",
-    "match_id": "58851ccc5972",
-    "ts": 1797778927936,
+    "seq": 41438,
+    "event_id": "20c95c69682d480bbaf519e1830aa59d",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128467926,
     "player_id": "Bot-r07",
     "team": "red",
     "x": 75,
@@ -416,10 +416,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 33,
-    "event_id": "9fe5b03ba387434ab6a2003db72e4598",
-    "match_id": "58851ccc5972",
-    "ts": 1797778928039,
+    "seq": 41439,
+    "event_id": "58f75e6a37e1427fa42e635df05188be",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128468028,
     "player_id": "Bot-b23",
     "team": "blue",
     "x": 26,
@@ -429,10 +429,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 34,
-    "event_id": "fc89b86e3004435a82c8a32b02ddc2d7",
-    "match_id": "58851ccc5972",
-    "ts": 1797778928142,
+    "seq": 41440,
+    "event_id": "8952b3041ea54833bdf415eee4a07f94",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128468136,
     "player_id": "Bot-r23",
     "team": "red",
     "x": 76,
@@ -442,10 +442,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 35,
-    "event_id": "7cfc8805f3bc4d9e813f65ec905b8b2f",
-    "match_id": "58851ccc5972",
-    "ts": 1797778928194,
+    "seq": 41441,
+    "event_id": "96b18ca0ef824260b669980a530ecde9",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128468200,
     "player_id": "Bot-b17",
     "team": "blue",
     "x": 27,
@@ -455,10 +455,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 36,
-    "event_id": "e404b872501c4a8ea2aa6906b23c1ba1",
-    "match_id": "58851ccc5972",
-    "ts": 1797778928297,
+    "seq": 41442,
+    "event_id": "4f60184188874bd4ac709dc523e6e5d9",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128468304,
     "player_id": "Bot-r03",
     "team": "red",
     "x": 77,
@@ -468,10 +468,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 37,
-    "event_id": "2e3ab07912ed4270aa58a513c567a4eb",
-    "match_id": "58851ccc5972",
-    "ts": 1797778928399,
+    "seq": 41443,
+    "event_id": "b544659a17854eb3a47391310f617a97",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128468407,
     "player_id": "Bot-b30",
     "team": "blue",
     "x": 28,
@@ -481,10 +481,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 38,
-    "event_id": "4fac971330f24fde802db68bf00c2637",
-    "match_id": "58851ccc5972",
-    "ts": 1797778928502,
+    "seq": 41444,
+    "event_id": "028f204b626b4d099144bc294d455de4",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128468509,
     "player_id": "Bot-r08",
     "team": "red",
     "x": 78,
@@ -494,10 +494,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 39,
-    "event_id": "7081048d13d140a4892c6eedc2f9d0ce",
-    "match_id": "58851ccc5972",
-    "ts": 1797778928605,
+    "seq": 41445,
+    "event_id": "166936a8b4424b2ca750b585fa934196",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128468613,
     "player_id": "Bot-b25",
     "team": "blue",
     "x": 29,
@@ -507,10 +507,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 40,
-    "event_id": "e90c3caffbfb44b8b5fed281b1e7954f",
-    "match_id": "58851ccc5972",
-    "ts": 1797778928657,
+    "seq": 41446,
+    "event_id": "30f6737da8c64669b95444cc30c486fd",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128468666,
     "player_id": "Bot-r06",
     "team": "red",
     "x": 79,
@@ -520,10 +520,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 41,
-    "event_id": "2b9c1e0d1f904dd7beed83144a42febd",
-    "match_id": "58851ccc5972",
-    "ts": 1797778928789,
+    "seq": 41447,
+    "event_id": "250f00ac48754f02b9d4f4ec490370de",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128468768,
     "player_id": "Bot-b19",
     "team": "blue",
     "x": 20,
@@ -533,10 +533,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 42,
-    "event_id": "e84b9c131e164e42bd567c1817c7fa61",
-    "match_id": "58851ccc5972",
-    "ts": 1797778928891,
+    "seq": 41448,
+    "event_id": "a2429ef4f9344931b55a39de0786dd03",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128468871,
     "player_id": "Bot-b24",
     "team": "blue",
     "x": 70,
@@ -546,10 +546,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 43,
-    "event_id": "98ca5e857ca74a35a9413da459685153",
-    "match_id": "58851ccc5972",
-    "ts": 1797778928944,
+    "seq": 41449,
+    "event_id": "f1548f0810b341a3bd69cdfbeba0754b",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128468975,
     "player_id": "Bot-b13",
     "team": "blue",
     "x": 21,
@@ -559,10 +559,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 44,
-    "event_id": "21412b62f6734cf98bbf8c74300468fb",
-    "match_id": "58851ccc5972",
-    "ts": 1797778929047,
+    "seq": 41450,
+    "event_id": "9ab3d66482a24b3c8dade04a0c002803",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128469077,
     "player_id": "Bot-b05",
     "team": "blue",
     "x": 71,
@@ -572,10 +572,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 45,
-    "event_id": "ff9ed425bcf94955a098cf2e31d85958",
-    "match_id": "58851ccc5972",
-    "ts": 1797778929150,
+    "seq": 41451,
+    "event_id": "2b97b8ed2acc49e5a74c82a47f18e557",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128469129,
     "player_id": "Bot-b03",
     "team": "blue",
     "x": 22,
@@ -585,10 +585,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 46,
-    "event_id": "f4c42d0aead5483685f7473af3747e53",
-    "match_id": "58851ccc5972",
-    "ts": 1797778929252,
+    "seq": 41452,
+    "event_id": "bb258e2709ec48e8a9ee654dd247a2d9",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128469232,
     "player_id": "Bot-b15",
     "team": "blue",
     "x": 72,
@@ -598,10 +598,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 47,
-    "event_id": "aeb9eb6e08c44350bae1cd147a448e45",
-    "match_id": "58851ccc5972",
-    "ts": 1797778929354,
+    "seq": 41453,
+    "event_id": "cfa5c6ca3abb4978bd4d461098865b21",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128469336,
     "player_id": "Bot-b19",
     "team": "blue",
     "x": 23,
@@ -611,10 +611,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 48,
-    "event_id": "65cc860147904b4eae5290a14a5cf8ac",
-    "match_id": "58851ccc5972",
-    "ts": 1797778929457,
+    "seq": 41454,
+    "event_id": "3d7394ea7de24e039e87009d70a1a1b9",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128469438,
     "player_id": "Bot-b06",
     "team": "blue",
     "x": 73,
@@ -624,10 +624,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 49,
-    "event_id": "d57e3666f4e3437a8dcdb670b5ab0b3d",
-    "match_id": "58851ccc5972",
-    "ts": 1797778929509,
+    "seq": 41455,
+    "event_id": "85b1b2a57ce2472db2418ed50b365a48",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128469541,
     "player_id": "Bot-b15",
     "team": "blue",
     "x": 24,
@@ -637,10 +637,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 50,
-    "event_id": "4ec788ff0d3f469e90a1cc6133361a71",
-    "match_id": "58851ccc5972",
-    "ts": 1797778929611,
+    "seq": 41456,
+    "event_id": "dff0e83a460f40b7bc9cfc0f1f216bc4",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128469594,
     "player_id": "Bot-b07",
     "team": "blue",
     "x": 74,
@@ -650,10 +650,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 51,
-    "event_id": "2c465c8811944d58bba1bb54d92ebd0f",
-    "match_id": "58851ccc5972",
-    "ts": 1797778929714,
+    "seq": 41457,
+    "event_id": "595a05c361db489e9a3d298a68a180e4",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128469697,
     "player_id": "Bot-b25",
     "team": "blue",
     "x": 25,
@@ -663,10 +663,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 52,
-    "event_id": "96b4c2589fb341139577e55fb4722a58",
-    "match_id": "58851ccc5972",
-    "ts": 1797778929818,
+    "seq": 41458,
+    "event_id": "78f30412f93b4e9c91e2d096884254a4",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128469800,
     "player_id": "Bot-b18",
     "team": "blue",
     "x": 75,
@@ -676,10 +676,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 53,
-    "event_id": "0dbe78b997bf41ab9fa457cc08a58dce",
-    "match_id": "58851ccc5972",
-    "ts": 1797778929920,
+    "seq": 41459,
+    "event_id": "951ffb09c7114e5d9b3cba7ecc34f4d3",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128469902,
     "player_id": "Bot-b30",
     "team": "blue",
     "x": 26,
@@ -689,10 +689,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 54,
-    "event_id": "f92b4356a5cb47d59fe63c04f1d5b045",
-    "match_id": "58851ccc5972",
-    "ts": 1797778929972,
+    "seq": 41460,
+    "event_id": "fee4e813d17e490e8000aa543ff18071",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128470005,
     "player_id": "Bot-b24",
     "team": "blue",
     "x": 76,
@@ -702,10 +702,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 55,
-    "event_id": "343957bd65a14e42b5f32dbb0515218a",
-    "match_id": "58851ccc5972",
-    "ts": 1797778930073,
+    "seq": 41461,
+    "event_id": "95b82d2a55244390bdc3e85821e68d2c",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128470107,
     "player_id": "Bot-b11",
     "team": "blue",
     "x": 27,
@@ -715,10 +715,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 56,
-    "event_id": "5cb813d14501475fb37f4ce91a9d94c0",
-    "match_id": "58851ccc5972",
-    "ts": 1797778930175,
+    "seq": 41462,
+    "event_id": "c8733ade66874aed86e4f8a449c8f000",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128470159,
     "player_id": "Bot-b24",
     "team": "blue",
     "x": 77,
@@ -728,10 +728,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 57,
-    "event_id": "f22e086a2b214b07be92af5e906af5e6",
-    "match_id": "58851ccc5972",
-    "ts": 1797778930277,
+    "seq": 41463,
+    "event_id": "1ac4ce4d36ca421483020f65b547b573",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128470262,
     "player_id": "Bot-b23",
     "team": "blue",
     "x": 28,
@@ -741,10 +741,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 58,
-    "event_id": "306d2c40bcab4d1d9bbd9d8ecd0b86f9",
-    "match_id": "58851ccc5972",
-    "ts": 1797778930379,
+    "seq": 41464,
+    "event_id": "ce18b78e006946f9ad9e6d2ca8f52ff9",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128470364,
     "player_id": "Bot-b14",
     "team": "blue",
     "x": 78,
@@ -754,10 +754,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 59,
-    "event_id": "85e2381ac3654a22a1f0bac2bbe27f3c",
-    "match_id": "58851ccc5972",
-    "ts": 1797778930483,
+    "seq": 41465,
+    "event_id": "e9b9e1c2cdc742ad8fe5e63ac78d5ded",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128470466,
     "player_id": "Bot-b18",
     "team": "blue",
     "x": 29,
@@ -767,10 +767,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 60,
-    "event_id": "ee22781b270a4146877419711ebef4c3",
-    "match_id": "58851ccc5972",
-    "ts": 1797778930535,
+    "seq": 41466,
+    "event_id": "430a426e2d094756bda4ba9a73c71c27",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128470568,
     "player_id": "Bot-b05",
     "team": "blue",
     "x": 79,
@@ -780,10 +780,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 61,
-    "event_id": "fad2aa51d96c493bb07e8fd08e0332ec",
-    "match_id": "58851ccc5972",
-    "ts": 1797778930637,
+    "seq": 41467,
+    "event_id": "6bef43c9878544d9a783ce451233d214",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128470673,
     "player_id": "Bot-b11",
     "team": "blue",
     "x": 20,
@@ -793,10 +793,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 62,
-    "event_id": "5d6b56d047064d6ab882aa9470978510",
-    "match_id": "58851ccc5972",
-    "ts": 1797778930739,
+    "seq": 41468,
+    "event_id": "33f85e586293433584e55c90ec3cc967",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128470726,
     "player_id": "Bot-r16",
     "team": "red",
     "x": 70,
@@ -806,10 +806,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 63,
-    "event_id": "7c24d2f098e74c818d065eb50f995e88",
-    "match_id": "58851ccc5972",
-    "ts": 1797778930859,
+    "seq": 41469,
+    "event_id": "0121eb41f2dc40cd85c33d349749647b",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128470831,
     "player_id": "Bot-b11",
     "team": "blue",
     "x": 21,
@@ -819,10 +819,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 64,
-    "event_id": "08e1b7ed7e2641ff8a08934da41dbb8c",
-    "match_id": "58851ccc5972",
-    "ts": 1797778931024,
+    "seq": 41470,
+    "event_id": "3764eddbf34e45ce8c084f6edc92d784",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128470939,
     "player_id": "Bot-r30",
     "team": "red",
     "x": 71,
@@ -832,10 +832,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 65,
-    "event_id": "e0cad9a823394317a339ef6c0306a393",
-    "match_id": "58851ccc5972",
-    "ts": 1797778931024,
+    "seq": 41471,
+    "event_id": "e9a0e83de9c24ef0b02892c6987ee499",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128471045,
     "player_id": "Bot-b25",
     "team": "blue",
     "x": 22,
@@ -845,10 +845,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 66,
-    "event_id": "6e1155bf9d344cdcaf92608d9c67355d",
-    "match_id": "58851ccc5972",
-    "ts": 1797778931126,
+    "seq": 41472,
+    "event_id": "7e4a469b4dcd4df58573d692b6f000a1",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128471097,
     "player_id": "Bot-r18",
     "team": "red",
     "x": 72,
@@ -858,10 +858,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 67,
-    "event_id": "52dde50bc1b94e498b793be01f582e2b",
-    "match_id": "58851ccc5972",
-    "ts": 1797778931230,
+    "seq": 41473,
+    "event_id": "5e533d871e284c11834cfc4e18930d46",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128471199,
     "player_id": "Bot-b15",
     "team": "blue",
     "x": 23,
@@ -871,10 +871,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 68,
-    "event_id": "9da4647cbcd64f1e82942fb21a32c92e",
-    "match_id": "58851ccc5972",
-    "ts": 1797778931284,
+    "seq": 41474,
+    "event_id": "fbd688656e554505bb357c2cfab9004b",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128471305,
     "player_id": "Bot-r21",
     "team": "red",
     "x": 73,
@@ -884,10 +884,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 69,
-    "event_id": "61dbeac95eef4deb80610702623271db",
-    "match_id": "58851ccc5972",
-    "ts": 1797778931389,
+    "seq": 41475,
+    "event_id": "f84b4699d1954f5d8a51bbf7102107eb",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128471408,
     "player_id": "Bot-b04",
     "team": "blue",
     "x": 24,
@@ -897,10 +897,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 70,
-    "event_id": "33cf11a75e44492ea77ecc6e9911a438",
-    "match_id": "58851ccc5972",
-    "ts": 1797778931491,
+    "seq": 41476,
+    "event_id": "00aa9d493b5941298c5e11ec46382c34",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128471512,
     "player_id": "Bot-r15",
     "team": "red",
     "x": 74,
@@ -910,10 +910,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 71,
-    "event_id": "f04ff529b1174250b2402ad78d1efdb6",
-    "match_id": "58851ccc5972",
-    "ts": 1797778931593,
+    "seq": 41477,
+    "event_id": "f3b49b2103064dbea1be5eae7a70d17e",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128471564,
     "player_id": "Bot-b03",
     "team": "blue",
     "x": 25,
@@ -923,10 +923,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 72,
-    "event_id": "aa09f1a6ba964995b4d8615a50997c45",
-    "match_id": "58851ccc5972",
-    "ts": 1797778931697,
+    "seq": 41478,
+    "event_id": "5b87f3fb5eb64264a3df1c45fb51a26a",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128471667,
     "player_id": "Bot-r21",
     "team": "red",
     "x": 75,
@@ -936,10 +936,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 73,
-    "event_id": "981a86b5d8044f21916ea55ab9d8f89d",
-    "match_id": "58851ccc5972",
-    "ts": 1797778931799,
+    "seq": 41479,
+    "event_id": "ea5837173f7a41cdb6fac50100b6d019",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128471769,
     "player_id": "Bot-b26",
     "team": "blue",
     "x": 26,
@@ -949,10 +949,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 74,
-    "event_id": "3772179d263b427899dd648ddb4d74f1",
-    "match_id": "58851ccc5972",
-    "ts": 1797778931851,
+    "seq": 41480,
+    "event_id": "f9db65d4c7b44999b3fa1f66b723acdb",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128471871,
     "player_id": "Bot-r18",
     "team": "red",
     "x": 76,
@@ -962,10 +962,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 75,
-    "event_id": "2fd093c8cc324ed9b305d005787a1f24",
-    "match_id": "58851ccc5972",
-    "ts": 1797778931953,
+    "seq": 41481,
+    "event_id": "674625d59fec46db929c2aae623bef19",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128471974,
     "player_id": "Bot-b05",
     "team": "blue",
     "x": 27,
@@ -975,10 +975,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 76,
-    "event_id": "4b7481287e17479f8f3d880d28db404f",
-    "match_id": "58851ccc5972",
-    "ts": 1797778932055,
+    "seq": 41482,
+    "event_id": "7d76cfb7f96e4667969b0353c2ab3f8b",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128472077,
     "player_id": "Bot-r14",
     "team": "red",
     "x": 77,
@@ -988,10 +988,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 77,
-    "event_id": "099c70567c23462eb97082e806bc9cf0",
-    "match_id": "58851ccc5972",
-    "ts": 1797778932150,
+    "seq": 41483,
+    "event_id": "d1cae11379af4a1da3b94476f95b4d34",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128472129,
     "player_id": "Bot-b21",
     "team": "blue",
     "x": 28,
@@ -1001,10 +1001,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 78,
-    "event_id": "0407b3d96f37492c995502d7169229ba",
-    "match_id": "58851ccc5972",
-    "ts": 1797778932252,
+    "seq": 41484,
+    "event_id": "91eb0f59ee234cc3a8a61204568cb77b",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128472232,
     "player_id": "Bot-r14",
     "team": "red",
     "x": 78,
@@ -1014,10 +1014,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 79,
-    "event_id": "cb96ec2e188c406cbc72ed5f9e498d70",
-    "match_id": "58851ccc5972",
-    "ts": 1797778932354,
+    "seq": 41485,
+    "event_id": "c93fa2801f34441790629d184fc28b73",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128472334,
     "player_id": "Bot-b32",
     "team": "blue",
     "x": 29,
@@ -1027,10 +1027,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 80,
-    "event_id": "7633f8e6e13143bbb04ebc2b622a906a",
-    "match_id": "58851ccc5972",
-    "ts": 1797778932407,
+    "seq": 41486,
+    "event_id": "dcf107d0a78748f5ad535f3f04927058",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128472437,
     "player_id": "Bot-r26",
     "team": "red",
     "x": 79,
@@ -1040,10 +1040,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 81,
-    "event_id": "914a8537435d4ed7bdf971b3b9c5d816",
-    "match_id": "58851ccc5972",
-    "ts": 1797778932510,
+    "seq": 41487,
+    "event_id": "a2651ff117f64d2f8a52ded93b11ae07",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128472540,
     "player_id": "Bot-b30",
     "team": "blue",
     "x": 20,
@@ -1053,10 +1053,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 82,
-    "event_id": "1c0b9ca1c19942269e2d587133dfe30a",
-    "match_id": "58851ccc5972",
-    "ts": 1797778932611,
+    "seq": 41488,
+    "event_id": "6157c8a4c4a243d78c4b7ea7c4b5b43a",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128472643,
     "player_id": "Bot-b10",
     "team": "blue",
     "x": 70,
@@ -1066,10 +1066,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 83,
-    "event_id": "621b6a050aec4e63bc891da33e8bd60b",
-    "match_id": "58851ccc5972",
-    "ts": 1797778932713,
+    "seq": 41489,
+    "event_id": "a9ebd95314e84d4fb0ad1531a84cb74e",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128472694,
     "player_id": "Bot-b17",
     "team": "blue",
     "x": 21,
@@ -1079,10 +1079,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 84,
-    "event_id": "945773c789d74c2bbc54a566133f38b5",
-    "match_id": "58851ccc5972",
-    "ts": 1797778932818,
+    "seq": 41490,
+    "event_id": "9e925b8f61334839bafd599ad17ebf60",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128472799,
     "player_id": "Bot-b09",
     "team": "blue",
     "x": 71,
@@ -1092,10 +1092,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 85,
-    "event_id": "2c79f7f0d01844db9f82b8f560557cda",
-    "match_id": "58851ccc5972",
-    "ts": 1797778932920,
+    "seq": 41491,
+    "event_id": "8715f4aec0984d39b4d9e018537045b9",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128472903,
     "player_id": "Bot-b16",
     "team": "blue",
     "x": 22,
@@ -1105,10 +1105,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 86,
-    "event_id": "6e06fdcb7aa642e4b475d51f0898d32a",
-    "match_id": "58851ccc5972",
-    "ts": 1797778932972,
+    "seq": 41492,
+    "event_id": "7353d68d4de94464a35306a6c523de90",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128473005,
     "player_id": "Bot-b17",
     "team": "blue",
     "x": 72,
@@ -1118,10 +1118,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 87,
-    "event_id": "91f450a3dd234ed98c47bf9f069d96a3",
-    "match_id": "58851ccc5972",
-    "ts": 1797778933074,
+    "seq": 41493,
+    "event_id": "37f2cce06a844f77ad020cf8b0e2ea06",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128473108,
     "player_id": "Bot-b28",
     "team": "blue",
     "x": 23,
@@ -1131,10 +1131,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 88,
-    "event_id": "b7cafa212ab440cc8011b9cba31ddebc",
-    "match_id": "58851ccc5972",
-    "ts": 1797778933176,
+    "seq": 41494,
+    "event_id": "de8a74b580bc46b28f3f924d94fc42b1",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128473159,
     "player_id": "Bot-b26",
     "team": "blue",
     "x": 73,
@@ -1144,10 +1144,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 89,
-    "event_id": "4092fd0203044888b3df4fc68bf3f071",
-    "match_id": "58851ccc5972",
-    "ts": 1797778933278,
+    "seq": 41495,
+    "event_id": "8f4ceadb8c8c48caa795354acc709d24",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128473261,
     "player_id": "Bot-b24",
     "team": "blue",
     "x": 24,
@@ -1157,10 +1157,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 90,
-    "event_id": "adc41dab447f41f5b9fab24146086867",
-    "match_id": "58851ccc5972",
-    "ts": 1797778933379,
+    "seq": 41496,
+    "event_id": "ddc5fc62eb534532b8ad6db8d983f9a3",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128473363,
     "player_id": "Bot-b15",
     "team": "blue",
     "x": 74,
@@ -1170,10 +1170,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 91,
-    "event_id": "777fef4100d245e29225f36d952376e2",
-    "match_id": "58851ccc5972",
-    "ts": 1797778933482,
+    "seq": 41497,
+    "event_id": "4a1fad50aae647fa9f081bb53df9bac5",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128473466,
     "player_id": "Bot-b09",
     "team": "blue",
     "x": 25,
@@ -1183,10 +1183,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 92,
-    "event_id": "67a021a2d1cb4fda9e04aff95ea4bec5",
-    "match_id": "58851ccc5972",
-    "ts": 1797778933534,
+    "seq": 41498,
+    "event_id": "8e33486caf5d468cbea2e9c5abcf7600",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128473569,
     "player_id": "Bot-b32",
     "team": "blue",
     "x": 75,
@@ -1196,10 +1196,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 93,
-    "event_id": "2a001865691c425283c7fad5218635f4",
-    "match_id": "58851ccc5972",
-    "ts": 1797778933635,
+    "seq": 41499,
+    "event_id": "7664911fa1d341f59c96fa3829c67ffc",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128473671,
     "player_id": "Bot-b06",
     "team": "blue",
     "x": 26,
@@ -1209,10 +1209,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 94,
-    "event_id": "3506487f72a44394914c3e7249e3f4ea",
-    "match_id": "58851ccc5972",
-    "ts": 1797778933738,
+    "seq": 41500,
+    "event_id": "1765ac81cc0040fea1fadaf711694635",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128473722,
     "player_id": "Bot-b04",
     "team": "blue",
     "x": 76,
@@ -1222,10 +1222,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 95,
-    "event_id": "00f888f1cf984920a35585b3c8851182",
-    "match_id": "58851ccc5972",
-    "ts": 1797778933847,
+    "seq": 41501,
+    "event_id": "27ce7e37956a4cc08c66f42a5ec6a469",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128473825,
     "player_id": "Bot-b08",
     "team": "blue",
     "x": 27,
@@ -1235,10 +1235,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 96,
-    "event_id": "5c7b2a8d33ba4aeba4c235bccd4d16e1",
-    "match_id": "58851ccc5972",
-    "ts": 1797778933950,
+    "seq": 41502,
+    "event_id": "5263a09c2928497683468a0b6f2c8eea",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128473928,
     "player_id": "Bot-b10",
     "team": "blue",
     "x": 77,
@@ -1248,10 +1248,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 97,
-    "event_id": "7a3bdebc266349a0bac27aa724a84b40",
-    "match_id": "58851ccc5972",
-    "ts": 1797778934003,
+    "seq": 41503,
+    "event_id": "ba81cdef1a20404d9754b9f60aa8c0a3",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128474030,
     "player_id": "Bot-b11",
     "team": "blue",
     "x": 28,
@@ -1261,10 +1261,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 98,
-    "event_id": "fc819322484d4ee29131889c3cdc0f7e",
-    "match_id": "58851ccc5972",
-    "ts": 1797778934106,
+    "seq": 41504,
+    "event_id": "6f7d8990ceb345d48b08e348b6c34924",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128474132,
     "player_id": "Bot-b28",
     "team": "blue",
     "x": 78,
@@ -1274,10 +1274,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 99,
-    "event_id": "24466ab9cc8e411d85c97939cdb92bcf",
-    "match_id": "58851ccc5972",
-    "ts": 1797778934208,
+    "seq": 41505,
+    "event_id": "82b9b672302243c5a9546f483c979793",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128474235,
     "player_id": "Bot-b05",
     "team": "blue",
     "x": 29,
@@ -1287,10 +1287,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 100,
-    "event_id": "97efc7c09d5447d89e0cbb796b38d303",
-    "match_id": "58851ccc5972",
-    "ts": 1797778934310,
+    "seq": 41506,
+    "event_id": "0979073336cd43abab289fbd175238fa",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128474288,
     "player_id": "Bot-b25",
     "team": "blue",
     "x": 79,
@@ -1300,10 +1300,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 101,
-    "event_id": "782394ba6efa44c0b78b41307748341c",
-    "match_id": "58851ccc5972",
-    "ts": 1797778934412,
+    "seq": 41507,
+    "event_id": "0f4ebf3c9b744d9fba623e28e8e92dc9",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128474390,
     "player_id": "Bot-b25",
     "team": "blue",
     "x": 20,
@@ -1313,10 +1313,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 102,
-    "event_id": "a0f1e89b170d408996439d026a70b6d2",
-    "match_id": "58851ccc5972",
-    "ts": 1797778934517,
+    "seq": 41508,
+    "event_id": "a926eb880d4c474da6d007cbd9ed7706",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128474494,
     "player_id": "Bot-r30",
     "team": "red",
     "x": 70,
@@ -1326,10 +1326,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 103,
-    "event_id": "700fcf40fdff4d43a596160af89a8e3c",
-    "match_id": "58851ccc5972",
-    "ts": 1797778934571,
+    "seq": 41509,
+    "event_id": "83999a0d983e4d2a8914aa4fd295f388",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128474597,
     "player_id": "Bot-b17",
     "team": "blue",
     "x": 21,
@@ -1339,10 +1339,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 104,
-    "event_id": "50537084ea2043f6a29e108bb539a12e",
-    "match_id": "58851ccc5972",
-    "ts": 1797778934672,
+    "seq": 41510,
+    "event_id": "6984f0e5c51e4f419b4b61ab15b34d7d",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128474700,
     "player_id": "Bot-r01",
     "team": "red",
     "x": 71,
@@ -1352,10 +1352,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 105,
-    "event_id": "42c2aef748444a778a0a4d60cf14f055",
-    "match_id": "58851ccc5972",
-    "ts": 1797778934776,
+    "seq": 41511,
+    "event_id": "f501a547b3d34f9289d9836769825707",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128474753,
     "player_id": "Bot-b08",
     "team": "blue",
     "x": 22,
@@ -1365,10 +1365,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 106,
-    "event_id": "dc0fded551ca4908bfdb44d00333bd53",
-    "match_id": "58851ccc5972",
-    "ts": 1797778934877,
+    "seq": 41512,
+    "event_id": "083876b4a34642d78e33fbd978d601fe",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128474855,
     "player_id": "Bot-r18",
     "team": "red",
     "x": 72,
@@ -1378,10 +1378,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 107,
-    "event_id": "93d647763a2a4628be0da801af83bfdf",
-    "match_id": "58851ccc5972",
-    "ts": 1797778934979,
+    "seq": 41513,
+    "event_id": "f6aba1e4f4064bdaaca52f1194ee628c",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128474957,
     "player_id": "Bot-b22",
     "team": "blue",
     "x": 23,
@@ -1391,10 +1391,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 108,
-    "event_id": "3a855f3f9fcf4ca6a449d7791123aa07",
-    "match_id": "58851ccc5972",
-    "ts": 1797778935082,
+    "seq": 41514,
+    "event_id": "41768e9bfb5b4deb86c131dc6b974dd7",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128475058,
     "player_id": "Bot-r08",
     "team": "red",
     "x": 73,
@@ -1404,10 +1404,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 109,
-    "event_id": "bfa3bb33e72f4d8882fc202cdf7325ce",
-    "match_id": "58851ccc5972",
-    "ts": 1797778935134,
+    "seq": 41515,
+    "event_id": "f54ab21d51794381a6572a5f6d44c234",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128475160,
     "player_id": "Bot-b19",
     "team": "blue",
     "x": 24,
@@ -1417,10 +1417,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 110,
-    "event_id": "1084e83ce2174c0b89cb395fcd604724",
-    "match_id": "58851ccc5972",
-    "ts": 1797778935243,
+    "seq": 41516,
+    "event_id": "d70d8a512f6142868eb36f1300849352",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128475262,
     "player_id": "Bot-r28",
     "team": "red",
     "x": 74,
@@ -1430,10 +1430,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 111,
-    "event_id": "3363598ce55c414ca484cf1c395ae879",
-    "match_id": "58851ccc5972",
-    "ts": 1797778935347,
+    "seq": 41517,
+    "event_id": "bd2422663e6140769e34241cdcc92d6d",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128475314,
     "player_id": "Bot-b11",
     "team": "blue",
     "x": 25,
@@ -1443,10 +1443,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 112,
-    "event_id": "4fd0499d9623497d92c029b1412779d1",
-    "match_id": "58851ccc5972",
-    "ts": 1797778935450,
+    "seq": 41518,
+    "event_id": "a8c3072469e54051879f4242b659e415",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128475417,
     "player_id": "Bot-r30",
     "team": "red",
     "x": 75,
@@ -1456,10 +1456,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 113,
-    "event_id": "6fe25d9864224864b5d7ae5ab89fd9ea",
-    "match_id": "58851ccc5972",
-    "ts": 1797778935506,
+    "seq": 41519,
+    "event_id": "c58d1587446b43bf938bd5a3e6f5f46c",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128475519,
     "player_id": "Bot-b01",
     "team": "blue",
     "x": 26,
@@ -1469,10 +1469,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 114,
-    "event_id": "1139958455884c55a5aed95d65eb224c",
-    "match_id": "58851ccc5972",
-    "ts": 1797778935607,
+    "seq": 41520,
+    "event_id": "c501dba56a2f4be78c8610933d9828e5",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128475621,
     "player_id": "Bot-r17",
     "team": "red",
     "x": 76,
@@ -1482,10 +1482,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 115,
-    "event_id": "b312395ac4ee41ff857cc577e2376d1e",
-    "match_id": "58851ccc5972",
-    "ts": 1797778935711,
+    "seq": 41521,
+    "event_id": "13b5709ce24949b492114b0c630c03de",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128475725,
     "player_id": "Bot-b12",
     "team": "blue",
     "x": 27,
@@ -1495,10 +1495,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 116,
-    "event_id": "c030864b8fbf4aa0bc1b418d8db9df78",
-    "match_id": "58851ccc5972",
-    "ts": 1797778935816,
+    "seq": 41522,
+    "event_id": "4dbb79e8ea98470d8518b851f2454d7c",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128475829,
     "player_id": "Bot-r07",
     "team": "red",
     "x": 77,
@@ -1508,10 +1508,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 117,
-    "event_id": "c249ef0886d94b03ad330c134bcb69a8",
-    "match_id": "58851ccc5972",
-    "ts": 1797778935919,
+    "seq": 41523,
+    "event_id": "827b24e491d7420493a97d2e894aab4c",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128475888,
     "player_id": "Bot-b20",
     "team": "blue",
     "x": 28,
@@ -1521,10 +1521,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 118,
-    "event_id": "637e84509e574163b2e191ba6ebc0973",
-    "match_id": "58851ccc5972",
-    "ts": 1797778935970,
+    "seq": 41524,
+    "event_id": "c974f19475f546fd8e57dd5ef8c3728a",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128475989,
     "player_id": "Bot-r13",
     "team": "red",
     "x": 78,
@@ -1534,10 +1534,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 119,
-    "event_id": "62dcdb81915b48d7ab49e64d1cf6af92",
-    "match_id": "58851ccc5972",
-    "ts": 1797778936071,
+    "seq": 41525,
+    "event_id": "b4ebbe77eaab4b0db7a1372100f65f49",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128476091,
     "player_id": "Bot-b10",
     "team": "blue",
     "x": 29,
@@ -1547,10 +1547,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 120,
-    "event_id": "c570e04701a749cba42de0205e6ef773",
-    "match_id": "58851ccc5972",
-    "ts": 1797778936173,
+    "seq": 41526,
+    "event_id": "789d63e912364708b3dd30b26c618345",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128476193,
     "player_id": "Bot-r24",
     "team": "red",
     "x": 79,
@@ -1560,10 +1560,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 121,
-    "event_id": "b9f9879230fb468c813cc5cdc8890c66",
-    "match_id": "58851ccc5972",
-    "ts": 1797778936275,
+    "seq": 41527,
+    "event_id": "63719ef1355d47df9cd3dabb7d8dec9a",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128476299,
     "player_id": "Bot-b11",
     "team": "blue",
     "x": 20,
@@ -1573,10 +1573,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 122,
-    "event_id": "de2a3343ce1449e7a3d935a438643185",
-    "match_id": "58851ccc5972",
-    "ts": 1797778936378,
+    "seq": 41528,
+    "event_id": "c882695d2370407db0e1ad1965438f58",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128476352,
     "player_id": "Bot-b01",
     "team": "blue",
     "x": 70,
@@ -1586,10 +1586,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 123,
-    "event_id": "86132f19a6564b389c52f25ab7a4d60d",
-    "match_id": "58851ccc5972",
-    "ts": 1797778936482,
+    "seq": 41529,
+    "event_id": "2b9519feaaa241f6a94cfb2ea8fe8e40",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128476454,
     "player_id": "Bot-b21",
     "team": "blue",
     "x": 21,
@@ -1599,10 +1599,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 124,
-    "event_id": "71776f0f22cf45cb8a91e7c72075e5db",
-    "match_id": "58851ccc5972",
-    "ts": 1797778936534,
+    "seq": 41530,
+    "event_id": "a077252ce0264ef1b7f816450f2cb502",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128476555,
     "player_id": "Bot-b32",
     "team": "blue",
     "x": 71,
@@ -1612,10 +1612,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 125,
-    "event_id": "9f0f7055250f4da2ac50cf387b02233b",
-    "match_id": "58851ccc5972",
-    "ts": 1797778936636,
+    "seq": 41531,
+    "event_id": "c0e5375c187a4f65b6c3dfd9548a890e",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128476658,
     "player_id": "Bot-b02",
     "team": "blue",
     "x": 22,
@@ -1625,10 +1625,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 126,
-    "event_id": "69bd2523fc9d47d0a0951712ee77ec3c",
-    "match_id": "58851ccc5972",
-    "ts": 1797778936738,
+    "seq": 41532,
+    "event_id": "e0ee662d2f064545a27d9cca82cd00d0",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128476761,
     "player_id": "Bot-b08",
     "team": "blue",
     "x": 72,
@@ -1638,10 +1638,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 127,
-    "event_id": "25a743087bc94f408109d99544d1cc7e",
-    "match_id": "58851ccc5972",
-    "ts": 1797778936843,
+    "seq": 41533,
+    "event_id": "7de9bb7441564e3ea8eb6bbbb29cef3c",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128476813,
     "player_id": "Bot-b24",
     "team": "blue",
     "x": 23,
@@ -1651,10 +1651,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 128,
-    "event_id": "f364a0196bee468987e9dbfdb6d8612d",
-    "match_id": "58851ccc5972",
-    "ts": 1797778936950,
+    "seq": 41534,
+    "event_id": "82d7827a195840ffa533452e070a5b24",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128476917,
     "player_id": "Bot-b20",
     "team": "blue",
     "x": 73,
@@ -1664,10 +1664,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 129,
-    "event_id": "bf8c74b5230843de87b82a054e1ade37",
-    "match_id": "58851ccc5972",
-    "ts": 1797778937007,
+    "seq": 41535,
+    "event_id": "aef32f82fb424ff8b7a5c2c1fd6b6ef6",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128477021,
     "player_id": "Bot-b16",
     "team": "blue",
     "x": 24,
@@ -1677,10 +1677,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 130,
-    "event_id": "3a84b27eb2034b19998c7c2413586002",
-    "match_id": "58851ccc5972",
-    "ts": 1797778937112,
+    "seq": 41536,
+    "event_id": "bbe5e9cfefe04f2fa91ab90b1ccffa80",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128477123,
     "player_id": "Bot-b04",
     "team": "blue",
     "x": 74,
@@ -1690,10 +1690,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 131,
-    "event_id": "b246a0d18a404cb28ea9e852a0b33fe6",
-    "match_id": "58851ccc5972",
-    "ts": 1797778937217,
+    "seq": 41537,
+    "event_id": "11c48e1f95434d99b5510007857d1bef",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128477226,
     "player_id": "Bot-b16",
     "team": "blue",
     "x": 25,
@@ -1703,10 +1703,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 132,
-    "event_id": "5afd9c5a14ca49d6ae8626c067457a05",
-    "match_id": "58851ccc5972",
-    "ts": 1797778937325,
+    "seq": 41538,
+    "event_id": "b43f2219c67448d2a64fc24ee038868c",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128477329,
     "player_id": "Bot-b06",
     "team": "blue",
     "x": 75,
@@ -1716,10 +1716,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 133,
-    "event_id": "dd7434a4aca7419487c0635da393cf1e",
-    "match_id": "58851ccc5972",
-    "ts": 1797778937379,
+    "seq": 41539,
+    "event_id": "c3b6289bd94f401e967c0dd1f61f533d",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128477381,
     "player_id": "Bot-b06",
     "team": "blue",
     "x": 26,
@@ -1729,10 +1729,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 134,
-    "event_id": "f1596e2597c149fe8ab3b61d7a8b309e",
-    "match_id": "58851ccc5972",
-    "ts": 1797778937482,
+    "seq": 41540,
+    "event_id": "e20bc568afb044b48282027e0c614f5d",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128477483,
     "player_id": "Bot-b32",
     "team": "blue",
     "x": 76,
@@ -1742,10 +1742,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 135,
-    "event_id": "527a44d451a24f318020680495e73f17",
-    "match_id": "58851ccc5972",
-    "ts": 1797778937585,
+    "seq": 41541,
+    "event_id": "f062af0630fc4b2397610a91eeca0bf7",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128477586,
     "player_id": "Bot-b05",
     "team": "blue",
     "x": 27,
@@ -1755,10 +1755,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 136,
-    "event_id": "8cefa12df3b24ca7bc21501323f30751",
-    "match_id": "58851ccc5972",
-    "ts": 1797778937690,
+    "seq": 41542,
+    "event_id": "537158f30870408e81435a27d30098a4",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128477687,
     "player_id": "Bot-b09",
     "team": "blue",
     "x": 77,
@@ -1768,10 +1768,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 137,
-    "event_id": "390d7c19c6e24cf28813533e7ca2f3ae",
-    "match_id": "58851ccc5972",
-    "ts": 1797778937792,
+    "seq": 41543,
+    "event_id": "64d085d86dbb4f94859d4b89ffc7ed8e",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128477789,
     "player_id": "Bot-b09",
     "team": "blue",
     "x": 28,
@@ -1781,10 +1781,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 138,
-    "event_id": "896ddef6c8c44b5f8ce8cd06e36e7f19",
-    "match_id": "58851ccc5972",
-    "ts": 1797778937847,
+    "seq": 41544,
+    "event_id": "649d1b22f7814658a609a9c99ca17c68",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128477892,
     "player_id": "Bot-b31",
     "team": "blue",
     "x": 78,
@@ -1794,10 +1794,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 139,
-    "event_id": "893ed7a31453405a818f0662bd9a7b4c",
-    "match_id": "58851ccc5972",
-    "ts": 1797778937955,
+    "seq": 41545,
+    "event_id": "e381adbd1d34405e80a5e2214630a8dd",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128477944,
     "player_id": "Bot-b11",
     "team": "blue",
     "x": 29,
@@ -1807,10 +1807,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 140,
-    "event_id": "1ed4cea6ce9f4f0eab897df0d8125cbe",
-    "match_id": "58851ccc5972",
-    "ts": 1797778938058,
+    "seq": 41546,
+    "event_id": "5ea0d22065a14baca0cef381141e12dc",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128478050,
     "player_id": "Bot-b17",
     "team": "blue",
     "x": 79,
@@ -1820,10 +1820,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 141,
-    "event_id": "eb6e5162254840e79f18b00ad594d2ac",
-    "match_id": "58851ccc5972",
-    "ts": 1797778938160,
+    "seq": 41547,
+    "event_id": "dd8de05f8310472f9e71316754086914",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128478154,
     "player_id": "Bot-b28",
     "team": "blue",
     "x": 20,
@@ -1833,10 +1833,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 142,
-    "event_id": "e9cee7c34ba840d3bd66f545ca1e7794",
-    "match_id": "58851ccc5972",
-    "ts": 1797778938262,
+    "seq": 41548,
+    "event_id": "79c6a9545b654c4ea4aa3bde57ec69dc",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128478257,
     "player_id": "Bot-r14",
     "team": "red",
     "x": 70,
@@ -1846,10 +1846,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 143,
-    "event_id": "deead6bbdead47f1a04efb250bc0b636",
-    "match_id": "58851ccc5972",
-    "ts": 1797778938315,
+    "seq": 41549,
+    "event_id": "eb69b21eeaa144d6a275afb380422d77",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128478360,
     "player_id": "Bot-b13",
     "team": "blue",
     "x": 21,
@@ -1859,10 +1859,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 144,
-    "event_id": "d8bc8f2738184df9b3ec0fc3c9bf9267",
-    "match_id": "58851ccc5972",
-    "ts": 1797778938423,
+    "seq": 41550,
+    "event_id": "b8e4494530d9414ebe970befed5e22f4",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128478413,
     "player_id": "Bot-r20",
     "team": "red",
     "x": 71,
@@ -1872,10 +1872,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 145,
-    "event_id": "d977448157864d97b04b3489c4b59f42",
-    "match_id": "58851ccc5972",
-    "ts": 1797778938525,
+    "seq": 41551,
+    "event_id": "c7775a91de394cd7862df8d94b64a2c1",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128478520,
     "player_id": "Bot-b26",
     "team": "blue",
     "x": 22,
@@ -1885,10 +1885,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 146,
-    "event_id": "c9b28e4a2a06436ea0330897d41441d0",
-    "match_id": "58851ccc5972",
-    "ts": 1797778938633,
+    "seq": 41552,
+    "event_id": "6aca252912434e2e9638b8dd65e403d4",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128478622,
     "player_id": "Bot-r24",
     "team": "red",
     "x": 72,
@@ -1898,10 +1898,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 147,
-    "event_id": "fdf7c093743d4c938deb76fbf021d79a",
-    "match_id": "58851ccc5972",
-    "ts": 1797778938689,
+    "seq": 41553,
+    "event_id": "08e0a5b1978f4f8b830ac02849fe266c",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128478727,
     "player_id": "Bot-b29",
     "team": "blue",
     "x": 23,
@@ -1911,10 +1911,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 148,
-    "event_id": "9e6cd98d20234ba0bd289af96a9c82ea",
-    "match_id": "58851ccc5972",
-    "ts": 1797778938792,
+    "seq": 41554,
+    "event_id": "fc16a4cde7e24fcab43ff5611903e9cb",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128478828,
     "player_id": "Bot-r29",
     "team": "red",
     "x": 73,
@@ -1924,10 +1924,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 149,
-    "event_id": "d05f69b2d2f848cebe412fecca575a6c",
-    "match_id": "58851ccc5972",
-    "ts": 1797778938893,
+    "seq": 41555,
+    "event_id": "a1b716d8af4b4aefa9bed4fff9afcaec",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128478880,
     "player_id": "Bot-b08",
     "team": "blue",
     "x": 24,
@@ -1937,10 +1937,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 150,
-    "event_id": "b08ba83d906e480f93b4fc9c38c28174",
-    "match_id": "58851ccc5972",
-    "ts": 1797778938995,
+    "seq": 41556,
+    "event_id": "918fd4eae5884c629bfb7a5bf5aa1a7d",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128478983,
     "player_id": "Bot-r16",
     "team": "red",
     "x": 74,
@@ -1950,10 +1950,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 151,
-    "event_id": "48566a3cd8af4ddf866e47ee0809c6dd",
-    "match_id": "58851ccc5972",
-    "ts": 1797778939097,
+    "seq": 41557,
+    "event_id": "572f65f3cafd414dbafaecb6923cd120",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128479086,
     "player_id": "Bot-b15",
     "team": "blue",
     "x": 25,
@@ -1963,10 +1963,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 152,
-    "event_id": "9d016d88e58946959cb1919c38934be0",
-    "match_id": "58851ccc5972",
-    "ts": 1797778939205,
+    "seq": 41558,
+    "event_id": "e23bb4b5bf404ebc9c42695426f37e28",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128479189,
     "player_id": "Bot-r05",
     "team": "red",
     "x": 75,
@@ -1976,10 +1976,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 153,
-    "event_id": "5964f5ecda414c8abbbd0d1f3d1a0b65",
-    "match_id": "58851ccc5972",
-    "ts": 1797778939264,
+    "seq": 41559,
+    "event_id": "2b3a300d0a5f4a1486f30fc1aef53d28",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128479292,
     "player_id": "Bot-b22",
     "team": "blue",
     "x": 26,
@@ -1989,10 +1989,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 154,
-    "event_id": "fed566116b5c43ca93f7b4654cbff5e6",
-    "match_id": "58851ccc5972",
-    "ts": 1797778939371,
+    "seq": 41560,
+    "event_id": "08d1c64a8cee4d9296f1b9633a182055",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128479345,
     "player_id": "Bot-r02",
     "team": "red",
     "x": 76,
@@ -2002,10 +2002,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 155,
-    "event_id": "1a6d962a340b46dfaf6a47a09db07996",
-    "match_id": "58851ccc5972",
-    "ts": 1797778939478,
+    "seq": 41561,
+    "event_id": "cef9fe0e89dc4ed4953422e8480c5c02",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128479448,
     "player_id": "Bot-b15",
     "team": "blue",
     "x": 27,
@@ -2015,10 +2015,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 156,
-    "event_id": "46959bef12ec42e7a83b047f3603bd95",
-    "match_id": "58851ccc5972",
-    "ts": 1797778939534,
+    "seq": 41562,
+    "event_id": "087db6232af841e3ad41f0839b7438ec",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128479553,
     "player_id": "Bot-r15",
     "team": "red",
     "x": 77,
@@ -2028,10 +2028,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 157,
-    "event_id": "ce1170773d084556a3545d0af7ebf10a",
-    "match_id": "58851ccc5972",
-    "ts": 1797778939637,
+    "seq": 41563,
+    "event_id": "7ad8f335222849e3bc11666a59420324",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128479655,
     "player_id": "Bot-b01",
     "team": "blue",
     "x": 28,
@@ -2041,10 +2041,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 158,
-    "event_id": "7b3e188bd1e648b19703ff2afd9eabf0",
-    "match_id": "58851ccc5972",
-    "ts": 1797778939749,
+    "seq": 41564,
+    "event_id": "0902a5974fb7410aa66590497034143d",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128479757,
     "player_id": "Bot-r05",
     "team": "red",
     "x": 78,
@@ -2054,10 +2054,10 @@
     "outcome": "capture"
   },
   {
-    "seq": 159,
-    "event_id": "723071cd0ef447cfb4ea4b79bdcfa843",
-    "match_id": "58851ccc5972",
-    "ts": 1797778939853,
+    "seq": 41565,
+    "event_id": "d7409619dde045f1ba0a7699ec6f1d41",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128479860,
     "player_id": "Bot-b04",
     "team": "blue",
     "x": 29,
@@ -2067,10 +2067,10 @@
     "outcome": "first_claim"
   },
   {
-    "seq": 160,
-    "event_id": "53509b3a497b402d9295280d5f6118f4",
-    "match_id": "58851ccc5972",
-    "ts": 1797778939910,
+    "seq": 41566,
+    "event_id": "7fd4a097a0844e81858922ae7c9ebeaa",
+    "match_id": "9e1f1a302a21",
+    "ts": 1798128479912,
     "player_id": "Bot-r15",
     "team": "red",
     "x": 79,

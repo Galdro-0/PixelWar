@@ -54,3 +54,32 @@ ALTER TABLE zone_metrics ADD COLUMN IF NOT EXISTS flows int[];
 ALTER TABLE matches ADD COLUMN IF NOT EXISTS challenge_team smallint
     CHECK (challenge_team BETWEEN 0 AND 3);
 ALTER TABLE matches ADD COLUMN IF NOT EXISTS challenge_interrupted boolean NOT NULL DEFAULT false;
+
+-- Version 3, apprentissage fédéré. Seul l'agrégateur écrit dans ces tables :
+-- les nœuds n'ont pas d'accès à PostgreSQL et n'envoient que des poids et des comptes.
+CREATE TABLE IF NOT EXISTS fl_model (
+    id int PRIMARY KEY, round bigint NOT NULL, version int NOT NULL, threshold real NOT NULL,
+    served text NOT NULL, candidate text NOT NULL, updated_ms bigint NOT NULL
+);
+CREATE TABLE IF NOT EXISTS fl_nodes (
+    node int PRIMARY KEY, seen_ms bigint NOT NULL, round bigint, events bigint,
+    samples int, positives int, holdout int, trained boolean
+);
+CREATE TABLE IF NOT EXISTS fl_rounds (
+    round bigint PRIMARY KEY, at_ms bigint NOT NULL, participants int, examples int, holdout int,
+    loss_served double precision, loss_candidate double precision, promoted boolean,
+    version int, threshold real, bytes int
+);
+-- Probabilité, à la fin de fenêtre t, que la méthode C se déclenche dans les 15 s.
+CREATE TABLE IF NOT EXISTS fl_forecasts (
+    match_id text, t bigint, zx int, zy int, p real, alert boolean, version int,
+    PRIMARY KEY (match_id, t, zx, zy)
+);
+-- Même question, posée au modèle Spark MLlib (bigdata/prevision.py).
+CREATE TABLE IF NOT EXISTS ml_forecasts (
+    match_id text, t bigint, zx int, zy int, p real, alert boolean, version int,
+    PRIMARY KEY (match_id, t, zx, zy)
+);
+CREATE TABLE IF NOT EXISTS ml_status (
+    id int PRIMARY KEY, heartbeat_ms bigint, modele text, seuil real, delai_ms int, coups int
+);

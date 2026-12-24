@@ -1,0 +1,23 @@
+{
+ "version": 0,
+ "threshold": 0.55,
+ "features": [
+  "coups_30s",
+  "coups_10s",
+  "coups_5s",
+  "reprises_30s",
+  "reprises_10s",
+  "reprises_5s",
+  "reciproques",
+  "flux_dominant",
+  "cases_jouees",
+  "cases_reprises",
+  "retours_ancien_proprietaire",
+  "coups_max_par_case",
+  "equipes",
+  "part_equipe_dominante",
+  "part_reprises",
+  "calme_depuis_reprise_s"
+ ],
+ "weights": "GoC2vt6EjT8HcTS/lJ/bPm4f9r4WXAK/KK2VvxlrqD+RPOW+5HnMvo7qhz/k1Kg+nuKOPYuIAz+35MY/r59Rv+M3BT7gtiw+eI3hPmFrHT8UUjQ+HbIgPU14K75Lb4290PJPPiHCh7/H4vA/cLkYP2nviz40WI8+lZmvP95xp74RiVw+ArOaPfYwX7+Srzy+qCVHvh/14D9Silu+ywPdvtJcB76yBIO+AUCqvh0YDT+Npoa+40z9vbjfBT8HCTk+ZObFvdm7Rz8in5I/k0PHvyr5QLzml2q95tUovq6PHD/OFri8yF8ovCdlk744ty49ZdA0vsKE9j597RU/wScov+J5H74OxbQ8HtDCPSeTlj8VLx++VBbIvfL7Fr5LQvA914HDPeZ3H75xQ8I+Q1ozP05CxD1+5GC+OEOPPxkfDL5+RQM+T6CwO1og9r5f8Vo8VSWfPd7esjsRRR28T2ICwE2WaD4sr5c+g/2ZPgXkJr+guzM+h/cJPuvPCr6F6bi92eWlvtmQPD9Ja1i/dRqkP+3byL5h/O++/UNRvyXdiz8fpcy++eq3vl8qoT9e0aQ+PjDzupNMDL7YlJA9nrJ/v8FR0D0N5iM+jr7jPcKLzr4T8JA9KOckPaXaob0POJ68h6SHPRu5ib4Eeq69Wh3PvdR75T0XIok8nqACP0W4Cr7f0CA+++TIPZ9PtT6Hr+C8K21PvkKO3r1Cgpg+9kgEv4Jqp77OIoi+GPdavyukgT9W5pa+Q++NvphSQbzmojY+5wzOvexQDr/FERA/JOszP3T/Wr64pH++PTCzvub2975JVGG+GWWIvhsIZ7+O0+o9b+iPvftziT7NMI88iU7hP/KZKb6z3oW+huSUPM4VMr/Kgo2+zy13vu7rg76Wzvc9VJIGvqBFkr5mSA2+EtTWviOTLr5Y5zG+3DR5v3o/kr8zgdy98O+ZvffKBL2uUro99b0EvgIoHT1Lk4G/8da3PnLQKb597nq+rpJPv1P4er6K0Uy+rQguvq0vND/o30c+Q4WuPGv2KcDDxC0/g7ywvliyoz0B/Pg9aMEzP6O3kr8yXNc9JMqbvfhxLL9cI7263wskPyT9TsDj4TxAYbdHwC5mgD+FuIA/lqPWPx6qAcBOh4k/w6B+P3YPqL/J7hG/bNOOvw=="
+}

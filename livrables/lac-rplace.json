@@ -1,0 +1,39 @@
+{
+ "source": "rplace",
+ "fenetre": 600000,
+ "pas": 100000,
+ "horizon": 300000,
+ "seuil": 2,
+ "cote": 10,
+ "etages": {
+  "bronze": {
+   "lignes": 11765262,
+   "octets": 908952217,
+   "secondes": 0.0
+  },
+  "argent": {
+   "lignes": 11764932,
+   "octets": 362727839,
+   "secondes": 50.4
+  },
+  "or": {
+   "lignes": 2035871,
+   "octets": 29451032,
+   "secondes": 118.8
+  }
+ },
+ "or": {
+  "exemples": 2035871.0,
+  "duels": 287091.0
+ },
+ "reel": {
+  "joueurs": 2435944,
+  "heures": 5.9,
+  "zones": 20000,
+  "part_1pct": 0.2209,
+  "zone_max": 48869,
+  "zone_mediane": 228
+ },
+ "coeurs": 4,
+ "spark": "4.0.1"
+}

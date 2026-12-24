@@ -5,3 +5,7 @@ web/node_modules/
 *.log
 .env
 *.zip
+rapport/*.pdf
+rapport/*.aux
+rapport/*.toc
+rapport/*.out
